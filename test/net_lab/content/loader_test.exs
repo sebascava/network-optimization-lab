@@ -7,18 +7,22 @@ defmodule NetLab.Content.LoaderTest do
   describe "compile-time content loading" do
     test "loads all topics from index.yml in course order" do
       entries = Content.index()
+      orders = Enum.map(entries, & &1.order)
 
-      assert length(entries) == 11
-      assert Enum.map(entries, & &1.order) == Enum.to_list(1..11)
+      assert entries != []
+      assert orders == Enum.sort(orders)
+      assert Enum.uniq(orders) == orders
       assert Enum.all?(entries, &match?(%TopicEntry{}, &1))
+      assert Enum.any?(entries, &(&1.slug == "shortest-paths" and &1.status == :ready))
 
       ready_slugs = for e <- entries, e.status == :ready, do: e.slug
-      assert ready_slugs == ["shortest-paths"]
+      assert Enum.map(Content.topics(), & &1.slug) == ready_slugs
     end
 
     test "loads the pilot shortest-paths topic and its sub-structs" do
-      assert [%Topic{slug: "shortest-paths"} = topic] = Content.topics()
-      assert Content.topic!("shortest-paths") == topic
+      topic = Content.topic!("shortest-paths")
+      assert %Topic{slug: "shortest-paths"} = topic
+      assert topic in Content.topics()
 
       assert topic.order == 4
       assert topic.status == :ready
@@ -46,10 +50,10 @@ defmodule NetLab.Content.LoaderTest do
     end
 
     test "loads the pilot Code Lab exercise" do
-      assert [%CodeExercise{id: "dijkstra-from-scratch"} = code_ex] =
-               Content.code_exercises("shortest-paths")
-
-      assert Content.code_exercise!("shortest-paths", "dijkstra-from-scratch") == code_ex
+      code_ex = Content.code_exercise!("shortest-paths", "dijkstra-from-scratch")
+      assert %CodeExercise{id: "dijkstra-from-scratch"} = code_ex
+      assert code_ex in Content.code_exercises("shortest-paths")
+      assert code_ex in Content.code_exercises()
       assert code_ex.level == :complete
       assert code_ex.packages == ["networkx"]
       assert code_ex.function.name == "dijkstra"

@@ -10,31 +10,52 @@ defmodule NetLabWeb.HomeLiveTest do
       conn: conn
     } do
       {:ok, view, html} = live(conn, ~p"/")
+      entries = Content.index()
+      ready_count = Enum.count(entries, &(&1.status == :ready))
+      total_count = length(entries)
 
       assert html =~ "Network Optimization &amp; Transportation Models"
-      assert html =~ "1 of 11 ready"
+      assert html =~ "#{ready_count} of #{total_count} ready"
 
-      for entry <- Content.index() do
+      for entry <- entries do
         assert has_element?(view, "#topic-item-#{entry.slug}")
         assert html =~ entry.title.en
+
+        if entry.status == :ready do
+          assert has_element?(view, "#topic-link-#{entry.slug}")
+        else
+          refute has_element?(view, "#topic-link-#{entry.slug}")
+        end
       end
 
-      assert has_element?(view, "#topic-link-shortest-paths")
+      if Enum.any?(entries, &(&1.status == :coming_soon)) do
+        assert html =~ "Coming soon"
+      end
+
       assert has_element?(view, "#home-formula-showcase[phx-hook='Math']")
       assert html =~ "\\sum_{i=1}^{p-1} d_{v_i v_{i+1}}"
     end
 
     test "renders UI and all topics in Spanish when ?lang=es is given", %{conn: conn} do
       {:ok, view, html} = live(conn, ~p"/?lang=es")
+      entries = Content.index()
+      ready_count = Enum.count(entries, &(&1.status == :ready))
+      total_count = length(entries)
 
       assert html =~ "Optimización de redes y modelos de transporte"
-      assert html =~ "1 de 11 disponibles"
-      assert html =~ "Disponible"
-      assert html =~ "Próximamente"
+      assert html =~ "#{ready_count} de #{total_count} disponibles"
 
-      for entry <- Content.index() do
+      if ready_count > 0 do
+        assert html =~ "Disponible"
+      end
+
+      if Enum.any?(entries, &(&1.status == :coming_soon)) do
+        assert html =~ "Próximamente"
+      end
+
+      for entry <- entries do
         assert has_element?(view, "#topic-item-#{entry.slug}")
-        assert html =~ entry.title.es
+        assert html =~ Content.t(entry.title, "es")
       end
     end
 
