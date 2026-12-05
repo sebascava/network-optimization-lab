@@ -1,0 +1,79 @@
+# Template for content/topics/NN-<slug>/topic.yml  (see docs/CONTENT_SCHEMA.md)
+# Copy, fill in, then run: python scripts/validate_content.py
+slug: my-topic
+order: 99
+status: coming_soon          # ready when complete
+title: { en: "", es: "" }
+summary:
+  en: |-
+  es: |-
+prerequisites: []
+
+essentials:                  # half-page "what you need to solve exercises"
+  - en: |-
+    es: |-
+
+notation:
+  - id: symbol-id
+    symbol: 'x_{ij}'
+    read: { en: "", es: "" }
+    meaning: { en: "", es: "" }
+    example: { en: "", es: "" }
+    distractors: ['x_{i}', 'x_{ji}']
+
+algorithms:
+  - id: algorithm-id
+    name: { en: "", es: "" }
+    input: { en: "", es: "" }
+    steps:
+      - { en: "", es: "" }
+    stop: { en: "", es: "" }
+    pitfalls:
+      - { en: "", es: "" }
+
+worked_examples:
+  - id: we-id
+    title: { en: "", es: "" }
+    intro: { en: "", es: "" }
+    instance:
+      kind: graph
+      graph:
+        directed: false
+        vertices: [{ id: "1", x: 0, y: 0 }]
+        edges: []
+    steps:
+      - title: { en: "", es: "" }
+        text: { en: "", es: "" }
+    result: { en: "", es: "" }
+
+exercises:                   # at least levels 1, 2, 3; every one with a why-question
+  - id: ex-id
+    type: trace              # formulation | trace | compute | concept
+    level: 1
+    minutes: 6
+    title: { en: "", es: "" }
+    statement:
+      en: |-
+      es: |-
+    rules: { en: "", es: "" }
+    parts:
+      - id: a
+        prompt: { en: "", es: "" }
+        answer: { kind: number, value: 0 }
+        hints: [{ en: "", es: "" }]
+        solution:
+          key: { en: "", es: "" }
+          full: { en: "", es: "" }
+    why:
+      prompt: { en: "", es: "" }
+      answer: { en: "", es: "" }
+
+generators: []
+
+flashcards:
+  - id: fc-id
+    front: { en: "", es: "" }
+    back: { en: "", es: "" }
+
+mistakes:
+  - { en: "", es: "" }

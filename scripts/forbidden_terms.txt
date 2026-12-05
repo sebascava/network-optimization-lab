@@ -1,0 +1,17 @@
+# Generic terms that must not appear in content/ (case-insensitive, whole words).
+# Names of institutions, courses and people go in forbidden_terms.local.txt (git-ignored).
+exercise sheet
+exercise sheets
+lecture
+lectures
+lecturer
+tutorial
+tutorials
+tutor
+slide
+slides
+semester
+winter term
+summer term
+mock exam
+christmas sheet

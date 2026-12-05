@@ -1,0 +1,150 @@
+## "msgid"s in this file come from POT (.pot) files.
+###
+### Do not add, change, or remove "msgid"s manually here as
+### they're tied to the ones in the corresponding POT file
+### (with the same domain).
+###
+### Use "mix gettext.extract --merge" or "mix gettext.merge"
+### to merge POT files into PO files.
+msgid ""
+msgstr ""
+"Language: es\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: lib/net_lab_web/live/home_live.ex:154
+#, elixir-autogen, elixir-format
+msgid "%{count} exercise"
+msgid_plural "%{count} exercises"
+msgstr[0] "%{count} ejercicio"
+msgstr[1] "%{count} ejercicios"
+
+#: lib/net_lab_web/live/home_live.ex:170
+#, elixir-autogen, elixir-format
+msgid "%{count} flashcard"
+msgid_plural "%{count} flashcards"
+msgstr[0] "%{count} tarjeta"
+msgstr[1] "%{count} tarjetas"
+
+#: lib/net_lab_web/live/home_live.ex:162
+#, elixir-autogen, elixir-format
+msgid "%{count} notation item"
+msgid_plural "%{count} notation items"
+msgstr[0] "%{count} símbolo de notación"
+msgstr[1] "%{count} símbolos de notación"
+
+#: lib/net_lab_web/live/home_live.ex:73
+#, elixir-autogen, elixir-format
+msgid "%{ready} of %{total} ready"
+msgstr "%{ready} de %{total} disponibles"
+
+#: lib/net_lab_web/components/core_components.ex:375
+#, elixir-autogen, elixir-format
+msgid "Actions"
+msgstr "Acciones"
+
+#: lib/net_lab_web/components/layouts.ex:148
+#: lib/net_lab_web/components/layouts.ex:163
+#, elixir-autogen, elixir-format
+msgid "Attempting to reconnect"
+msgstr "Intentando reconectar"
+
+#: lib/net_lab_web/components/layouts.ex:177
+#, elixir-autogen, elixir-format
+msgid "Color theme"
+msgstr "Tema de color"
+
+#: lib/net_lab_web/live/home_live.ex:200
+#, elixir-autogen, elixir-format
+msgid "Coming soon"
+msgstr "Próximamente"
+
+#: lib/net_lab_web/components/layouts.ex:202
+#, elixir-autogen, elixir-format
+msgid "Dark theme"
+msgstr "Tema oscuro"
+
+#: lib/net_lab_web/live/home_live.ex:37
+#, elixir-autogen, elixir-format
+msgid "Interactive Practice"
+msgstr "Práctica interactiva"
+
+#: lib/net_lab_web/components/layouts.ex:88
+#, elixir-autogen, elixir-format
+msgid "Language selector"
+msgstr "Selector de idioma"
+
+#: lib/net_lab_web/components/layouts.ex:192
+#, elixir-autogen, elixir-format
+msgid "Light theme"
+msgstr "Tema claro"
+
+#: lib/net_lab_web/live/home_live.ex:40
+#, elixir-autogen, elixir-format
+msgid "Network Optimization & Transportation Models"
+msgstr "Optimización de redes y modelos de transporte"
+
+#: lib/net_lab_web/components/layouts.ex:51
+#, elixir-autogen, elixir-format
+msgid "Network Optimization Lab"
+msgstr "Laboratorio de Optimización de Redes"
+
+#: lib/net_lab_web/components/layouts.ex:70
+#, elixir-autogen, elixir-format
+msgid "Practice lab for network optimization and transportation models."
+msgstr "Laboratorio de práctica para optimización de redes y modelos de transporte."
+
+#: lib/net_lab_web/live/home_live.ex:43
+#, elixir-autogen, elixir-format
+msgid "Practise model formulations, step-by-step algorithm traces, notation drills, and browser-based Python exercises."
+msgstr "Practica formulaciones de modelos, trazas de algoritmos paso a paso, ejercicios de notación y programación en Python desde el navegador."
+
+#: lib/net_lab_web/live/home_live.ex:129
+#, elixir-autogen, elixir-format
+msgid "Ready"
+msgstr "Disponible"
+
+#: lib/net_lab_web/live/home_live.ex:216
+#, elixir-autogen, elixir-format
+msgid "Shown in English (Spanish translation pending)"
+msgstr "Mostrado en inglés (traducción al español pendiente)"
+
+#: lib/net_lab_web/components/layouts.ex:155
+#, elixir-autogen, elixir-format
+msgid "Something went wrong!"
+msgstr "¡Algo salió mal!"
+
+#: lib/net_lab_web/live/home_live.ex:55
+#, elixir-autogen, elixir-format
+msgid "Standard network model notation"
+msgstr "Notación estándar de modelos de redes"
+
+#: lib/net_lab_web/components/layouts.ex:95
+#, elixir-autogen, elixir-format
+msgid "Switch to English"
+msgstr "Cambiar a inglés"
+
+#: lib/net_lab_web/components/layouts.ex:110
+#, elixir-autogen, elixir-format
+msgid "Switch to Spanish"
+msgstr "Cambiar a español"
+
+#: lib/net_lab_web/components/layouts.ex:182
+#, elixir-autogen, elixir-format
+msgid "System theme"
+msgstr "Tema del sistema"
+
+#: lib/net_lab_web/live/home_live.ex:25
+#: lib/net_lab_web/live/home_live.ex:70
+#, elixir-autogen, elixir-format
+msgid "Topics"
+msgstr "Temas"
+
+#: lib/net_lab_web/components/layouts.ex:140
+#, elixir-autogen, elixir-format
+msgid "We can't find the internet"
+msgstr "Sin conexión a internet"
+
+#: lib/net_lab_web/components/core_components.ex:81
+#, elixir-autogen, elixir-format
+msgid "close"
+msgstr "cerrar"

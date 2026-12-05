@@ -1,0 +1,45 @@
+topics:
+  - slug: modelling-fundamentals
+    order: 1
+    status: coming_soon
+    title: { en: Modelling fundamentals, es: Fundamentos de modelación }
+  - slug: location-planning
+    order: 2
+    status: coming_soon
+    title: { en: Location planning and set covering, es: Localización y cubrimiento de conjuntos }
+  - slug: networks-and-trees
+    order: 3
+    status: coming_soon
+    title: { en: Networks and spanning trees, es: Redes y árboles de expansión }
+  - slug: shortest-paths
+    order: 4
+    status: ready
+    title: { en: Shortest paths, es: Caminos más cortos }
+  - slug: transportation-problem
+    order: 5
+    status: coming_soon
+    title: { en: The transportation problem, es: El problema de transporte }
+  - slug: maximum-flows
+    order: 6
+    status: coming_soon
+    title: { en: Maximum flows, es: Flujos máximos }
+  - slug: eulerian-circuits
+    order: 7
+    status: coming_soon
+    title: { en: Eulerian circuits and the Chinese postman problem, es: Circuitos eulerianos y el problema del cartero chino }
+  - slug: tsp-bounds-heuristics
+    order: 8
+    status: coming_soon
+    title: { en: "Travelling salesman problem: bounds and construction heuristics", es: "Problema del viajante: cotas y heurísticas de construcción" }
+  - slug: tsp-advanced
+    order: 9
+    status: coming_soon
+    title: { en: "Travelling salesman problem: models and improvement", es: "Problema del viajante: modelos y mejora" }
+  - slug: integer-optimization-vrp
+    order: 10
+    status: coming_soon
+    title: { en: Integer optimization and vehicle routing, es: Optimización entera y ruteo de vehículos }
+  - slug: outlook
+    order: 11
+    status: coming_soon
+    title: { en: Outlook, es: Perspectivas }

@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "code_exercise.schema.json",
+  "title": "Code Lab exercise",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "topic", "order", "level", "minutes", "title", "goal", "packages", "worked_example", "task", "function"],
+  "properties": {
+    "id": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+    "topic": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+    "order": { "type": "integer", "minimum": 1 },
+    "level": { "enum": ["use", "complete", "scale"], "description": "use a library | complete fragments | scale and compare" },
+    "minutes": { "type": "integer", "minimum": 5, "maximum": 90 },
+    "title": { "$ref": "#/$defs/L" },
+    "goal": { "$ref": "#/$defs/L" },
+    "packages": {
+      "type": "array",
+      "items": { "enum": ["networkx", "numpy", "scipy", "matplotlib"] },
+      "description": "Pyodide packages to load before running"
+    },
+    "worked_example": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["explanation", "code"],
+      "properties": {
+        "explanation": { "$ref": "#/$defs/L" },
+        "code": { "type": "string", "description": "Runnable Python shown and executable in the browser" },
+        "expected_output": { "type": "string" }
+      }
+    },
+    "task": { "$ref": "#/$defs/L" },
+    "function": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "signature"],
+      "properties": {
+        "name": { "type": "string" },
+        "signature": { "type": "string" }
+      }
+    },
+    "hints": { "type": "array", "maxItems": 3, "items": { "$ref": "#/$defs/L" } },
+    "explore": { "$ref": "#/$defs/L", "description": "Optional follow-up experiment (larger instances, timing)" },
+    "notebook": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "gurobi_variant": { "type": "boolean", "description": "Exported notebook includes an optional gurobipy cell" }
+      }
+    }
+  },
+  "$defs": {
+    "L": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["en"],
+      "properties": {
+        "en": { "type": "string", "minLength": 1 },
+        "es": { "type": "string", "minLength": 1 }
+      }
+    }
+  }
+}

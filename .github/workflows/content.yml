@@ -1,0 +1,23 @@
+name: content
+
+on:
+  push:
+    paths: ["content/**", "scripts/**", ".github/workflows/content.yml"]
+  pull_request:
+    paths: ["content/**", "scripts/**", ".github/workflows/content.yml"]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r scripts/requirements.txt
+      - name: Validate content
+        run: python scripts/validate_content.py --strict
+      - name: Code Lab tests (solutions pass, starters fail)
+        run: python scripts/run_code_lab_tests.py
+      - name: Build notebooks
+        run: python scripts/build_notebooks.py --out /tmp/notebooks

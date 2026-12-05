@@ -1,0 +1,132 @@
+id: dijkstra-from-scratch
+topic: shortest-paths
+order: 2
+level: complete
+minutes: 30
+title:
+  en: Dijkstra's algorithm from scratch
+  es: El algoritmo de Dijkstra desde cero
+goal:
+  en: |-
+    Implement Dijkstra's algorithm with a priority queue, return the distance labels $d(i)$ and the
+    predecessors $p(i)$, and check your implementation against NetworkX.
+  es: |-
+    Implementar el algoritmo de Dijkstra con una cola de prioridad, devolver las etiquetas de distancia
+    $d(i)$ y los predecesores $p(i)$, y comprobar la implementación con NetworkX.
+packages: [networkx]
+worked_example:
+  explanation:
+    en: |-
+      **A network as a dictionary.** We store a weighted network as a dictionary of dictionaries:
+      `graph[u][v]` is the weight $d_{uv}$ of the arc $[u, v]$. An undirected edge is stored in both
+      directions.
+
+      **A priority queue with `heapq`.** Dijkstra repeatedly needs the vertex of $R$ with the smallest
+      label. Python's `heapq` keeps a list ordered so that `heappop` always returns the smallest entry.
+      We push pairs `(label, vertex)`; tuples are compared by their first element, so the smallest label
+      comes out first.
+
+      **Stale entries.** When a label improves we simply push a new pair; the old, larger pair stays in the
+      heap. When it is popped later we recognise it as outdated (its vertex is already final) and skip it.
+      This is simpler than updating entries inside the heap.
+
+      The example below shows these three ideas on the network of the worked example of this topic and
+      compares the result with NetworkX. It does **not** run the full algorithm: that is your task.
+    es: |-
+      **Una red como diccionario.** Guardamos una red ponderada como un diccionario de diccionarios:
+      `graph[u][v]` es el peso $d_{uv}$ del arco $[u, v]$. Una arista no dirigida se guarda en ambos
+      sentidos.
+
+      **Una cola de prioridad con `heapq`.** Dijkstra necesita una y otra vez el vértice de $R$ con la
+      menor etiqueta. El módulo `heapq` de Python mantiene una lista ordenada de forma que `heappop`
+      siempre devuelve el elemento más pequeño. Insertamos pares `(etiqueta, vértice)`; las tuplas se
+      comparan por su primer elemento, así que primero sale la menor etiqueta.
+
+      **Entradas obsoletas.** Cuando una etiqueta mejora, simplemente insertamos un par nuevo; el par viejo,
+      más grande, se queda en el montículo. Cuando se extrae más tarde lo reconocemos como obsoleto (su
+      vértice ya es definitivo) y lo descartamos. Es más sencillo que modificar elementos dentro del montículo.
+
+      El ejemplo muestra estas tres ideas con la red del ejemplo resuelto de este tema y compara el resultado
+      con NetworkX. **No** ejecuta el algoritmo completo: esa es tu tarea.
+  code: |-
+    import heapq
+    import networkx as nx
+
+    # 1. The directed network of the worked example: graph[u][v] = weight of arc [u, v]
+    graph = {
+        "1": {"2": 2, "4": 7},
+        "2": {"3": 4, "4": 3},
+        "3": {"5": 2},
+        "4": {"3": 1, "5": 6},
+        "5": {},
+    }
+
+    # 2. A priority queue: pairs (label, vertex), smallest label first
+    heap = []
+    heapq.heappush(heap, (7, "4"))   # first label of vertex 4 (via 1)
+    heapq.heappush(heap, (2, "2"))
+    heapq.heappush(heap, (5, "4"))   # improved label of vertex 4 (via 2): the old pair stays
+    final = set()
+    while heap:
+        label, v = heapq.heappop(heap)
+        if v in final:
+            print(f"skip stale entry ({label}, {v})")
+            continue
+        final.add(v)
+        print(f"fix vertex {v} with label {label}")
+
+    # 3. Reference result from NetworkX
+    G = nx.DiGraph()
+    for u, nbrs in graph.items():
+        for v, w in nbrs.items():
+            G.add_edge(u, v, weight=w)
+    print(dict(sorted(nx.single_source_dijkstra_path_length(G, "1").items())))
+  expected_output: |-
+    fix vertex 2 with label 2
+    fix vertex 4 with label 5
+    skip stale entry (7, 4)
+    {'1': 0, '2': 2, '3': 6, '4': 5, '5': 8}
+task:
+  en: |-
+    Complete the function `dijkstra(graph, source)`.
+
+    - `graph` is a dictionary of dictionaries as in the example (`graph[u][v]` = weight, all weights
+      non-negative). Every vertex appears as a key, possibly with an empty dictionary.
+    - Return a pair `(dist, pred)` of dictionaries with one entry per vertex:
+      `dist[v]` is the shortest distance from `source` to `v` (`math.inf` if `v` is unreachable) and
+      `pred[v]` is the predecessor of `v` on a shortest path (`None` for the source and for unreachable vertices).
+    - Follow the algorithm of this topic: a vertex is final when it is popped with its current label;
+      a label changes only if the new value is **strictly** smaller.
+    - Do not modify `graph`.
+  es: |-
+    Completa la función `dijkstra(graph, source)`.
+
+    - `graph` es un diccionario de diccionarios como en el ejemplo (`graph[u][v]` = peso, todos los pesos
+      no negativos). Cada vértice aparece como clave, posiblemente con un diccionario vacío.
+    - Devuelve un par `(dist, pred)` de diccionarios con una entrada por vértice:
+      `dist[v]` es la distancia más corta de `source` a `v` (`math.inf` si `v` no es alcanzable) y
+      `pred[v]` es el predecesor de `v` en un camino más corto (`None` para el origen y para los vértices no alcanzables).
+    - Sigue el algoritmo de este tema: un vértice es definitivo cuando se extrae con su etiqueta actual;
+      una etiqueta cambia solo si el nuevo valor es **estrictamente** menor.
+    - No modifiques `graph`.
+function:
+  name: dijkstra
+  signature: 'def dijkstra(graph: dict, source) -> tuple[dict, dict]'
+hints:
+  - en: 'Initialise `dist` with `math.inf` for every key of `graph`, `pred` with `None`, and set `dist[source] = 0`.'
+    es: 'Inicializa `dist` con `math.inf` para cada clave de `graph`, `pred` con `None`, y haz `dist[source] = 0`.'
+  - en: 'The heap plays the role of $R$, the set `final` the role of $S$. Pop, skip if final, otherwise fix and relax all arcs leaving the vertex.'
+    es: 'El montículo cumple el papel de $R$ y el conjunto `final` el de $S$. Extrae, descarta si es definitivo; si no, fíjalo y relaja todos los arcos que salen del vértice.'
+  - en: 'Relaxing arc $[u, v]$: `if dist[u] + w < dist[v]: dist[v] = dist[u] + w; pred[v] = u; heappush(heap, (dist[v], v))`.'
+    es: 'Relajar el arco $[u, v]$: `if dist[u] + w < dist[v]: dist[v] = dist[u] + w; pred[v] = u; heappush(heap, (dist[v], v))`.'
+explore:
+  en: |-
+    Generate a random directed graph with 2,000 vertices (for example `nx.gnp_random_graph(2000, 0.01, seed=1, directed=True)`
+    with random integer weights), convert it to the dictionary format and time your function against
+    `nx.single_source_dijkstra_path_length`. How does the run time grow when you double the number of vertices?
+  es: |-
+    Genera un grafo dirigido aleatorio con 2.000 vértices (por ejemplo `nx.gnp_random_graph(2000, 0.01, seed=1, directed=True)`
+    con pesos enteros aleatorios), conviértelo al formato de diccionario y mide el tiempo de tu función frente a
+    `nx.single_source_dijkstra_path_length`. ¿Cómo crece el tiempo de ejecución cuando duplicas el número de vértices?
+notebook:
+  gurobi_variant: false

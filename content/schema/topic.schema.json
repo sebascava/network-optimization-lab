@@ -1,0 +1,285 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "topic.schema.json",
+  "title": "Topic",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["slug", "order", "status", "title", "summary", "essentials"],
+  "properties": {
+    "slug": { "$ref": "#/$defs/slug" },
+    "order": { "type": "integer", "minimum": 1 },
+    "status": { "enum": ["ready", "coming_soon"] },
+    "title": { "$ref": "#/$defs/L" },
+    "summary": { "$ref": "#/$defs/L" },
+    "prerequisites": { "type": "array", "items": { "$ref": "#/$defs/slug" } },
+    "essentials": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/L" } },
+    "notation": { "type": "array", "items": { "$ref": "#/$defs/notationItem" } },
+    "algorithms": { "type": "array", "items": { "$ref": "#/$defs/algorithm" } },
+    "worked_examples": { "type": "array", "items": { "$ref": "#/$defs/workedExample" } },
+    "exercises": { "type": "array", "items": { "$ref": "#/$defs/exercise" } },
+    "generators": { "type": "array", "items": { "$ref": "#/$defs/generator" } },
+    "flashcards": { "type": "array", "items": { "$ref": "#/$defs/flashcard" } },
+    "mistakes": { "type": "array", "items": { "$ref": "#/$defs/L" } }
+  },
+  "$defs": {
+    "slug": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+    "id": { "type": "string", "pattern": "^[a-z0-9]+([-_][a-z0-9]+)*$" },
+    "L": {
+      "description": "Localised text. English is required; Spanish is expected (the validator warns if missing). May contain Markdown and LaTeX.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["en"],
+      "properties": {
+        "en": { "type": "string", "minLength": 1 },
+        "es": { "type": "string", "minLength": 1 }
+      }
+    },
+    "notationItem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "symbol", "read", "meaning"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "symbol": { "type": "string", "description": "LaTeX without delimiters" },
+        "read": { "$ref": "#/$defs/L" },
+        "meaning": { "$ref": "#/$defs/L" },
+        "example": { "$ref": "#/$defs/L" },
+        "distractors": {
+          "type": "array",
+          "description": "Near-miss LaTeX formulas for the 'meaning to symbol' drill",
+          "items": { "type": "string" }
+        }
+      }
+    },
+    "algorithm": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "steps"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "name": { "$ref": "#/$defs/L" },
+        "input": { "$ref": "#/$defs/L" },
+        "steps": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/L" } },
+        "stop": { "$ref": "#/$defs/L" },
+        "pitfalls": { "type": "array", "items": { "$ref": "#/$defs/L" } }
+      }
+    },
+    "graph": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["directed", "vertices", "edges"],
+      "properties": {
+        "directed": { "type": "boolean" },
+        "vertices": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id"],
+            "properties": {
+              "id": { "type": "string" },
+              "label": { "$ref": "#/$defs/L" },
+              "x": { "type": "number" },
+              "y": { "type": "number" }
+            }
+          }
+        },
+        "edges": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["u", "v"],
+            "properties": {
+              "u": { "type": "string" },
+              "v": { "type": "string" },
+              "w": { "type": "number" },
+              "l": { "type": "number", "description": "lower bound (flows)" },
+              "c": { "type": "number", "description": "capacity / upper bound (flows)" },
+              "x": { "type": "number", "description": "current flow (flows)" }
+            }
+          }
+        }
+      }
+    },
+    "instance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind"],
+      "properties": {
+        "kind": { "enum": ["graph", "matrix", "table"] },
+        "graph": { "$ref": "#/$defs/graph" },
+        "rows": { "type": "array", "items": { "type": "string" } },
+        "cols": { "type": "array", "items": { "type": "string" } },
+        "cells": {
+          "type": "array",
+          "items": { "type": "array", "items": { "type": ["number", "string", "null"] } }
+        },
+        "caption": { "$ref": "#/$defs/L" }
+      },
+      "allOf": [
+        { "if": { "properties": { "kind": { "const": "graph" } } }, "then": { "required": ["graph"] } },
+        { "if": { "properties": { "kind": { "enum": ["matrix", "table"] } } }, "then": { "required": ["rows", "cols", "cells"] } }
+      ]
+    },
+    "answer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind"],
+      "properties": {
+        "kind": { "enum": ["number", "choice", "multi_choice", "sequence", "set", "table", "matrix", "self_check"] },
+        "value": {},
+        "tolerance": { "type": "number", "minimum": 0 },
+        "options": { "type": "array", "items": { "$ref": "#/$defs/L" } },
+        "accept_reversed": { "type": "boolean" },
+        "undirected_pairs": { "type": "boolean", "description": "Normalise pair tokens (i,j) = (j,i)" },
+        "columns": { "type": "array", "items": { "type": "string" } },
+        "column_types": { "type": "array", "items": { "enum": ["number", "token", "set"] } },
+        "rubric": { "type": "array", "items": { "$ref": "#/$defs/L" } }
+      },
+      "allOf": [
+        { "if": { "properties": { "kind": { "const": "self_check" } } }, "then": { "required": ["rubric"] }, "else": { "required": ["value"] } },
+        { "if": { "properties": { "kind": { "enum": ["choice", "multi_choice"] } } }, "then": { "required": ["options"] } },
+        { "if": { "properties": { "kind": { "const": "table" } } }, "then": { "required": ["columns", "column_types"] } }
+      ]
+    },
+    "solution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["key", "full"],
+      "properties": {
+        "key": { "$ref": "#/$defs/L", "description": "Answer and key idea (2 to 3 lines)" },
+        "full": { "$ref": "#/$defs/L", "description": "Full working, every step" }
+      }
+    },
+    "part": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "prompt", "answer", "solution"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z]$" },
+        "prompt": { "$ref": "#/$defs/L" },
+        "answer": { "$ref": "#/$defs/answer" },
+        "hints": { "type": "array", "maxItems": 3, "items": { "$ref": "#/$defs/L" } },
+        "solution": { "$ref": "#/$defs/solution" }
+      }
+    },
+    "why": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["prompt", "answer"],
+      "properties": {
+        "prompt": { "$ref": "#/$defs/L" },
+        "answer": { "$ref": "#/$defs/L" }
+      }
+    },
+    "verify": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["solver"],
+      "properties": {
+        "solver": { "type": "string" },
+        "args": { "type": "object" },
+        "parts": { "type": "array", "items": { "type": "string" }, "description": "Part ids checked against the solver" }
+      }
+    },
+    "exercise": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "type", "level", "minutes", "title", "statement", "parts", "why"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "type": { "enum": ["formulation", "trace", "compute", "concept"] },
+        "level": { "enum": [1, 2, 3] },
+        "minutes": { "type": "integer", "minimum": 1, "maximum": 20 },
+        "title": { "$ref": "#/$defs/L" },
+        "statement": { "$ref": "#/$defs/L" },
+        "instance": { "$ref": "#/$defs/instance" },
+        "rules": { "$ref": "#/$defs/L", "description": "Tie-breaking and conventions that make the answer unique" },
+        "parts": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/part" } },
+        "why": { "$ref": "#/$defs/why" },
+        "verify": { "$ref": "#/$defs/verify" }
+      }
+    },
+    "generator": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "generator", "type", "level", "minutes", "title", "statement", "parts"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "generator": { "type": "string", "description": "Elixir generator module id, see PROBLEM_CATALOG" },
+        "type": { "enum": ["formulation", "trace", "compute", "concept"] },
+        "level": { "enum": [1, 2, 3] },
+        "minutes": { "type": "integer", "minimum": 1, "maximum": 20 },
+        "title": { "$ref": "#/$defs/L" },
+        "params": { "type": "object" },
+        "statement": { "$ref": "#/$defs/L", "description": "Template; {{placeholders}} filled by the generator" },
+        "rules": { "$ref": "#/$defs/L" },
+        "parts": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "prompt", "answer_from", "kind"],
+            "properties": {
+              "id": { "type": "string", "pattern": "^[a-z]$" },
+              "prompt": { "$ref": "#/$defs/L" },
+              "answer_from": { "type": "string", "description": "Solver output field, e.g. trace, path, length" },
+              "kind": { "enum": ["number", "sequence", "set", "table", "matrix"] },
+              "columns": { "type": "array", "items": { "type": "string" } },
+              "column_types": { "type": "array", "items": { "enum": ["number", "token", "set"] } },
+              "accept_reversed": { "type": "boolean" },
+              "undirected_pairs": { "type": "boolean" }
+            }
+          }
+        },
+        "why": { "$ref": "#/$defs/why" }
+      }
+    },
+    "workedExample": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "title", "steps"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "title": { "$ref": "#/$defs/L" },
+        "intro": { "$ref": "#/$defs/L" },
+        "instance": { "$ref": "#/$defs/instance" },
+        "steps": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["text"],
+            "properties": {
+              "title": { "$ref": "#/$defs/L" },
+              "text": { "$ref": "#/$defs/L" },
+              "highlight": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "vertices": { "type": "array", "items": { "type": "string" } },
+                  "edges": { "type": "array", "items": { "type": "array", "items": { "type": "string" }, "minItems": 2, "maxItems": 2 } }
+                }
+              }
+            }
+          }
+        },
+        "result": { "$ref": "#/$defs/L" }
+      }
+    },
+    "flashcard": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "front", "back"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "front": { "$ref": "#/$defs/L" },
+        "back": { "$ref": "#/$defs/L" }
+      }
+    }
+  }
+}

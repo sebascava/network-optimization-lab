@@ -1,0 +1,991 @@
+slug: shortest-paths
+order: 4
+status: ready
+title:
+  en: Shortest paths
+  es: Caminos más cortos
+summary:
+  en: |-
+    How to find the cheapest route between two locations, or from one location to all others,
+    in a weighted network: the shortest path problem, Dijkstra's label-setting algorithm, the
+    bidirectional variant and A* search with lower-bound estimates.
+  es: |-
+    Cómo encontrar la ruta más barata entre dos ubicaciones, o desde una ubicación hacia todas las
+    demás, en una red ponderada: el problema del camino más corto, el algoritmo de etiquetado de
+    Dijkstra, la variante bidireccional y la búsqueda A* con estimaciones que son cotas inferiores.
+prerequisites: [networks-and-trees]
+
+essentials:
+  - en: |-
+      **Three questions.** Shortest path (a) from $s$ to one vertex $z$, (b) from $s$ to every vertex,
+      (c) between all pairs. Each question contains the previous one.
+    es: |-
+      **Tres preguntas.** Camino más corto (a) de $s$ a un vértice $z$, (b) de $s$ a todos los
+      vértices, (c) entre todos los pares. Cada pregunta contiene a la anterior.
+  - en: |-
+      **Weight of a path** $W = (v_1, \dots, v_p)$: $L(W) = \sum_{i=1}^{p-1} d_{v_i v_{i+1}}$.
+      A shortest path exists if the network has no cycle of negative length; Dijkstra additionally
+      needs $d_{ij} \ge 0$.
+    es: |-
+      **Peso de un camino** $W = (v_1, \dots, v_p)$: $L(W) = \sum_{i=1}^{p-1} d_{v_i v_{i+1}}$.
+      Existe un camino más corto si la red no tiene ciclos de longitud negativa; Dijkstra además
+      necesita $d_{ij} \ge 0$.
+  - en: |-
+      **Labels.** $d(i)$ = length of the best path from $s$ to $i$ found so far ($\infty$ if none),
+      $p(i)$ = predecessor of $i$ on that path, $R$ = preliminarily labelled vertices,
+      $S$ = finally labelled vertices.
+    es: |-
+      **Etiquetas.** $d(i)$ = longitud del mejor camino de $s$ a $i$ encontrado hasta ahora
+      ($\infty$ si no hay), $p(i)$ = predecesor de $i$ en ese camino, $R$ = vértices con etiqueta
+      provisional, $S$ = vértices con etiqueta definitiva.
+  - en: |-
+      **Dijkstra.** Start: $d(s) := 0$, $d(i) := \infty$ for $i \ne s$, $p(s) := 0$, $R := \{s\}$,
+      $S := \emptyset$. Repeat: choose $i \in R$ with the smallest $d(i)$, move it from $R$ to $S$;
+      for every successor $k \notin S$: if $d(i) + d_{ik} < d(k)$, set $d(k) := d(i) + d_{ik}$,
+      $p(k) := i$ and add $k$ to $R$. Stop when $R = \emptyset$, or when the destination $z \in S$.
+      Read the path backwards with $p$.
+    es: |-
+      **Dijkstra.** Inicio: $d(s) := 0$, $d(i) := \infty$ para $i \ne s$, $p(s) := 0$,
+      $R := \{s\}$, $S := \emptyset$. Repetir: elegir $i \in R$ con el menor $d(i)$, pasarlo de $R$ a
+      $S$; para cada sucesor $k \notin S$: si $d(i) + d_{ik} < d(k)$, hacer $d(k) := d(i) + d_{ik}$,
+      $p(k) := i$ y añadir $k$ a $R$. Parar cuando $R = \emptyset$, o cuando el destino $z \in S$.
+      Leer el camino hacia atrás con $p$.
+  - en: |-
+      **Bidirectional Dijkstra.** Alternate a forward search from $s$ ($d$, $p$, $S_F$, $R_F$) and a
+      backward search from $z$ ($d'$, $s(\cdot)$, $S_B$, $R_B$). Stop when the vertex just fixed is
+      already final in the other search. Length
+      $= \min\{\, d(i) + d_{ij} + d'(j) : i \in S_F,\ j \in S_B \,\}$ over pairs joined by an edge,
+      or with $i = j$ (then $d_{ii} = 0$).
+    es: |-
+      **Dijkstra bidireccional.** Alternar una búsqueda hacia adelante desde $s$ ($d$, $p$, $S_F$,
+      $R_F$) y una hacia atrás desde $z$ ($d'$, $s(\cdot)$, $S_B$, $R_B$). Parar cuando el vértice
+      recién fijado ya es definitivo en la otra búsqueda. Longitud
+      $= \min\{\, d(i) + d_{ij} + d'(j) : i \in S_F,\ j \in S_B \,\}$ sobre pares unidos por una
+      arista, o con $i = j$ (entonces $d_{ii} = 0$).
+  - en: |-
+      **A\*.** Choose $i \in R$ with the smallest $d(i) + h(i)$, where $h(i)$ is a lower bound on the
+      remaining distance from $i$ to $z$. The labels $d$ stay true path lengths. $h \equiv 0$ gives
+      Dijkstra.
+    es: |-
+      **A\*.** Elegir $i \in R$ con el menor $d(i) + h(i)$, donde $h(i)$ es una cota inferior de la
+      distancia restante de $i$ a $z$. Las etiquetas $d$ siguen siendo longitudes reales de caminos.
+      Con $h \equiv 0$ se obtiene Dijkstra.
+  - en: |-
+      **In a written answer** show the updating: labels written at the vertices or a table with one row
+      per iteration (chosen vertex, $d$, $p$, $R$, $S$) are both fine.
+    es: |-
+      **En una respuesta escrita** se debe ver la actualización: etiquetas escritas junto a los
+      vértices o una tabla con una fila por iteración (vértice elegido, $d$, $p$, $R$, $S$) son válidas.
+
+notation:
+  - id: network-weighted
+    symbol: 'N = (V, E, D)'
+    read: { en: "network N with vertex set V, edge set E and weights D", es: "red N con conjunto de vértices V, conjunto de aristas E y pesos D" }
+    meaning:
+      en: A weighted network; $D = (d_{ij})$ holds the length or cost of every edge or arc.
+      es: Una red ponderada; $D = (d_{ij})$ contiene la longitud o el costo de cada arista o arco.
+    example:
+      en: Road map with travel times in minutes as $d_{ij}$.
+      es: Mapa de carreteras con tiempos de viaje en minutos como $d_{ij}$.
+    distractors: ['N = (V, D)', 'N = (E, V, D)', 'N = \{V, E, D\}']
+  - id: edge-weight
+    symbol: 'd_{ij}'
+    read: { en: "d i j", es: "d sub i j" }
+    meaning:
+      en: Weight of the edge $(i, j)$ or the arc $[i, j]$; $\infty$ in a matrix means there is no edge.
+      es: Peso de la arista $(i, j)$ o del arco $[i, j]$; $\infty$ en una matriz significa que no hay arista.
+    example:
+      en: '$d_{24} = 5$: going from 2 to 4 costs 5.'
+      es: '$d_{24} = 5$: ir de 2 a 4 cuesta 5.'
+    distractors: ['d(i)', 'd_{i}', 'p_{ij}']
+  - id: path-weight
+    symbol: 'L(W) = \sum_{i=1}^{p-1} d_{v_i v_{i+1}}'
+    read: { en: "L of W equals the sum from i equals 1 to p minus 1 of d v i, v i plus 1", es: "L de W es igual a la suma desde i igual a 1 hasta p menos 1 de d v i, v i más 1" }
+    meaning:
+      en: Weight (length) of the path $W = (v_1, \dots, v_p)$, the sum of its $p - 1$ edge weights.
+      es: Peso (longitud) del camino $W = (v_1, \dots, v_p)$, la suma de los pesos de sus $p - 1$ aristas.
+    example:
+      en: '$W = (1, 3, 4)$: $L(W) = d_{13} + d_{34}$.'
+      es: '$W = (1, 3, 4)$: $L(W) = d_{13} + d_{34}$.'
+    distractors: ['L(W) = \sum_{i=1}^{p} d_{v_i v_{i+1}}', 'L(W) = \sum_{i=1}^{p-1} d_{v_i}', 'L(W) = \min_{i} d_{v_i v_{i+1}}']
+  - id: label-d
+    symbol: 'd(i)'
+    read: { en: "d of i", es: "d de i" }
+    meaning:
+      en: Distance label of vertex $i$, the length of the best path from $s$ to $i$ found so far; final once $i \in S$.
+      es: Etiqueta de distancia del vértice $i$, la longitud del mejor camino de $s$ a $i$ encontrado hasta ahora; definitiva cuando $i \in S$.
+    example:
+      en: '$d(4) = 9$ after one iteration may later drop to $d(4) = 8$.'
+      es: '$d(4) = 9$ tras una iteración puede bajar luego a $d(4) = 8$.'
+    distractors: ['d_{i}', 'p(i)', "d'(i)"]
+  - id: label-p
+    symbol: 'p(i)'
+    read: { en: "p of i", es: "p de i" }
+    meaning:
+      en: Predecessor of $i$ on the best known path from $s$; used to read the path backwards.
+      es: Predecesor de $i$ en el mejor camino conocido desde $s$; se usa para leer el camino hacia atrás.
+    example:
+      en: '$p(5) = 4$, $p(4) = 2$, $p(2) = 1$ gives the path $1 - 2 - 4 - 5$.'
+      es: '$p(5) = 4$, $p(4) = 2$, $p(2) = 1$ da el camino $1 - 2 - 4 - 5$.'
+    distractors: ['P(i)', 'd(i)', 's(i)']
+  - id: sets-r-s
+    symbol: 'R,\ S'
+    read: { en: "R and S", es: "R y S" }
+    meaning:
+      en: $R$ = vertices with a preliminary label (candidates), $S$ = vertices with a final label.
+      es: $R$ = vértices con etiqueta provisional (candidatos), $S$ = vértices con etiqueta definitiva.
+    example:
+      en: 'Start: $R = \{s\}$, $S = \emptyset$; end: $R = \emptyset$.'
+      es: 'Inicio: $R = \{s\}$, $S = \emptyset$; final: $R = \emptyset$.'
+    distractors: ['S,\ R', 'R \cup S = \emptyset', 'S_F,\ R_B']
+  - id: argmin-choice
+    symbol: 'i \in \arg\min\{\, d(k) : k \in R \,\}'
+    read: { en: "i in the arg min of d of k over k in R", es: "i en el arg min de d de k para k en R" }
+    meaning:
+      en: The vertex chosen in each iteration is a vertex of $R$ with the smallest label.
+      es: El vértice elegido en cada iteración es un vértice de $R$ con la menor etiqueta.
+    example:
+      en: '$R = \{2, 4, 5\}$ with labels $3, 9, 11$: choose $i = 2$.'
+      es: '$R = \{2, 4, 5\}$ con etiquetas $3, 9, 11$: se elige $i = 2$.'
+    distractors: ['i \in \arg\min\{\, d(k) : k \in V \,\}', 'i \in \arg\max\{\, d(k) : k \in R \,\}', 'i = \min\{\, d(k) : k \in S \,\}']
+  - id: bidirectional-sets
+    symbol: "S_F,\\ R_F,\\ S_B,\\ R_B,\\ d'(j),\\ s(j)"
+    read: { en: "S F, R F, S B, R B, d prime of j, s of j", es: "S F, R F, S B, R B, d prima de j, s de j" }
+    meaning:
+      en: Final and preliminary sets of the forward ($F$) and backward ($B$) search; $d'(j)$ is the label of the backward search (distance from $j$ to $z$) and $s(j)$ the successor of $j$ towards $z$.
+      es: Conjuntos definitivos y provisionales de la búsqueda hacia adelante ($F$) y hacia atrás ($B$); $d'(j)$ es la etiqueta de la búsqueda hacia atrás (distancia de $j$ a $z$) y $s(j)$ el sucesor de $j$ hacia $z$.
+    example:
+      en: "$d'(1) = 4$ and $s(1) = z$: from 1 the backward search knows a route of length 4 to $z$."
+      es: "$d'(1) = 4$ y $s(1) = z$: desde 1 la búsqueda hacia atrás conoce una ruta de longitud 4 hasta $z$."
+    distractors: ["S_F,\\ R_F,\\ S_B,\\ R_B,\\ d(j),\\ p(j)", "S,\\ R,\\ d'(j)"]
+  - id: bidirectional-length
+    symbol: "\\min\\{\\, d(i) + d_{ij} + d'(j) : i \\in S_F,\\ j \\in S_B \\,\\}"
+    read: { en: "the minimum of d of i plus d i j plus d prime of j over i in S F and j in S B", es: "el mínimo de d de i más d i j más d prima de j sobre i en S F y j en S B" }
+    meaning:
+      en: Length of the shortest $s$–$z$ path after the bidirectional search stops; pairs must be joined by an edge, or $i = j$ with $d_{ii} = 0$.
+      es: Longitud del camino más corto $s$–$z$ cuando se detiene la búsqueda bidireccional; los pares deben estar unidos por una arista, o $i = j$ con $d_{ii} = 0$.
+    distractors: ["d(m) + d'(m)", "\\min\\{\\, d(i) + d'(j) : i \\in R_F,\\ j \\in R_B \\,\\}", "\\max\\{\\, d(i) + d_{ij} + d'(j) : i \\in S_F,\\ j \\in S_B \\,\\}"]
+  - id: astar-priority
+    symbol: 'd(i) + h(i)'
+    read: { en: "d of i plus h of i", es: "d de i más h de i" }
+    meaning:
+      en: Priority used by A* to choose the next vertex; $h(i) \le$ true remaining distance from $i$ to $z$ (a lower bound).
+      es: Prioridad que usa A* para elegir el siguiente vértice; $h(i) \le$ distancia restante real de $i$ a $z$ (una cota inferior).
+    example:
+      en: 'Straight-line distance to $z$ is a valid $h$ on a road map.'
+      es: 'La distancia en línea recta hasta $z$ es un $h$ válido en un mapa de carreteras.'
+    distractors: ['d(i) \cdot h(i)', 'h(i) - d(i)', 'd(i) + d_{iz}']
+
+algorithms:
+  - id: dijkstra
+    name: { en: "Dijkstra's algorithm", es: Algoritmo de Dijkstra }
+    input:
+      en: Network with non-negative weights $d_{ij} \ge 0$, start vertex $s$, optionally a destination $z$.
+      es: Red con pesos no negativos $d_{ij} \ge 0$, vértice inicial $s$ y opcionalmente un destino $z$.
+    steps:
+      - en: 'Initialise: $d(s) := 0$, $d(i) := \infty$ for all $i \ne s$, $p(s) := 0$, $R := \{s\}$, $S := \emptyset$.'
+        es: 'Inicializar: $d(s) := 0$, $d(i) := \infty$ para todo $i \ne s$, $p(s) := 0$, $R := \{s\}$, $S := \emptyset$.'
+      - en: 'Choose $i \in R$ with the smallest $d(i)$.'
+        es: 'Elegir $i \in R$ con el menor $d(i)$.'
+      - en: 'Set $R := R \setminus \{i\}$ and $S := S \cup \{i\}$: the label of $i$ is now final.'
+        es: 'Hacer $R := R \setminus \{i\}$ y $S := S \cup \{i\}$: la etiqueta de $i$ ya es definitiva.'
+      - en: 'For every successor $k \notin S$ of $i$: if $d(i) + d_{ik} < d(k)$, set $d(k) := d(i) + d_{ik}$, $p(k) := i$, $R := R \cup \{k\}$.'
+        es: 'Para cada sucesor $k \notin S$ de $i$: si $d(i) + d_{ik} < d(k)$, hacer $d(k) := d(i) + d_{ik}$, $p(k) := i$, $R := R \cup \{k\}$.'
+      - en: 'If $R \ne \emptyset$ (and the destination is not yet in $S$), go back to step 2.'
+        es: 'Si $R \ne \emptyset$ (y el destino aún no está en $S$), volver al paso 2.'
+    stop:
+      en: '$R = \emptyset$ (all distances from $s$ are known) or $z \in S$ (one destination). Not when $z$ first receives a label.'
+      es: '$R = \emptyset$ (se conocen todas las distancias desde $s$) o $z \in S$ (un destino). No cuando $z$ recibe su primera etiqueta.'
+    pitfalls:
+      - en: Declaring a label final as soon as it is assigned; it is only an upper bound until the vertex is chosen.
+        es: Declarar una etiqueta definitiva en cuanto se asigna; solo es una cota superior hasta que el vértice es elegido.
+      - en: Choosing the smallest label among all vertices instead of among $R$.
+        es: Elegir la menor etiqueta entre todos los vértices en lugar de entre los de $R$.
+      - en: Updating labels of vertices that are already in $S$.
+        es: Actualizar etiquetas de vértices que ya están en $S$.
+      - en: Using Dijkstra when some weights are negative.
+        es: Usar Dijkstra cuando algunos pesos son negativos.
+  - id: bidirectional-dijkstra
+    name: { en: Bidirectional Dijkstra, es: Dijkstra bidireccional }
+    input:
+      en: Network with non-negative weights, start $s$ and destination $z$.
+      es: Red con pesos no negativos, inicio $s$ y destino $z$.
+    steps:
+      - en: 'Initialise the forward search from $s$ ($d$, $p$, $R_F = \{s\}$, $S_F = \emptyset$) and the backward search from $z$ ($d''$, $s(\cdot)$, $R_B = \{z\}$, $S_B = \emptyset$). In a directed network the backward search follows arcs against their direction.'
+        es: 'Inicializar la búsqueda hacia adelante desde $s$ ($d$, $p$, $R_F = \{s\}$, $S_F = \emptyset$) y la búsqueda hacia atrás desde $z$ ($d''$, $s(\cdot)$, $R_B = \{z\}$, $S_B = \emptyset$). En una red dirigida la búsqueda hacia atrás recorre los arcos en sentido contrario.'
+      - en: 'Alternate one Dijkstra step forward and one backward.'
+        es: 'Alternar un paso de Dijkstra hacia adelante y uno hacia atrás.'
+      - en: 'Stop when the vertex just fixed is already in the final set of the other search.'
+        es: 'Parar cuando el vértice recién fijado ya está en el conjunto definitivo de la otra búsqueda.'
+      - en: "Evaluate $\\min\\{\\, d(i) + d_{ij} + d'(j) \\,\\}$ over all $i \\in S_F$, $j \\in S_B$ joined by an edge, or with $i = j$; the minimising pair gives the path."
+        es: "Evaluar $\\min\\{\\, d(i) + d_{ij} + d'(j) \\,\\}$ sobre todos los $i \\in S_F$, $j \\in S_B$ unidos por una arista, o con $i = j$; el par que da el mínimo determina el camino."
+    stop:
+      en: The vertex fixed in the current step is already final in the other direction.
+      es: El vértice fijado en el paso actual ya es definitivo en la otra dirección.
+    pitfalls:
+      - en: Reporting the path through the meeting vertex; it need not be the shortest one.
+        es: Reportar el camino que pasa por el vértice de encuentro; no tiene por qué ser el más corto.
+      - en: Stopping when a vertex has merely been labelled from both sides.
+        es: Parar cuando un vértice solo ha sido etiquetado desde ambos lados.
+  - id: astar
+    name: { en: 'A* search', es: 'Búsqueda A*' }
+    input:
+      en: 'Network with non-negative weights, start $s$, destination $z$, estimates $h(i)$ that never overestimate the remaining distance to $z$.'
+      es: 'Red con pesos no negativos, inicio $s$, destino $z$ y estimaciones $h(i)$ que nunca sobreestiman la distancia restante hasta $z$.'
+    steps:
+      - en: 'Initialise exactly as in Dijkstra.'
+        es: 'Inicializar exactamente como en Dijkstra.'
+      - en: 'Choose $i \in R$ with the smallest priority $d(i) + h(i)$.'
+        es: 'Elegir $i \in R$ con la menor prioridad $d(i) + h(i)$.'
+      - en: 'Fix $i$ and update the successors exactly as in Dijkstra (the labels $d$ do not contain $h$).'
+        es: 'Fijar $i$ y actualizar los sucesores exactamente como en Dijkstra (las etiquetas $d$ no contienen $h$).'
+    stop:
+      en: '$z \in S$.'
+      es: '$z \in S$.'
+    pitfalls:
+      - en: Adding $h$ to the stored labels.
+        es: Sumar $h$ a las etiquetas almacenadas.
+      - en: Using an estimate that overestimates; A* can then return a longer path.
+        es: Usar una estimación que sobreestima; A* puede entonces devolver un camino más largo.
+
+worked_examples:
+  - id: we-dijkstra-directed
+    title:
+      en: Dijkstra on a directed network, all distances from vertex 1
+      es: Dijkstra en una red dirigida, todas las distancias desde el vértice 1
+    intro:
+      en: |-
+        Arcs and weights: $[1,2]$ 2, $[1,4]$ 7, $[2,3]$ 4, $[2,4]$ 3, $[3,5]$ 2, $[4,3]$ 1, $[4,5]$ 6.
+        We run Dijkstra from $s = 1$ until $R = \emptyset$.
+      es: |-
+        Arcos y pesos: $[1,2]$ 2, $[1,4]$ 7, $[2,3]$ 4, $[2,4]$ 3, $[3,5]$ 2, $[4,3]$ 1, $[4,5]$ 6.
+        Ejecutamos Dijkstra desde $s = 1$ hasta que $R = \emptyset$.
+    instance:
+      kind: graph
+      graph:
+        directed: true
+        vertices:
+          - { id: "1", x: 0, y: 1 }
+          - { id: "2", x: 2, y: 2 }
+          - { id: "4", x: 2, y: 0 }
+          - { id: "3", x: 4, y: 2 }
+          - { id: "5", x: 6, y: 1 }
+        edges:
+          - { u: "1", v: "2", w: 2 }
+          - { u: "1", v: "4", w: 7 }
+          - { u: "2", v: "3", w: 4 }
+          - { u: "2", v: "4", w: 3 }
+          - { u: "3", v: "5", w: 2 }
+          - { u: "4", v: "3", w: 1 }
+          - { u: "4", v: "5", w: 6 }
+    steps:
+      - title: { en: Initialisation, es: Inicialización }
+        text:
+          en: '$d(1) = 0$, all other labels $\infty$, $R = \{1\}$, $S = \emptyset$.'
+          es: '$d(1) = 0$, todas las demás etiquetas $\infty$, $R = \{1\}$, $S = \emptyset$.'
+        highlight: { vertices: ["1"] }
+      - title: { en: "Iteration 1: fix 1", es: "Iteración 1: fijar 1" }
+        text:
+          en: 'The only candidate is 1. Its successors: $d(2) = 0 + 2 = 2$, $d(4) = 0 + 7 = 7$, both with predecessor 1. $R = \{2, 4\}$, $S = \{1\}$.'
+          es: 'El único candidato es 1. Sus sucesores: $d(2) = 0 + 2 = 2$, $d(4) = 0 + 7 = 7$, ambos con predecesor 1. $R = \{2, 4\}$, $S = \{1\}$.'
+        highlight: { vertices: ["1"], edges: [["1", "2"], ["1", "4"]] }
+      - title: { en: "Iteration 2: fix 2", es: "Iteración 2: fijar 2" }
+        text:
+          en: 'Smallest label in $R$: $d(2) = 2$. Via 2: $d(3) = 2 + 4 = 6$ (new), and $2 + 3 = 5 < 7$, so $d(4)$ improves to 5 with $p(4) = 2$. $R = \{3, 4\}$, $S = \{1, 2\}$.'
+          es: 'Menor etiqueta en $R$: $d(2) = 2$. Vía 2: $d(3) = 2 + 4 = 6$ (nueva), y $2 + 3 = 5 < 7$, así que $d(4)$ mejora a 5 con $p(4) = 2$. $R = \{3, 4\}$, $S = \{1, 2\}$.'
+        highlight: { vertices: ["2"], edges: [["2", "3"], ["2", "4"]] }
+      - title: { en: "Iteration 3: fix 4", es: "Iteración 3: fijar 4" }
+        text:
+          en: 'Smallest label: $d(4) = 5$. Via 4: $5 + 1 = 6$ is **not smaller** than $d(3) = 6$, so 3 keeps $p(3) = 2$; $d(5) = 5 + 6 = 11$ with $p(5) = 4$. $R = \{3, 5\}$, $S = \{1, 2, 4\}$.'
+          es: 'Menor etiqueta: $d(4) = 5$. Vía 4: $5 + 1 = 6$ **no es menor** que $d(3) = 6$, así que 3 conserva $p(3) = 2$; $d(5) = 5 + 6 = 11$ con $p(5) = 4$. $R = \{3, 5\}$, $S = \{1, 2, 4\}$.'
+        highlight: { vertices: ["4"], edges: [["4", "3"], ["4", "5"]] }
+      - title: { en: "Iteration 4: fix 3", es: "Iteración 4: fijar 3" }
+        text:
+          en: 'Smallest label: $d(3) = 6$. Via 3: $6 + 2 = 8 < 11$, so $d(5) = 8$ with $p(5) = 3$. $R = \{5\}$, $S = \{1, 2, 4, 3\}$.'
+          es: 'Menor etiqueta: $d(3) = 6$. Vía 3: $6 + 2 = 8 < 11$, así que $d(5) = 8$ con $p(5) = 3$. $R = \{5\}$, $S = \{1, 2, 4, 3\}$.'
+        highlight: { vertices: ["3"], edges: [["3", "5"]] }
+      - title: { en: "Iteration 5: fix 5", es: "Iteración 5: fijar 5" }
+        text:
+          en: '5 has no successors. $R = \emptyset$: stop. Final labels $d = (0, 2, 6, 5, 8)$ for vertices $1, \dots, 5$.'
+          es: '5 no tiene sucesores. $R = \emptyset$: parar. Etiquetas definitivas $d = (0, 2, 6, 5, 8)$ para los vértices $1, \dots, 5$.'
+        highlight: { vertices: ["5"] }
+    result:
+      en: |-
+        Shortest path to 5, read backwards: $p(5) = 3$, $p(3) = 2$, $p(2) = 1$, so $1 - 2 - 3 - 5$ with length 8.
+        The predecessors form the shortest-path tree $\{[1,2], [2,3], [2,4], [3,5]\}$.
+      es: |-
+        Camino más corto a 5, leído hacia atrás: $p(5) = 3$, $p(3) = 2$, $p(2) = 1$, es decir $1 - 2 - 3 - 5$ con longitud 8.
+        Los predecesores forman el árbol de caminos más cortos $\{[1,2], [2,3], [2,4], [3,5]\}$.
+
+exercises:
+  - id: ex-courier-dijkstra
+    type: trace
+    level: 1
+    minutes: 6
+    title:
+      en: Courier between two depots
+      es: Mensajero entre dos depósitos
+    statement:
+      en: |-
+        A courier wants the quickest route from depot 1 to depot 5. The road network is undirected;
+        travel times in minutes are $d_{12} = 4$, $d_{13} = 1$, $d_{23} = 2$, $d_{24} = 5$,
+        $d_{34} = 8$, $d_{35} = 10$, $d_{45} = 2$.
+      es: |-
+        Un mensajero busca la ruta más rápida del depósito 1 al depósito 5. La red de calles es no
+        dirigida; los tiempos de viaje en minutos son $d_{12} = 4$, $d_{13} = 1$, $d_{23} = 2$,
+        $d_{24} = 5$, $d_{34} = 8$, $d_{35} = 10$, $d_{45} = 2$.
+    instance:
+      kind: graph
+      graph:
+        directed: false
+        vertices:
+          - { id: "1", x: 0, y: 1 }
+          - { id: "2", x: 2, y: 2 }
+          - { id: "3", x: 2, y: 0 }
+          - { id: "4", x: 4, y: 2 }
+          - { id: "5", x: 6, y: 1 }
+        edges:
+          - { u: "1", v: "2", w: 4 }
+          - { u: "1", v: "3", w: 1 }
+          - { u: "2", v: "3", w: 2 }
+          - { u: "2", v: "4", w: 5 }
+          - { u: "3", v: "4", w: 8 }
+          - { u: "3", v: "5", w: 10 }
+          - { u: "4", v: "5", w: 2 }
+    rules:
+      en: 'Iteration 1 is the iteration that fixes $s = 1$. Each row shows the state after the iteration. Write $\infty$ as inf and an undefined predecessor as -.'
+      es: 'La iteración 1 es la que fija $s = 1$. Cada fila muestra el estado después de la iteración. Escribe $\infty$ como inf y un predecesor no definido como -.'
+    parts:
+      - id: a
+        prompt:
+          en: 'Run Dijkstra from $s = 1$ and stop as soon as vertex 5 is finally labelled. One row per iteration with the columns $i$, $d(2), \dots, d(5)$, $p(2), \dots, p(5)$, $R$, $S$.'
+          es: 'Ejecuta Dijkstra desde $s = 1$ y detente en cuanto el vértice 5 tenga etiqueta definitiva. Una fila por iteración con las columnas $i$, $d(2), \dots, d(5)$, $p(2), \dots, p(5)$, $R$, $S$.'
+        answer:
+          kind: table
+          columns: ["i", "d(2)", "d(3)", "d(4)", "d(5)", "p(2)", "p(3)", "p(4)", "p(5)", "R", "S"]
+          column_types: [token, number, number, number, number, token, token, token, token, set, set]
+          value:
+            - ["1", 4, 1, "inf", "inf", "1", "1", "-", "-", "{2,3}", "{1}"]
+            - ["3", 3, 1, 9, 11, "3", "1", "3", "3", "{2,4,5}", "{1,3}"]
+            - ["2", 3, 1, 8, 11, "3", "1", "2", "3", "{4,5}", "{1,2,3}"]
+            - ["4", 3, 1, 8, 10, "3", "1", "2", "4", "{5}", "{1,2,3,4}"]
+            - ["5", 3, 1, 8, 10, "3", "1", "2", "4", "{}", "{1,2,3,4,5}"]
+        hints:
+          - en: In every iteration only vertices of $R$ compete; compare their current labels.
+            es: En cada iteración solo compiten los vértices de $R$; compara sus etiquetas actuales.
+          - en: After fixing 3, check all three neighbours 2, 4 and 5 of vertex 3.
+            es: Después de fijar 3, revisa los tres vecinos 2, 4 y 5 del vértice 3.
+        solution:
+          key:
+            en: Five iterations in the order $1, 3, 2, 4, 5$. Vertices 2, 4 and 5 each improve once after their first label.
+            es: Cinco iteraciones en el orden $1, 3, 2, 4, 5$. Los vértices 2, 4 y 5 mejoran una vez después de su primera etiqueta.
+          full:
+            en: |-
+              1. Fix 1: $d(2) = 4$, $d(3) = 1$.
+              2. Fix 3 ($d = 1$): $1 + 2 = 3 < 4$ so $d(2) = 3$, $p(2) = 3$; $d(4) = 1 + 8 = 9$; $d(5) = 1 + 10 = 11$.
+              3. Fix 2 ($d = 3$): $3 + 5 = 8 < 9$ so $d(4) = 8$, $p(4) = 2$.
+              4. Fix 4 ($d = 8$): $8 + 2 = 10 < 11$ so $d(5) = 10$, $p(5) = 4$.
+              5. Fix 5 ($d = 10$): the destination is final, stop.
+            es: |-
+              1. Fijar 1: $d(2) = 4$, $d(3) = 1$.
+              2. Fijar 3 ($d = 1$): $1 + 2 = 3 < 4$, entonces $d(2) = 3$, $p(2) = 3$; $d(4) = 1 + 8 = 9$; $d(5) = 1 + 10 = 11$.
+              3. Fijar 2 ($d = 3$): $3 + 5 = 8 < 9$, entonces $d(4) = 8$, $p(4) = 2$.
+              4. Fijar 4 ($d = 8$): $8 + 2 = 10 < 11$, entonces $d(5) = 10$, $p(5) = 4$.
+              5. Fijar 5 ($d = 10$): el destino es definitivo, parar.
+      - id: b
+        prompt:
+          en: 'Read the shortest path from 1 to 5 from your table (vertices separated by spaces).'
+          es: 'Lee en tu tabla el camino más corto de 1 a 5 (vértices separados por espacios).'
+        answer:
+          kind: sequence
+          value: ["1", "3", "2", "4", "5"]
+        solution:
+          key:
+            en: '$1 - 3 - 2 - 4 - 5$ with length $1 + 2 + 5 + 2 = 10$.'
+            es: '$1 - 3 - 2 - 4 - 5$ con longitud $1 + 2 + 5 + 2 = 10$.'
+          full:
+            en: 'Backwards: $p(5) = 4$, $p(4) = 2$, $p(2) = 3$, $p(3) = 1$.'
+            es: 'Hacia atrás: $p(5) = 4$, $p(4) = 2$, $p(2) = 3$, $p(3) = 1$.'
+      - id: c
+        prompt:
+          en: Length of the shortest path in minutes.
+          es: Longitud del camino más corto en minutos.
+        answer:
+          kind: number
+          value: 10
+        solution:
+          key: { en: '$d(5) = 10$.', es: '$d(5) = 10$.' }
+          full: { en: 'The final label of the destination is the length.', es: 'La etiqueta definitiva del destino es la longitud.' }
+    why:
+      prompt:
+        en: |-
+          After iteration 1 vertex 2 has the label $d(2) = 4$, but its final value is 3.
+          (i) Why must a label not be declared final when it is assigned?
+          (ii) Why is it safe to declare the **smallest** label in $R$ final?
+        es: |-
+          Después de la iteración 1 el vértice 2 tiene la etiqueta $d(2) = 4$, pero su valor definitivo es 3.
+          (i) ¿Por qué no se debe declarar definitiva una etiqueta en el momento en que se asigna?
+          (ii) ¿Por qué es seguro declarar definitiva la **menor** etiqueta de $R$?
+      answer:
+        en: |-
+          (i) A label only records the best path found so far. Paths through vertices that are not yet
+          fixed (here through 3) have not been examined, and one of them may be shorter: $1 - 3 - 2$ costs 3.
+          (ii) Any other route from $s$ to that vertex must leave $S$ through some vertex of $R$, whose label
+          is at least as large; because all weights are non-negative, the rest of that route cannot make it
+          shorter. So no better path can appear later.
+        es: |-
+          (i) Una etiqueta solo registra el mejor camino encontrado hasta ahora. Los caminos que pasan por
+          vértices aún no fijados (aquí por 3) no se han examinado, y uno de ellos puede ser más corto:
+          $1 - 3 - 2$ cuesta 3.
+          (ii) Cualquier otra ruta de $s$ a ese vértice debe salir de $S$ por algún vértice de $R$, cuya
+          etiqueta es al menos igual de grande; como todos los pesos son no negativos, el resto de esa ruta no
+          puede acortarla. Por eso no puede aparecer más tarde un camino mejor.
+    verify:
+      solver: dijkstra
+      args: { source: "1", target: "5" }
+      parts: [a, b, c]
+
+  - id: ex-parcel-all-distances
+    type: trace
+    level: 2
+    minutes: 9
+    title:
+      en: Parcel hub, distances to all hubs
+      es: Centro de paquetería, distancias a todos los centros
+    statement:
+      en: |-
+        A parcel service operates one-way links between six hubs. Travel times in hours:
+        $[1,2]$ 2, $[1,3]$ 5, $[2,3]$ 2, $[2,4]$ 6, $[2,5]$ 9, $[3,4]$ 3, $[3,5]$ 7, $[4,5]$ 2, $[4,6]$ 4, $[5,6]$ 3.
+        The company needs the fastest route from hub 1 to **every** other hub.
+      es: |-
+        Un servicio de paquetería opera enlaces de un solo sentido entre seis centros. Tiempos de viaje en horas:
+        $[1,2]$ 2, $[1,3]$ 5, $[2,3]$ 2, $[2,4]$ 6, $[2,5]$ 9, $[3,4]$ 3, $[3,5]$ 7, $[4,5]$ 2, $[4,6]$ 4, $[5,6]$ 3.
+        La empresa necesita la ruta más rápida del centro 1 a **todos** los demás centros.
+    instance:
+      kind: graph
+      graph:
+        directed: true
+        vertices:
+          - { id: "1", x: 0, y: 1 }
+          - { id: "2", x: 2, y: 2 }
+          - { id: "3", x: 2, y: 0 }
+          - { id: "4", x: 4, y: 0 }
+          - { id: "5", x: 4, y: 2 }
+          - { id: "6", x: 6, y: 1 }
+        edges:
+          - { u: "1", v: "2", w: 2 }
+          - { u: "1", v: "3", w: 5 }
+          - { u: "2", v: "3", w: 2 }
+          - { u: "2", v: "4", w: 6 }
+          - { u: "2", v: "5", w: 9 }
+          - { u: "3", v: "4", w: 3 }
+          - { u: "3", v: "5", w: 7 }
+          - { u: "4", v: "5", w: 2 }
+          - { u: "4", v: "6", w: 4 }
+          - { u: "5", v: "6", w: 3 }
+    rules:
+      en: 'Iteration 1 fixes $s = 1$. A label is changed only if the new value is strictly smaller. Write $\infty$ as inf and an undefined predecessor as -.'
+      es: 'La iteración 1 fija $s = 1$. Una etiqueta solo cambia si el nuevo valor es estrictamente menor. Escribe $\infty$ como inf y un predecesor no definido como -.'
+    parts:
+      - id: a
+        prompt:
+          en: 'Run Dijkstra from $s = 1$ until $R = \emptyset$. One row per iteration with the columns $i$, $d(2), \dots, d(6)$, $p(2), \dots, p(6)$, $R$, $S$.'
+          es: 'Ejecuta Dijkstra desde $s = 1$ hasta que $R = \emptyset$. Una fila por iteración con las columnas $i$, $d(2), \dots, d(6)$, $p(2), \dots, p(6)$, $R$, $S$.'
+        answer:
+          kind: table
+          columns: ["i", "d(2)", "d(3)", "d(4)", "d(5)", "d(6)", "p(2)", "p(3)", "p(4)", "p(5)", "p(6)", "R", "S"]
+          column_types: [token, number, number, number, number, number, token, token, token, token, token, set, set]
+          value:
+            - ["1", 2, 5, "inf", "inf", "inf", "1", "1", "-", "-", "-", "{2,3}", "{1}"]
+            - ["2", 2, 4, 8, 11, "inf", "1", "2", "2", "2", "-", "{3,4,5}", "{1,2}"]
+            - ["3", 2, 4, 7, 11, "inf", "1", "2", "3", "2", "-", "{4,5}", "{1,2,3}"]
+            - ["4", 2, 4, 7, 9, 11, "1", "2", "3", "4", "4", "{5,6}", "{1,2,3,4}"]
+            - ["5", 2, 4, 7, 9, 11, "1", "2", "3", "4", "4", "{6}", "{1,2,3,4,5}"]
+            - ["6", 2, 4, 7, 9, 11, "1", "2", "3", "4", "4", "{}", "{1,2,3,4,5,6}"]
+        hints:
+          - en: In iteration 3 compare the route to 5 through 3 with the current label of 5 carefully.
+            es: En la iteración 3 compara con cuidado la ruta a 5 que pasa por 3 con la etiqueta actual de 5.
+        solution:
+          key:
+            en: 'Order $1, 2, 3, 4, 5, 6$; final $d = (0, 2, 4, 7, 9, 11)$. In iteration 3 the route $1-2-3-5$ also has length 11, so the label of 5 does not change.'
+            es: 'Orden $1, 2, 3, 4, 5, 6$; $d$ definitivo $= (0, 2, 4, 7, 9, 11)$. En la iteración 3 la ruta $1-2-3-5$ también mide 11, así que la etiqueta de 5 no cambia.'
+          full:
+            en: |-
+              1. Fix 1: $d(2) = 2$, $d(3) = 5$.
+              2. Fix 2 ($d = 2$): $d(3) = 4$ ($4 < 5$, $p(3) = 2$), $d(4) = 8$, $d(5) = 11$.
+              3. Fix 3 ($d = 4$): $d(4) = 7$ ($7 < 8$, $p(4) = 3$); $4 + 7 = 11$ is not smaller than $d(5) = 11$: no change.
+              4. Fix 4 ($d = 7$): $d(5) = 9$ ($9 < 11$, $p(5) = 4$), $d(6) = 11$ ($p(6) = 4$).
+              5. Fix 5 ($d = 9$): $9 + 3 = 12$ is not smaller than $d(6) = 11$: no change.
+              6. Fix 6: $R = \emptyset$, stop.
+            es: |-
+              1. Fijar 1: $d(2) = 2$, $d(3) = 5$.
+              2. Fijar 2 ($d = 2$): $d(3) = 4$ ($4 < 5$, $p(3) = 2$), $d(4) = 8$, $d(5) = 11$.
+              3. Fijar 3 ($d = 4$): $d(4) = 7$ ($7 < 8$, $p(4) = 3$); $4 + 7 = 11$ no es menor que $d(5) = 11$: sin cambio.
+              4. Fijar 4 ($d = 7$): $d(5) = 9$ ($9 < 11$, $p(5) = 4$), $d(6) = 11$ ($p(6) = 4$).
+              5. Fijar 5 ($d = 9$): $9 + 3 = 12$ no es menor que $d(6) = 11$: sin cambio.
+              6. Fijar 6: $R = \emptyset$, parar.
+      - id: b
+        prompt:
+          en: 'Give the shortest-path tree as the set of its arcs, written as pairs like (1,2).'
+          es: 'Da el árbol de caminos más cortos como el conjunto de sus arcos, escritos como pares, por ejemplo (1,2).'
+        answer:
+          kind: set
+          value: ["(1,2)", "(2,3)", "(3,4)", "(4,5)", "(4,6)"]
+        solution:
+          key:
+            en: 'One arc $[p(k), k]$ per vertex $k \ne 1$: $\{[1,2], [2,3], [3,4], [4,5], [4,6]\}$.'
+            es: 'Un arco $[p(k), k]$ por cada vértice $k \ne 1$: $\{[1,2], [2,3], [3,4], [4,5], [4,6]\}$.'
+          full:
+            en: 'Final predecessors: $p(2) = 1$, $p(3) = 2$, $p(4) = 3$, $p(5) = 4$, $p(6) = 4$.'
+            es: 'Predecesores definitivos: $p(2) = 1$, $p(3) = 2$, $p(4) = 3$, $p(5) = 4$, $p(6) = 4$.'
+      - id: c
+        prompt:
+          en: Fastest travel time from hub 1 to hub 6, in hours.
+          es: Tiempo de viaje más rápido del centro 1 al centro 6, en horas.
+        answer:
+          kind: number
+          value: 11
+        solution:
+          key: { en: '$d(6) = 11$ along $1 - 2 - 3 - 4 - 6$.', es: '$d(6) = 11$ por $1 - 2 - 3 - 4 - 6$.' }
+          full: { en: '$2 + 2 + 3 + 4 = 11$.', es: '$2 + 2 + 3 + 4 = 11$.' }
+    why:
+      prompt:
+        en: |-
+          In iteration 3 the route $1 - 2 - 3 - 5$ reaches 5 with length 11, exactly the current label.
+          (i) Would the final distances change if the rule were "$\le$" instead of "$<$"? What would change?
+          (ii) Why does running until $R = \emptyset$ answer the question "from 1 to every hub", and what
+          would you lose by stopping when a single destination is final?
+        es: |-
+          En la iteración 3 la ruta $1 - 2 - 3 - 5$ llega a 5 con longitud 11, exactamente la etiqueta actual.
+          (i) ¿Cambiarían las distancias definitivas si la regla fuera "$\le$" en vez de "$<$"? ¿Qué cambiaría?
+          (ii) ¿Por qué ejecutar hasta $R = \emptyset$ responde la pregunta "de 1 a todos los centros", y qué
+          se perdería al parar cuando un único destino es definitivo?
+      answer:
+        en: |-
+          (i) No: a tie never changes a label value, only possibly the predecessor; both routes have the same
+          length, so both are shortest at that moment. Distances are unique, shortest paths need not be.
+          (Here the label of 5 improves later anyway, to 9.)
+          (ii) Every vertex reachable from 1 eventually enters $R$ and is fixed with its true distance, so when
+          $R$ is empty all distances and the whole predecessor tree are known. Stopping at one destination
+          leaves the vertices still in $R$ with labels that are only upper bounds.
+        es: |-
+          (i) No: un empate nunca cambia el valor de una etiqueta, a lo sumo el predecesor; ambas rutas tienen
+          la misma longitud, así que ambas son las más cortas en ese momento. Las distancias son únicas, los
+          caminos más cortos no tienen por qué serlo. (Aquí la etiqueta de 5 mejora después de todos modos, a 9.)
+          (ii) Cada vértice alcanzable desde 1 entra en algún momento en $R$ y se fija con su distancia real,
+          así que cuando $R$ está vacío se conocen todas las distancias y todo el árbol de predecesores. Parar en
+          un destino deja a los vértices que siguen en $R$ con etiquetas que solo son cotas superiores.
+    verify:
+      solver: dijkstra
+      args: { source: "1" }
+      parts: [a, b, c]
+
+  - id: ex-bidirectional-warehouse
+    type: trace
+    level: 2
+    minutes: 10
+    title:
+      en: Warehouse to customer with a search from both ends
+      es: Del almacén al cliente con una búsqueda desde ambos extremos
+    statement:
+      en: |-
+        Goods travel from warehouse $s$ to customer $z$ over an undirected road network with travel times
+        (minutes): $s$–3: 3, $s$–2: 9, 2–3: 5, 1–2: 7, 2–4: 8, 1–4: 1, 2–$z$: 8, 1–$z$: 4.
+        Apply the bidirectional Dijkstra algorithm.
+      es: |-
+        Las mercancías viajan del almacén $s$ al cliente $z$ por una red no dirigida con tiempos de viaje
+        (minutos): $s$–3: 3, $s$–2: 9, 2–3: 5, 1–2: 7, 2–4: 8, 1–4: 1, 2–$z$: 8, 1–$z$: 4.
+        Aplica el algoritmo de Dijkstra bidireccional.
+    instance:
+      kind: graph
+      graph:
+        directed: false
+        vertices:
+          - { id: "s", x: 0, y: 1 }
+          - { id: "3", x: 2, y: 0 }
+          - { id: "2", x: 3, y: 2 }
+          - { id: "4", x: 5, y: 3 }
+          - { id: "1", x: 5, y: 1 }
+          - { id: "z", x: 7, y: 2 }
+        edges:
+          - { u: "s", v: "3", w: 3 }
+          - { u: "s", v: "2", w: 9 }
+          - { u: "2", v: "3", w: 5 }
+          - { u: "1", v: "2", w: 7 }
+          - { u: "2", v: "4", w: 8 }
+          - { u: "1", v: "4", w: 1 }
+          - { u: "2", v: "z", w: 8 }
+          - { u: "1", v: "z", w: 4 }
+    rules:
+      en: 'Start with a forward step and alternate forward (F) and backward (B) steps. In the step that triggers the stop, the chosen vertex is added to its set and no labels are updated from it. There are no ties in this instance.'
+      es: 'Empieza con un paso hacia adelante y alterna pasos hacia adelante (F) y hacia atrás (B). En el paso que provoca la parada, el vértice elegido se añade a su conjunto y no se actualizan etiquetas desde él. En esta instancia no hay empates.'
+    parts:
+      - id: a
+        prompt:
+          en: 'For every step give: step number, direction (F or B), the vertex fixed, and the sets $S_F$ and $S_B$ after the step.'
+          es: 'Para cada paso indica: número de paso, dirección (F o B), el vértice fijado y los conjuntos $S_F$ y $S_B$ después del paso.'
+        answer:
+          kind: table
+          columns: ["step", "dir", "vertex", "S_F", "S_B"]
+          column_types: [number, token, token, set, set]
+          value:
+            - [1, "F", "s", "{s}", "{}"]
+            - [2, "B", "z", "{s}", "{z}"]
+            - [3, "F", "3", "{s,3}", "{z}"]
+            - [4, "B", "1", "{s,3}", "{z,1}"]
+            - [5, "F", "2", "{s,3,2}", "{z,1}"]
+            - [6, "B", "4", "{s,3,2}", "{z,1,4}"]
+            - [7, "F", "1", "{s,3,2,1}", "{z,1,4}"]
+        hints:
+          - en: Keep two separate label lists, $d$ for the forward search and $d'$ for the backward search.
+            es: Lleva dos listas de etiquetas separadas, $d$ para la búsqueda hacia adelante y $d'$ para la búsqueda hacia atrás.
+          - en: In step 3 the forward label of 2 improves from 9 to 8.
+            es: En el paso 3 la etiqueta hacia adelante de 2 mejora de 9 a 8.
+        solution:
+          key:
+            en: The search stops in step 7, when the forward search fixes vertex 1, which is already in $S_B$.
+            es: La búsqueda se detiene en el paso 7, cuando la búsqueda hacia adelante fija el vértice 1, que ya está en $S_B$.
+          full:
+            en: |-
+              1. F fixes $s$: $d(3) = 3$, $d(2) = 9$.
+              2. B fixes $z$: $d'(2) = 8$, $d'(1) = 4$.
+              3. F fixes 3 ($d = 3$): $d(2) = 8$ ($3 + 5 < 9$, $p(2) = 3$).
+              4. B fixes 1 ($d' = 4$): $d'(4) = 5$; via 1 the vertex 2 would get $4 + 7 = 11 > 8$: no change.
+              5. F fixes 2 ($d = 8$): $d(4) = 16$, $d(1) = 15$, $d(z) = 16$.
+              6. B fixes 4 ($d' = 5$): $5 + 8 = 13 > d'(2) = 8$: no change.
+              7. F fixes 1 ($d = 15$), which is already in $S_B$: stop.
+            es: |-
+              1. F fija $s$: $d(3) = 3$, $d(2) = 9$.
+              2. B fija $z$: $d'(2) = 8$, $d'(1) = 4$.
+              3. F fija 3 ($d = 3$): $d(2) = 8$ ($3 + 5 < 9$, $p(2) = 3$).
+              4. B fija 1 ($d' = 4$): $d'(4) = 5$; vía 1 el vértice 2 obtendría $4 + 7 = 11 > 8$: sin cambio.
+              5. F fija 2 ($d = 8$): $d(4) = 16$, $d(1) = 15$, $d(z) = 16$.
+              6. B fija 4 ($d' = 5$): $5 + 8 = 13 > d'(2) = 8$: sin cambio.
+              7. F fija 1 ($d = 15$), que ya está en $S_B$: parar.
+      - id: b
+        prompt:
+          en: "Evaluate $\\min\\{\\, d(i) + d_{ij} + d'(j) \\,\\}$ over $i \\in S_F$, $j \\in S_B$ joined by an edge or equal. Give the length of the shortest path."
+          es: "Evalúa $\\min\\{\\, d(i) + d_{ij} + d'(j) \\,\\}$ sobre $i \\in S_F$, $j \\in S_B$ unidos por una arista o iguales. Da la longitud del camino más corto."
+        answer:
+          kind: number
+          value: 16
+        solution:
+          key:
+            en: 'The pair $(2, z)$ gives $8 + 8 + 0 = 16$; all other pairs give 19 or 21.'
+            es: 'El par $(2, z)$ da $8 + 8 + 0 = 16$; todos los demás pares dan 19 o 21.'
+          full:
+            en: |-
+              $S_F = \{s, 3, 2, 1\}$, $S_B = \{z, 1, 4\}$; $d(2) = 8$, $d(1) = 15$, $d'(z) = 0$, $d'(1) = 4$, $d'(4) = 5$.
+              $(2, z)$: $8 + 8 + 0 = 16$; $(2, 1)$: $8 + 7 + 4 = 19$; $(2, 4)$: $8 + 8 + 5 = 21$;
+              $(1, z)$: $15 + 4 + 0 = 19$; $(1, 1)$: $15 + 0 + 4 = 19$; $(1, 4)$: $15 + 1 + 5 = 21$.
+              $s$ and 3 have no edge to $z$, 1 or 4. Minimum: 16.
+            es: |-
+              $S_F = \{s, 3, 2, 1\}$, $S_B = \{z, 1, 4\}$; $d(2) = 8$, $d(1) = 15$, $d'(z) = 0$, $d'(1) = 4$, $d'(4) = 5$.
+              $(2, z)$: $8 + 8 + 0 = 16$; $(2, 1)$: $8 + 7 + 4 = 19$; $(2, 4)$: $8 + 8 + 5 = 21$;
+              $(1, z)$: $15 + 4 + 0 = 19$; $(1, 1)$: $15 + 0 + 4 = 19$; $(1, 4)$: $15 + 1 + 5 = 21$.
+              $s$ y 3 no tienen arista hacia $z$, 1 o 4. Mínimo: 16.
+      - id: c
+        prompt:
+          en: The shortest path from $s$ to $z$ (vertices separated by spaces).
+          es: El camino más corto de $s$ a $z$ (vértices separados por espacios).
+        answer:
+          kind: sequence
+          value: ["s", "3", "2", "z"]
+        solution:
+          key: { en: '$s - 3 - 2 - z$: forward part $s - 3 - 2$ ($p$) plus the edge $(2, z)$.', es: '$s - 3 - 2 - z$: parte hacia adelante $s - 3 - 2$ ($p$) más la arista $(2, z)$.' }
+          full: { en: '$p(2) = 3$, $p(3) = s$; then $2 \to z$ with $d_{2z} = 8$.', es: '$p(2) = 3$, $p(3) = s$; luego $2 \to z$ con $d_{2z} = 8$.' }
+      - id: d
+        prompt:
+          en: The searches stopped at vertex 1. What is the length of the best $s$–$z$ route through vertex 1?
+          es: Las búsquedas se detuvieron en el vértice 1. ¿Cuál es la longitud de la mejor ruta $s$–$z$ que pasa por el vértice 1?
+        answer:
+          kind: number
+          value: 19
+        solution:
+          key: { en: "$d(1) + d'(1) = 15 + 4 = 19 > 16$: the meeting vertex is not on the shortest path.", es: "$d(1) + d'(1) = 15 + 4 = 19 > 16$: el vértice de encuentro no está en el camino más corto." }
+          full: { en: 'Route $s - 3 - 2 - 1 - z$.', es: 'Ruta $s - 3 - 2 - 1 - z$.' }
+    why:
+      prompt:
+        en: |-
+          (i) Why is it not enough to report the route through the vertex where the two searches meet?
+          (ii) Why is it nevertheless correct to stop at that moment and search for the best connection only
+          among the finally labelled vertices of both searches?
+        es: |-
+          (i) ¿Por qué no basta con reportar la ruta que pasa por el vértice donde se encuentran las dos búsquedas?
+          (ii) ¿Por qué es correcto, sin embargo, parar en ese momento y buscar la mejor conexión solo entre los
+          vértices con etiqueta definitiva de ambas búsquedas?
+      answer:
+        en: |-
+          (i) The meeting vertex is simply the first vertex fixed by both searches; the best route may cross
+          from the forward to the backward side over an edge between two different vertices, as $(2, z)$ here.
+          (ii) When vertex $m$ is final on both sides, $d(m) + d'(m)$ is an upper bound on the optimum. Any
+          shorter $s$–$z$ path would have to contain an edge $(i, j)$ with $d(i) < d(m)$ and $d'(j) < d'(m)$,
+          and such vertices are already final in their searches ($i \in S_F$, $j \in S_B$). The minimisation over
+          $S_F \times S_B$ therefore checks every candidate that could beat the upper bound.
+        es: |-
+          (i) El vértice de encuentro es solo el primero que ambas búsquedas fijan; la mejor ruta puede pasar del
+          lado hacia adelante al lado hacia atrás por una arista entre dos vértices distintos, como $(2, z)$ aquí.
+          (ii) Cuando el vértice $m$ es definitivo en ambos lados, $d(m) + d'(m)$ es una cota superior del óptimo.
+          Cualquier camino $s$–$z$ más corto tendría que contener una arista $(i, j)$ con $d(i) < d(m)$ y
+          $d'(j) < d'(m)$, y esos vértices ya son definitivos en sus búsquedas ($i \in S_F$, $j \in S_B$). Por eso la
+          minimización sobre $S_F \times S_B$ revisa todos los candidatos que podrían mejorar la cota superior.
+    verify:
+      solver: bidirectional_dijkstra
+      args: { source: "s", target: "z" }
+      parts: [a, b, c, d]
+
+  - id: ex-astar-estimates
+    type: trace
+    level: 3
+    minutes: 10
+    title:
+      en: A* with good and bad estimates
+      es: A* con estimaciones buenas y malas
+    statement:
+      en: |-
+        A delivery van drives from depot 1 to customer 6 on an undirected network with travel times
+        (minutes): 1–4: 3, 1–5: 6, 4–5: 8, 2–4: 9, 3–5: 1, 3–6: 6, 2–6: 6.
+        Estimates of the remaining time to 6: $h(1) = 13$, $h(2) = 4$, $h(3) = 6$, $h(4) = 13$, $h(5) = 7$,
+        $h(6) = 0$. None of them overestimates the true remaining time.
+      es: |-
+        Una furgoneta va del depósito 1 al cliente 6 por una red no dirigida con tiempos de viaje
+        (minutos): 1–4: 3, 1–5: 6, 4–5: 8, 2–4: 9, 3–5: 1, 3–6: 6, 2–6: 6.
+        Estimaciones del tiempo restante hasta 6: $h(1) = 13$, $h(2) = 4$, $h(3) = 6$, $h(4) = 13$,
+        $h(5) = 7$, $h(6) = 0$. Ninguna sobreestima el tiempo restante real.
+    instance:
+      kind: graph
+      graph:
+        directed: false
+        vertices:
+          - { id: "1", x: 0, y: 1 }
+          - { id: "4", x: 2, y: 2 }
+          - { id: "5", x: 2, y: 0 }
+          - { id: "2", x: 4, y: 2 }
+          - { id: "3", x: 4, y: 0 }
+          - { id: "6", x: 6, y: 1 }
+        edges:
+          - { u: "1", v: "4", w: 3 }
+          - { u: "1", v: "5", w: 6 }
+          - { u: "4", v: "5", w: 8 }
+          - { u: "2", v: "4", w: 9 }
+          - { u: "3", v: "5", w: 1 }
+          - { u: "3", v: "6", w: 6 }
+          - { u: "2", v: "6", w: 6 }
+    rules:
+      en: 'Stop as soon as vertex 6 is finally labelled. There are no ties in this instance.'
+      es: 'Detente en cuanto el vértice 6 tenga etiqueta definitiva. En esta instancia no hay empates.'
+    parts:
+      - id: a
+        prompt:
+          en: Run Dijkstra (no estimates) from 1. Give the vertices in the order in which they are finally labelled.
+          es: Ejecuta Dijkstra (sin estimaciones) desde 1. Da los vértices en el orden en que reciben etiqueta definitiva.
+        answer:
+          kind: sequence
+          value: ["1", "4", "5", "3", "2", "6"]
+        solution:
+          key: { en: 'Order $1, 4, 5, 3, 2, 6$: Dijkstra fixes all six vertices.', es: 'Orden $1, 4, 5, 3, 2, 6$: Dijkstra fija los seis vértices.' }
+          full:
+            en: 'Labels when fixed: $d(1) = 0$, $d(4) = 3$, $d(5) = 6$, $d(3) = 7$, $d(2) = 12$, $d(6) = 13$.'
+            es: 'Etiquetas al fijarse: $d(1) = 0$, $d(4) = 3$, $d(5) = 6$, $d(3) = 7$, $d(2) = 12$, $d(6) = 13$.'
+      - id: b
+        prompt:
+          en: 'Run A* with the estimates $h$. One row per fixed vertex with the columns $i$, $d(i)$, $h(i)$, $d(i) + h(i)$.'
+          es: 'Ejecuta A* con las estimaciones $h$. Una fila por vértice fijado con las columnas $i$, $d(i)$, $h(i)$, $d(i) + h(i)$.'
+        answer:
+          kind: table
+          columns: ["i", "d(i)", "h(i)", "d(i)+h(i)"]
+          column_types: [token, number, number, number]
+          value:
+            - ["1", 0, 13, 13]
+            - ["5", 6, 7, 13]
+            - ["3", 7, 6, 13]
+            - ["6", 13, 0, 13]
+        hints:
+          - en: 'After fixing 1, compare the priorities $3 + 13$ of vertex 4 and $6 + 7$ of vertex 5.'
+            es: 'Después de fijar 1, compara las prioridades $3 + 13$ del vértice 4 y $6 + 7$ del vértice 5.'
+        solution:
+          key:
+            en: 'A* fixes only $1, 5, 3, 6$ and finds $1 - 5 - 3 - 6$ with length 13, the same as Dijkstra.'
+            es: 'A* fija solo $1, 5, 3, 6$ y encuentra $1 - 5 - 3 - 6$ con longitud 13, igual que Dijkstra.'
+          full:
+            en: |-
+              Fix 1: $d(4) = 3$ (priority 16), $d(5) = 6$ (priority 13).
+              Fix 5: $d(3) = 7$ (priority 13); $6 + 8 = 14 > 3$, so 4 keeps its label.
+              Fix 3: $d(6) = 13$ (priority 13).
+              Fix 6 (priority 13 < 16): stop. Vertices 4 and 2 are never fixed.
+            es: |-
+              Fijar 1: $d(4) = 3$ (prioridad 16), $d(5) = 6$ (prioridad 13).
+              Fijar 5: $d(3) = 7$ (prioridad 13); $6 + 8 = 14 > 3$, así que 4 conserva su etiqueta.
+              Fijar 3: $d(6) = 13$ (prioridad 13).
+              Fijar 6 (prioridad 13 < 16): parar. Los vértices 4 y 2 nunca se fijan.
+      - id: c
+        prompt:
+          en: 'Now replace $h(5) = 7$ by $h(5) = 13$ (all other estimates unchanged) and run A* again. Which path does it return?'
+          es: 'Ahora reemplaza $h(5) = 7$ por $h(5) = 13$ (las demás estimaciones no cambian) y ejecuta A* de nuevo. ¿Qué camino devuelve?'
+        answer:
+          kind: sequence
+          value: ["1", "4", "2", "6"]
+        solution:
+          key: { en: 'A* fixes $1, 4, 2, 6$ and returns $1 - 4 - 2 - 6$.', es: 'A* fija $1, 4, 2, 6$ y devuelve $1 - 4 - 2 - 6$.' }
+          full:
+            en: |-
+              Fix 1: priorities $4$: $3 + 13 = 16$, $5$: $6 + 13 = 19$.
+              Fix 4: $d(2) = 12$ (priority 16); 5 stays at 19.
+              Fix 2: $d(6) = 18$ (priority 18 < 19).
+              Fix 6: stop with length 18.
+            es: |-
+              Fijar 1: prioridades $4$: $3 + 13 = 16$, $5$: $6 + 13 = 19$.
+              Fijar 4: $d(2) = 12$ (prioridad 16); 5 se queda en 19.
+              Fijar 2: $d(6) = 18$ (prioridad 18 < 19).
+              Fijar 6: parar con longitud 18.
+      - id: d
+        prompt:
+          en: Length of the path returned in (c).
+          es: Longitud del camino devuelto en (c).
+        answer:
+          kind: number
+          value: 18
+        solution:
+          key: { en: '18, five minutes more than the true shortest path (13).', es: '18, cinco minutos más que el verdadero camino más corto (13).' }
+          full: { en: '$3 + 9 + 6 = 18$.', es: '$3 + 9 + 6 = 18$.' }
+    why:
+      prompt:
+        en: |-
+          (i) Which property of $h$ is violated by $h(5) = 13$, and which step of A* relied on it?
+          (ii) In (b) A* fixed only four vertices but still found the shortest path. Why can A* with a
+          valid estimate skip vertices without losing optimality?
+        es: |-
+          (i) ¿Qué propiedad de $h$ se viola con $h(5) = 13$, y qué paso de A* dependía de ella?
+          (ii) En (b) A* fijó solo cuatro vértices y aun así encontró el camino más corto. ¿Por qué A* con una
+          estimación válida puede omitir vértices sin perder optimalidad?
+      answer:
+        en: |-
+          (i) $h$ must never overestimate the remaining distance; the true remaining time from 5 to 6 is 7
+          ($5 - 3 - 6$), so $h(5) = 13$ overestimates. The choice "smallest $d(i) + h(i)$" relied on it: the
+          priority 19 of vertex 5 hid the route through 5, whose true total is only 13, so 6 was fixed first via a worse route.
+          (ii) With a lower bound, $d(i) + h(i)$ never exceeds the length of the best route through $i$. When 6
+          is fixed with priority 13, every unfixed vertex has priority at least 13 (vertex 4 has 16), so no route
+          through it can be shorter than 13: those vertices cannot improve the result.
+        es: |-
+          (i) $h$ nunca debe sobreestimar la distancia restante; el tiempo restante real de 5 a 6 es 7
+          ($5 - 3 - 6$), así que $h(5) = 13$ sobreestima. La elección "menor $d(i) + h(i)$" dependía de ello: la
+          prioridad 19 del vértice 5 ocultó la ruta por 5, cuyo total real es solo 13, y 6 se fijó antes por una ruta peor.
+          (ii) Con una cota inferior, $d(i) + h(i)$ nunca supera la longitud de la mejor ruta que pasa por $i$.
+          Cuando 6 se fija con prioridad 13, todo vértice no fijado tiene prioridad de al menos 13 (el vértice 4
+          tiene 16), así que ninguna ruta por él puede ser más corta que 13: esos vértices no pueden mejorar el resultado.
+    verify:
+      solver: astar
+      args: { source: "1", target: "6", h: { "1": 13, "2": 4, "3": 6, "4": 13, "5": 7, "6": 0 } }
+      parts: [a, b]
+
+generators:
+  - id: gen-dijkstra-to-target
+    generator: dijkstra_trace
+    type: trace
+    level: 2
+    minutes: 8
+    title:
+      en: Dijkstra trace to a destination (random network)
+      es: Traza de Dijkstra hasta un destino (red aleatoria)
+    params: { vertices: [5, 6], directed: random, weights: [1, 9], extra_edges: [2, 4], stop: target, unique_ties: true }
+    statement:
+      en: 'Find the shortest path from {{source}} to {{target}} in the {{directed_word}} network shown (weights are travel times).'
+      es: 'Encuentra el camino más corto de {{source}} a {{target}} en la red {{directed_word}} mostrada (los pesos son tiempos de viaje).'
+    rules:
+      en: 'Iteration 1 fixes the source. Each row shows the state after the iteration. Write $\infty$ as inf and an undefined predecessor as -.'
+      es: 'La iteración 1 fija el origen. Cada fila muestra el estado después de la iteración. Escribe $\infty$ como inf y un predecesor no definido como -.'
+    parts:
+      - id: a
+        prompt:
+          en: 'Dijkstra table until {{target}} is final: columns $i$, the labels $d(\cdot)$ and $p(\cdot)$ of all other vertices, $R$, $S$.'
+          es: 'Tabla de Dijkstra hasta que {{target}} sea definitivo: columnas $i$, las etiquetas $d(\cdot)$ y $p(\cdot)$ de los demás vértices, $R$, $S$.'
+        answer_from: trace
+        kind: table
+      - id: b
+        prompt: { en: 'Shortest path (vertices separated by spaces).', es: 'Camino más corto (vértices separados por espacios).' }
+        answer_from: path
+        kind: sequence
+      - id: c
+        prompt: { en: 'Its length.', es: 'Su longitud.' }
+        answer_from: length
+        kind: number
+    why:
+      prompt:
+        en: Which label in your table changed most often, and why could it not be fixed earlier?
+        es: ¿Qué etiqueta de tu tabla cambió más veces, y por qué no podía fijarse antes?
+      answer:
+        en: A label changes whenever a newly fixed vertex offers a shorter route. It can be fixed only when it is the smallest label in $R$, because only then can no route through unfixed vertices be shorter (non-negative weights).
+        es: Una etiqueta cambia cada vez que un vértice recién fijado ofrece una ruta más corta. Solo puede fijarse cuando es la menor etiqueta de $R$, porque solo entonces ninguna ruta por vértices no fijados puede ser más corta (pesos no negativos).
+  - id: gen-dijkstra-all
+    generator: dijkstra_trace
+    type: trace
+    level: 2
+    minutes: 9
+    title:
+      en: Dijkstra from one vertex to all others (random network)
+      es: Dijkstra de un vértice a todos los demás (red aleatoria)
+    params: { vertices: [6, 6], directed: true, weights: [1, 9], extra_edges: [3, 5], stop: all, unique_ties: true }
+    statement:
+      en: 'Find the shortest paths from {{source}} to all other vertices in the directed network shown.'
+      es: 'Encuentra los caminos más cortos de {{source}} a todos los demás vértices en la red dirigida mostrada.'
+    rules:
+      en: 'Iteration 1 fixes the source. A label changes only if the new value is strictly smaller.'
+      es: 'La iteración 1 fija el origen. Una etiqueta solo cambia si el nuevo valor es estrictamente menor.'
+    parts:
+      - id: a
+        prompt: { en: 'Dijkstra table until $R = \emptyset$.', es: 'Tabla de Dijkstra hasta que $R = \emptyset$.' }
+        answer_from: trace
+        kind: table
+      - id: b
+        prompt: { en: 'Shortest-path tree as a set of arcs, e.g. (1,2).', es: 'Árbol de caminos más cortos como conjunto de arcos, p. ej. (1,2).' }
+        answer_from: tree
+        kind: set
+    why:
+      prompt:
+        en: Why do the predecessors form a tree (no cycle, one incoming arc per vertex except the source)?
+        es: ¿Por qué los predecesores forman un árbol (sin ciclos, un arco entrante por vértice salvo el origen)?
+      answer:
+        en: Every vertex except the source has exactly one predecessor, and a predecessor is always fixed before its successor with a smaller or equal label; following predecessors therefore always leads back to the source and can never return to a vertex already visited.
+        es: Cada vértice salvo el origen tiene exactamente un predecesor, y un predecesor siempre se fija antes que su sucesor con una etiqueta menor o igual; por eso, siguiendo predecesores siempre se llega al origen y nunca se vuelve a un vértice ya visitado.
+
+flashcards:
+  - id: fc-three-questions
+    front: { en: 'Three versions of the shortest path question', es: 'Tres versiones de la pregunta del camino más corto' }
+    back: { en: 'One pair $s \to z$; one source to all vertices; all pairs. Each contains the previous one.', es: 'Un par $s \to z$; un origen a todos los vértices; todos los pares. Cada una contiene a la anterior.' }
+  - id: fc-negative-cycle
+    front: { en: 'Why does a negative cycle destroy the shortest path?', es: '¿Por qué un ciclo negativo destruye el camino más corto?' }
+    back: { en: 'Every extra round of the cycle lowers the weight, so no smallest weight exists.', es: 'Cada vuelta adicional al ciclo reduce el peso, así que no existe un peso mínimo.' }
+  - id: fc-dijkstra-condition
+    front: { en: 'Condition for Dijkstra', es: 'Condición para Dijkstra' }
+    back: { en: 'All weights non-negative: $d_{ij} \ge 0$.', es: 'Todos los pesos no negativos: $d_{ij} \ge 0$.' }
+  - id: fc-label-final
+    front: { en: 'When is a Dijkstra label final?', es: '¿Cuándo es definitiva una etiqueta de Dijkstra?' }
+    back: { en: 'When the vertex is chosen as the one with the smallest label in $R$ and moved to $S$.', es: 'Cuando el vértice es elegido como el de menor etiqueta en $R$ y pasa a $S$.' }
+  - id: fc-stop-destination
+    front: { en: 'Dijkstra with one destination $z$: when to stop?', es: 'Dijkstra con un destino $z$: ¿cuándo parar?' }
+    back: { en: 'As soon as $z \in S$, not when $z$ first receives a label.', es: 'En cuanto $z \in S$, no cuando $z$ recibe su primera etiqueta.' }
+  - id: fc-bidirectional-stop
+    front: { en: 'Stop rule and length in bidirectional Dijkstra', es: 'Regla de parada y longitud en Dijkstra bidireccional' }
+    back: { en: "Stop when the vertex just fixed is final in the other search. Length $= \\min\\{\\, d(i) + d_{ij} + d'(j) : i \\in S_F,\\ j \\in S_B \\,\\}$.", es: "Parar cuando el vértice recién fijado es definitivo en la otra búsqueda. Longitud $= \\min\\{\\, d(i) + d_{ij} + d'(j) : i \\in S_F,\\ j \\in S_B \\,\\}$." }
+  - id: fc-astar-h
+    front: { en: 'What must hold for the estimate $h$ in A*?', es: '¿Qué debe cumplir la estimación $h$ en A*?' }
+    back: { en: '$h(i) \le$ true remaining distance from $i$ to $z$ (a lower bound). $h \equiv 0$ gives Dijkstra.', es: '$h(i) \le$ distancia restante real de $i$ a $z$ (una cota inferior). Con $h \equiv 0$ se obtiene Dijkstra.' }
+  - id: fc-unique
+    front: { en: 'Are shortest paths unique?', es: '¿Son únicos los caminos más cortos?' }
+    back: { en: 'The distance is unique; the path need not be (ties give alternative predecessors).', es: 'La distancia es única; el camino no tiene por qué serlo (los empates dan predecesores alternativos).' }
+
+mistakes:
+  - en: Declaring a vertex final when its label is only preliminary.
+    es: Declarar un vértice definitivo cuando su etiqueta es solo provisional.
+  - en: Choosing the smallest label among all vertices instead of among $R$.
+    es: Elegir la menor etiqueta entre todos los vértices en lugar de entre los de $R$.
+  - en: Mixing up $R$ (preliminary) and $S$ (final).
+    es: Confundir $R$ (provisional) con $S$ (definitivo).
+  - en: Stopping when the destination first gets a label instead of when it is fixed.
+    es: Parar cuando el destino recibe su primera etiqueta en lugar de cuando se fija.
+  - en: In bidirectional Dijkstra, reporting the route through the meeting vertex instead of evaluating the minimum over $S_F \times S_B$.
+    es: En Dijkstra bidireccional, reportar la ruta por el vértice de encuentro en lugar de evaluar el mínimo sobre $S_F \times S_B$.
+  - en: In A*, adding $h$ to the stored labels, or using an estimate that overestimates.
+    es: En A*, sumar $h$ a las etiquetas almacenadas, o usar una estimación que sobreestima.
+  - en: Applying Dijkstra to a network with negative weights.
+    es: Aplicar Dijkstra a una red con pesos negativos.

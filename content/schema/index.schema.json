@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "index.schema.json",
+  "title": "Topic index",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["topics"],
+  "properties": {
+    "topics": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["slug", "order", "status", "title"],
+        "properties": {
+          "slug": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+          "order": { "type": "integer", "minimum": 1 },
+          "status": { "enum": ["ready", "coming_soon"] },
+          "title": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["en"],
+            "properties": { "en": { "type": "string" }, "es": { "type": "string" } }
+          }
+        }
+      }
+    }
+  }
+}

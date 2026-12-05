@@ -1,0 +1,29 @@
+# Template for content/code/NN-<topic>/<exercise-id>/exercise.yml  (see docs/CODE_LAB.md)
+# Also create starter.py (fails at least one test), solution.py (passes all), tests.py (imports from submission).
+id: exercise-id
+topic: topic-slug
+order: 1
+level: complete              # use | complete | scale
+minutes: 30
+title: { en: "", es: "" }
+goal: { en: "", es: "" }
+packages: [networkx]
+worked_example:              # mandatory: runnable example + explanation
+  explanation:
+    en: |-
+    es: |-
+  code: |-
+    print("hello")
+  expected_output: |-
+    hello
+task:
+  en: |-
+  es: |-
+function:
+  name: my_function
+  signature: 'def my_function(graph: dict) -> dict'
+hints:
+  - { en: "", es: "" }
+explore: { en: "", es: "" }
+notebook:
+  gurobi_variant: false
