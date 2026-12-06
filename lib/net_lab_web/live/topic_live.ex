@@ -601,10 +601,12 @@ defmodule NetLabWeb.TopicLive do
 
   defp theory_tab(assigns) do
     toc =
-      if assigns.locale == "es" do
-        assigns.topic.theory_toc.es
-      else
-        assigns.topic.theory_toc.en
+      case {assigns.locale, Map.get(assigns.topic.theory_html, :es)} do
+        {"es", es_html} when is_binary(es_html) and es_html != "" ->
+          Map.get(assigns.topic.theory_toc, :es) || []
+
+        _ ->
+          Map.get(assigns.topic.theory_toc, :en) || []
       end
 
     assigns = assign(assigns, :toc, toc)
@@ -1386,7 +1388,7 @@ defmodule NetLabWeb.TopicLive do
               </div>
 
               <p class="text-center text-xs text-slate-500 dark:text-slate-400">
-                {gettext("Click card or press Flip to reveal the answer")}
+                {gettext("Click card or press F to reveal the answer")}
               </p>
             </div>
 
@@ -1417,7 +1419,7 @@ defmodule NetLabWeb.TopicLive do
               </div>
 
               <p class="text-center text-xs text-slate-500 dark:text-slate-400">
-                {gettext("Click card or press Flip to return to prompt")}
+                {gettext("Click card or press F to return to prompt")}
               </p>
             </div>
           </div>

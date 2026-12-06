@@ -188,9 +188,16 @@ defmodule NetLabWeb.TopicLiveTest do
 
       assert has_element?(view, "#panel-flashcards")
       assert html =~ "1 / 18"
+      assert html =~ "Click card or press F to reveal the answer"
       assert has_element?(view, "[data-flipped='false']")
 
-      # Flip to back
+      # Flip to back (also exercises Shortcuts hook event)
+      view |> element("#topic-screen-shortest-paths") |> render_hook("fc_flip", %{})
+      assert has_element?(view, "[data-flipped='true']")
+      view |> element("#fc-flip") |> render_click()
+      assert has_element?(view, "[data-flipped='false']")
+
+      # Flip to back via button
       view |> element("#fc-flip") |> render_click()
       assert has_element?(view, "[data-flipped='true']")
 
@@ -207,6 +214,7 @@ defmodule NetLabWeb.TopicLiveTest do
       {:ok, view_es, html_es} = live(conn, ~p"/topics/shortest-paths/flashcards?lang=es")
       assert has_element?(view_es, "#panel-flashcards")
       assert html_es =~ "Tres versiones de la pregunta del camino más corto"
+      assert html_es =~ "Haz clic en la tarjeta o pulsa F para mostrar la respuesta"
     end
   end
 end
