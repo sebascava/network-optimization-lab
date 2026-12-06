@@ -109,6 +109,7 @@ defmodule NetLabWeb.TopicLiveTest do
 
       assert checked_html =~ "Correct!"
       assert checked_html =~ "Score: 1 / 1"
+      assert has_element?(view, "#drill-option-0[aria-disabled='true']")
 
       # Advance to next deterministic seed
       view |> element("#drill-next-btn") |> render_click()

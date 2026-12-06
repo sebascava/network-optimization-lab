@@ -962,6 +962,7 @@ defmodule NetLabWeb.TopicLive do
             type="button"
             phx-click="drill_select"
             phx-value-index={opt.index}
+            aria-disabled={if not is_nil(@drill_selected), do: "true", else: nil}
             data-selected={to_string(@drill_selected == opt.index)}
             data-state={drill_option_state(@drill_selected, opt.index, @drill.correct_index)}
             class="nol-choice-option"

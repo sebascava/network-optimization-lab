@@ -843,9 +843,13 @@ html {
   transition: border-color 150ms ease, background-color 150ms ease, box-shadow 150ms ease;
 }
 
-.nol-choice-option:hover:not(:disabled) {
+.nol-choice-option:hover:not(:disabled):not([data-state]):not([aria-disabled="true"]) {
   border-color: var(--nol-accent);
   background-color: var(--nol-bg-subtle);
+}
+
+.nol-choice-option[aria-disabled="true"] {
+  cursor: default;
 }
 
 .nol-choice-option:focus-visible {
