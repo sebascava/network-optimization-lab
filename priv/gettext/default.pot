@@ -53,7 +53,7 @@ msgstr ""
 msgid "Color theme"
 msgstr ""
 
-#: lib/net_lab_web/live/home_live.ex:200
+#: lib/net_lab_web/live/home_live.ex:197
 #, elixir-autogen, elixir-format
 msgid "Coming soon"
 msgstr ""
@@ -103,7 +103,7 @@ msgstr ""
 msgid "Ready"
 msgstr ""
 
-#: lib/net_lab_web/live/home_live.ex:216
+#: lib/net_lab_web/live/home_live.ex:213
 #, elixir-autogen, elixir-format
 msgid "Shown in English (Spanish translation pending)"
 msgstr ""

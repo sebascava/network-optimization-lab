@@ -187,10 +187,7 @@ defmodule NetLabWeb.HomeLive do
       |> assign(:title_fallback?, fallback?)
 
     ~H"""
-    <div
-      aria-disabled="true"
-      class="flex h-full flex-col justify-between rounded-xl border border-slate-200/80 bg-slate-50/60 p-5 opacity-80 dark:border-slate-800/80 dark:bg-slate-900/40"
-    >
+    <div class="flex h-full flex-col justify-between rounded-xl border border-slate-200/80 bg-slate-50/60 p-5 opacity-80 dark:border-slate-800/80 dark:bg-slate-900/40">
       <div class="space-y-2.5">
         <div class="flex items-center justify-between gap-2">
           <span class="inline-flex size-6 items-center justify-center rounded-md bg-slate-200/70 text-xs font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-400">

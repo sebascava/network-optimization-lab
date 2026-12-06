@@ -190,4 +190,31 @@ defmodule NetLabWeb.HomeLiveTest do
       refute body =~ ~r/<script(?![^>]*\bsrc=)[^>]*>/i
     end
   end
+
+  describe "Accessibility and Spanish Gettext completeness" do
+    test "sets html lang attribute for en and es and avoids aria-disabled on generic divs", %{
+      conn: conn
+    } do
+      en_html = conn |> get(~p"/?lang=en") |> html_response(200)
+      assert en_html =~ ~r/<html[^>]*\blang="en"/
+      refute en_html =~ ~r/<div[^>]*\baria-disabled=/
+
+      es_html = conn |> get(~p"/?lang=es") |> html_response(200)
+      assert es_html =~ ~r/<html[^>]*\blang="es"/
+    end
+
+    test "Spanish default.po has no empty msgstr translations" do
+      po_path = Path.expand("../../../priv/gettext/es/LC_MESSAGES/default.po", __DIR__)
+      # Skip the PO header block (msgid "" / msgstr "") before checking entries
+      [_header | entries] =
+        po_path
+        |> File.read!()
+        |> String.split(~r/\r?\n\r?\n/, trim: true)
+
+      for block <- entries, block =~ ~r/^msgid\s+"/m do
+        refute block =~ ~r/^msgstr(?:\[\d+\])?\s+""\s*$/m,
+               "Empty Spanish translation found in default.po:\n#{block}"
+      end
+    end
+  end
 end

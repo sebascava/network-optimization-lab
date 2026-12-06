@@ -53,7 +53,7 @@ msgstr "Intentando reconectar"
 msgid "Color theme"
 msgstr "Tema de color"
 
-#: lib/net_lab_web/live/home_live.ex:200
+#: lib/net_lab_web/live/home_live.ex:197
 #, elixir-autogen, elixir-format
 msgid "Coming soon"
 msgstr "Próximamente"
@@ -103,7 +103,7 @@ msgstr "Practica formulaciones de modelos, trazas de algoritmos paso a paso, eje
 msgid "Ready"
 msgstr "Disponible"
 
-#: lib/net_lab_web/live/home_live.ex:216
+#: lib/net_lab_web/live/home_live.ex:213
 #, elixir-autogen, elixir-format
 msgid "Shown in English (Spanish translation pending)"
 msgstr "Mostrado en inglés (traducción al español pendiente)"
