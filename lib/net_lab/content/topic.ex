@@ -13,7 +13,8 @@ defmodule NetLab.Content.Topic do
     :essentials,
     :essentials_html,
     :theory,
-    :theory_html
+    :theory_html,
+    :theory_toc
   ]
   defstruct [
     :slug,
@@ -26,6 +27,7 @@ defmodule NetLab.Content.Topic do
     :essentials_html,
     :theory,
     :theory_html,
+    :theory_toc,
     prerequisites: [],
     notation: [],
     algorithms: [],
@@ -51,6 +53,10 @@ defmodule NetLab.Content.Topic do
           essentials_html: [localized()],
           theory: %{en: String.t(), es: String.t()},
           theory_html: %{en: String.t(), es: String.t()},
+          theory_toc: %{
+            en: [NetLab.Content.Markdown.toc_entry()],
+            es: [NetLab.Content.Markdown.toc_entry()]
+          },
           notation: [NetLab.Content.NotationItem.t()],
           algorithms: [NetLab.Content.Algorithm.t()],
           worked_examples: [NetLab.Content.WorkedExample.t()],

@@ -1,5 +1,6 @@
-/* See the Tailwind configuration guide for advanced usage
-   https://tailwindcss.com/docs/configuration */
+/* Network Optimization Lab — Main Stylesheet & Design Tokens
+   Full design system specification: docs/DESIGN.md
+   Offline-first: local system font stacks + bundled KaTeX fonts only (no remote @import). */
 
 @import "tailwindcss" source(none);
 @import "../node_modules/katex/dist/katex.min.css";
@@ -10,50 +11,46 @@
 /* Required for Tailwind to automatically pick up changes in colocated CSS files in dev */
 @source "../../_build/dev/phoenix-colocated/network_optimization_lab/*/";
 
-/* A Tailwind plugin that makes "hero-#{ICON}" classes available.
-   The heroicons installation itself is managed by your mix.exs */
+/* Heroicons plugin managed by mix.exs */
 @plugin "../vendor/heroicons";
 
-/* daisyUI Tailwind Plugin. */
+/* daisyUI plugin kept in sync with the laboratory palette for Phoenix core_components */
 @plugin "daisyui/packages/bundle/daisyui" {
   themes: false;
 }
 
-/* daisyUI theme plugin.
-  We ship with two themes, a light one inspired on Phoenix colors and a dark one inspired
-  on Elixir colors. Build your own at: https://daisyui.com/theme-generator/ */
 @plugin "daisyui/packages/bundle/daisyui-theme" {
   name: "dark";
   default: false;
   prefersdark: true;
   color-scheme: "dark";
-  --color-base-100: oklch(30.33% 0.016 252.42);
-  --color-base-200: oklch(25.26% 0.014 253.1);
-  --color-base-300: oklch(20.15% 0.012 254.09);
-  --color-base-content: oklch(97.807% 0.029 256.847);
-  --color-primary: oklch(58% 0.233 277.117);
-  --color-primary-content: oklch(96% 0.018 272.314);
-  --color-secondary: oklch(58% 0.233 277.117);
-  --color-secondary-content: oklch(96% 0.018 272.314);
-  --color-accent: oklch(60% 0.25 292.717);
-  --color-accent-content: oklch(96% 0.016 293.756);
-  --color-neutral: oklch(37% 0.044 257.287);
-  --color-neutral-content: oklch(98% 0.003 247.858);
-  --color-info: oklch(58% 0.158 241.966);
-  --color-info-content: oklch(97% 0.013 236.62);
-  --color-success: oklch(60% 0.118 184.704);
-  --color-success-content: oklch(98% 0.014 180.72);
-  --color-warning: oklch(66% 0.179 58.318);
-  --color-warning-content: oklch(98% 0.022 95.277);
-  --color-error: oklch(58% 0.253 17.585);
-  --color-error-content: oklch(96% 0.015 12.422);
-  --radius-selector: 0.25rem;
-  --radius-field: 0.25rem;
-  --radius-box: 0.5rem;
+  --color-base-100: #0f172a;
+  --color-base-200: #1e293b;
+  --color-base-300: #020617;
+  --color-base-content: #f1f5f9;
+  --color-primary: #0d9488;
+  --color-primary-content: #f0fdfa;
+  --color-secondary: #334155;
+  --color-secondary-content: #f1f5f9;
+  --color-accent: #2dd4bf;
+  --color-accent-content: #042f2e;
+  --color-neutral: #334155;
+  --color-neutral-content: #f8fafc;
+  --color-info: #6366f1;
+  --color-info-content: #eef2ff;
+  --color-success: #059669;
+  --color-success-content: #ecfdf5;
+  --color-warning: #d97706;
+  --color-warning-content: #fffbeb;
+  --color-error: #e11d48;
+  --color-error-content: #fff1f2;
+  --radius-selector: 0.375rem;
+  --radius-field: 0.5rem;
+  --radius-box: 0.75rem;
   --size-selector: 0.21875rem;
   --size-field: 0.21875rem;
-  --border: 1.5px;
-  --depth: 1;
+  --border: 1px;
+  --depth: 0;
   --noise: 0;
 }
 
@@ -62,45 +59,1086 @@
   default: true;
   prefersdark: false;
   color-scheme: "light";
-  --color-base-100: oklch(98% 0 0);
-  --color-base-200: oklch(96% 0.001 286.375);
-  --color-base-300: oklch(92% 0.004 286.32);
-  --color-base-content: oklch(21% 0.006 285.885);
-  --color-primary: oklch(70% 0.213 47.604);
-  --color-primary-content: oklch(98% 0.016 73.684);
-  --color-secondary: oklch(55% 0.027 264.364);
-  --color-secondary-content: oklch(98% 0.002 247.839);
-  --color-accent: oklch(0% 0 0);
-  --color-accent-content: oklch(100% 0 0);
-  --color-neutral: oklch(44% 0.017 285.786);
-  --color-neutral-content: oklch(98% 0 0);
-  --color-info: oklch(62% 0.214 259.815);
-  --color-info-content: oklch(97% 0.014 254.604);
-  --color-success: oklch(70% 0.14 182.503);
-  --color-success-content: oklch(98% 0.014 180.72);
-  --color-warning: oklch(66% 0.179 58.318);
-  --color-warning-content: oklch(98% 0.022 95.277);
-  --color-error: oklch(58% 0.253 17.585);
-  --color-error-content: oklch(96% 0.015 12.422);
-  --radius-selector: 0.25rem;
-  --radius-field: 0.25rem;
-  --radius-box: 0.5rem;
+  --color-base-100: #ffffff;
+  --color-base-200: #f1f5f9;
+  --color-base-300: #e2e8f0;
+  --color-base-content: #0f172a;
+  --color-primary: #0f766e;
+  --color-primary-content: #ffffff;
+  --color-secondary: #475569;
+  --color-secondary-content: #ffffff;
+  --color-accent: #0d9488;
+  --color-accent-content: #ffffff;
+  --color-neutral: #334155;
+  --color-neutral-content: #f8fafc;
+  --color-info: #4f46e5;
+  --color-info-content: #eef2ff;
+  --color-success: #059669;
+  --color-success-content: #ecfdf5;
+  --color-warning: #d97706;
+  --color-warning-content: #fffbeb;
+  --color-error: #e11d48;
+  --color-error-content: #fff1f2;
+  --radius-selector: 0.375rem;
+  --radius-field: 0.5rem;
+  --radius-box: 0.75rem;
   --size-selector: 0.21875rem;
   --size-field: 0.21875rem;
-  --border: 1.5px;
-  --depth: 1;
+  --border: 1px;
+  --depth: 0;
   --noise: 0;
 }
 
-/* Add variants based on LiveView classes */
+/* LiveView loading state variants */
 @custom-variant phx-click-loading (.phx-click-loading&, .phx-click-loading &);
 @custom-variant phx-submit-loading (.phx-submit-loading&, .phx-submit-loading &);
 @custom-variant phx-change-loading (.phx-change-loading&, .phx-change-loading &);
 
-/* Use the data attribute for dark mode  */
+/* Attribute-driven dark mode variant */
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
 
 /* Make LiveView wrapper divs transparent for layout */
-[data-phx-session], [data-phx-teleported-src] { display: contents }
+[data-phx-session], [data-phx-teleported-src] {
+  display: contents;
+}
 
-/* This file is for your main application CSS */
+/* ==========================================================================
+   1. DESIGN TOKENS — LIGHT (DEFAULT) & DARK MODES
+   ========================================================================== */
+
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+
+  /* Typography stacks (100% local/offline; zero external network requests) */
+  --nol-font-sans: ui-sans-serif, -apple-system, BlinkMacSystemFont,
+    "Segoe UI Variable Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --nol-font-prose: "Charter", "Bitstream Charter", "Cambria", "Iowan Old Style",
+    "Palatino Linotype", "Book Antiqua", "Liberation Serif", Georgia, serif;
+  --nol-font-mono: ui-monospace, "Cascadia Mono", "SFMono-Regular", Consolas,
+    "Liberation Mono", Menlo, monospace;
+
+  /* Surfaces & ink (WCAG AAA / AA+ contrast) */
+  --nol-bg-page: #f8fafc;
+  --nol-bg-surface: #ffffff;
+  --nol-bg-subtle: #f1f5f9;
+  --nol-bg-elevated: #ffffff;
+  --nol-bg-muted: #e2e8f0;
+
+  --nol-text-primary: #0f172a;     /* 17.85:1 on surface */
+  --nol-text-secondary: #334155;   /* 10.36:1 on surface */
+  --nol-text-muted: #475569;       /*  7.58:1 on surface, 6.70:1 on subtle */
+
+  --nol-border-subtle: #e2e8f0;
+  --nol-border-default: #cbd5e1;
+  --nol-border-strong: #64748b;    /*  4.76:1 non-text stroke */
+
+  /* Primary accent — Teal / Cyan-Ink */
+  --nol-accent: #0f766e;           /*  5.47:1 on white */
+  --nol-accent-hover: #115e59;     /*  7.37:1 on white */
+  --nol-accent-solid: #0f766e;
+  --nol-accent-solid-hover: #115e59;
+  --nol-accent-fg: #ffffff;
+  --nol-accent-text: #115e59;      /*  6.96:1 on --nol-accent-bg */
+  --nol-accent-bg: #f0fdfa;
+  --nol-accent-border: #99f6e4;
+  --nol-focus-ring: #0d9488;       /*  3.74:1 non-text focus outline */
+
+  /* Semantic states (WCAG AA+ >= 6.8:1 text on tinted bg, >= 3.1:1 border strokes) */
+  --nol-success-bg: #ecfdf5;
+  --nol-success-border: #34d399;
+  --nol-success-solid: #059669;
+  --nol-success-text: #065f46;
+
+  --nol-warning-bg: #fffbeb;
+  --nol-warning-border: #fbbf24;
+  --nol-warning-solid: #d97706;
+  --nol-warning-text: #92400e;
+
+  --nol-danger-bg: #fff1f2;
+  --nol-danger-border: #fda4af;
+  --nol-danger-solid: #e11d48;
+  --nol-danger-text: #9f1239;
+
+  --nol-info-bg: #eef2ff;
+  --nol-info-border: #a5b4fc;
+  --nol-info-solid: #4f46e5;
+  --nol-info-text: #3730a3;
+
+  /* Graph SVG tokens */
+  --nol-graph-bg: #f8fafc;
+  --nol-vertex-fill: #ffffff;
+  --nol-vertex-stroke: #334155;
+  --nol-vertex-text: #0f172a;
+  --nol-vertex-hl-fill: #ccfbf1;
+  --nol-vertex-hl-stroke: #0f766e;
+  --nol-vertex-hl-ring: rgba(13, 148, 136, 0.28);
+  --nol-edge-stroke: #64748b;
+  --nol-edge-hl-stroke: #0f766e;
+  --nol-edge-label-bg: #ffffff;
+  --nol-edge-label-text: #1e293b;
+
+  /* Difficulty level badge palettes (distinct from validation states) */
+  --nol-badge-l1-bg: #f0f9ff;
+  --nol-badge-l1-text: #075985;
+  --nol-badge-l1-ring: rgba(2, 132, 199, 0.25);
+
+  --nol-badge-l2-bg: #eef2ff;
+  --nol-badge-l2-text: #3730a3;
+  --nol-badge-l2-ring: rgba(79, 70, 229, 0.25);
+
+  --nol-badge-l3-bg: #faf5ff;
+  --nol-badge-l3-text: #6b21a8;
+  --nol-badge-l3-ring: rgba(147, 51, 234, 0.25);
+
+  /* Rhythm, elevation & sticky clearance */
+  --nol-header-offset: 5.5rem;
+  --nol-shadow-xs: 0 1px 2px 0 rgba(15, 23, 42, 0.04);
+  --nol-shadow-sm: 0 1px 3px 0 rgba(15, 23, 42, 0.07), 0 1px 2px -1px rgba(15, 23, 42, 0.05);
+  --nol-shadow-md: 0 4px 12px -2px rgba(15, 23, 42, 0.08), 0 2px 4px -2px rgba(15, 23, 42, 0.04);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* Surfaces & ink */
+  --nol-bg-page: #020617;
+  --nol-bg-surface: #0f172a;
+  --nol-bg-subtle: #1e293b;
+  --nol-bg-elevated: #1e293b;
+  --nol-bg-muted: #334155;
+
+  --nol-text-primary: #f1f5f9;     /* 15.90:1 on surface */
+  --nol-text-secondary: #cbd5e1;   /* 11.49:1 on surface */
+  --nol-text-muted: #94a3b8;       /*  6.40:1 on surface, 4.95:1 on subtle */
+
+  --nol-border-subtle: #1e293b;
+  --nol-border-default: #334155;
+  --nol-border-strong: #64748b;    /*  3.37:1 non-text stroke */
+
+  /* Primary accent — Teal / Cyan-Ink */
+  --nol-accent: #2dd4bf;           /*  9.85:1 on surface */
+  --nol-accent-hover: #5eead4;
+  --nol-accent-solid: #0d9488;
+  --nol-accent-solid-hover: #0f766e;
+  --nol-accent-fg: #ffffff;
+  --nol-accent-text: #5eead4;      /* 11.50:1 on --nol-accent-bg */
+  --nol-accent-bg: rgba(19, 78, 74, 0.45);
+  --nol-accent-border: #115e59;
+  --nol-focus-ring: #2dd4bf;
+
+  /* Semantic states */
+  --nol-success-bg: rgba(6, 78, 59, 0.45);
+  --nol-success-border: #059669;
+  --nol-success-solid: #10b981;
+  --nol-success-text: #6ee7b7;
+
+  --nol-warning-bg: rgba(120, 53, 15, 0.45);
+  --nol-warning-border: #d97706;
+  --nol-warning-solid: #f59e0b;
+  --nol-warning-text: #fcd34d;
+
+  --nol-danger-bg: rgba(136, 19, 55, 0.45);
+  --nol-danger-border: #f43f5e;
+  --nol-danger-solid: #f43f5e;
+  --nol-danger-text: #fda4af;
+
+  --nol-info-bg: rgba(49, 46, 129, 0.45);
+  --nol-info-border: #6366f1;
+  --nol-info-solid: #818cf8;
+  --nol-info-text: #c7d2fe;
+
+  /* Graph SVG tokens */
+  --nol-graph-bg: #090e1a;
+  --nol-vertex-fill: #1e293b;
+  --nol-vertex-stroke: #94a3b8;
+  --nol-vertex-text: #f8fafc;
+  --nol-vertex-hl-fill: #134e4a;
+  --nol-vertex-hl-stroke: #2dd4bf;
+  --nol-vertex-hl-ring: rgba(45, 212, 191, 0.28);
+  --nol-edge-stroke: #7c8ea6;
+  --nol-edge-hl-stroke: #2dd4bf;
+  --nol-edge-label-bg: #0f172a;
+  --nol-edge-label-text: #e2e8f0;
+
+  /* Difficulty level badge palettes */
+  --nol-badge-l1-bg: rgba(12, 74, 110, 0.5);
+  --nol-badge-l1-text: #7dd3fc;
+  --nol-badge-l1-ring: rgba(56, 189, 248, 0.3);
+
+  --nol-badge-l2-bg: rgba(49, 46, 129, 0.5);
+  --nol-badge-l2-text: #a5b4fc;
+  --nol-badge-l2-ring: rgba(129, 140, 248, 0.3);
+
+  --nol-badge-l3-bg: rgba(88, 28, 135, 0.5);
+  --nol-badge-l3-text: #d8b4fe;
+  --nol-badge-l3-ring: rgba(192, 132, 252, 0.3);
+
+  /* Elevation */
+  --nol-shadow-xs: 0 1px 2px 0 rgba(0, 0, 0, 0.3);
+  --nol-shadow-sm: 0 1px 3px 0 rgba(0, 0, 0, 0.45), 0 1px 2px -1px rgba(0, 0, 0, 0.35);
+  --nol-shadow-md: 0 4px 12px -2px rgba(0, 0, 0, 0.55), 0 2px 4px -2px rgba(0, 0, 0, 0.4);
+}
+
+/* ==========================================================================
+   2. BASE TYPOGRAPHY, FOCUS & NUMERAL HELPERS
+   ========================================================================== */
+
+html {
+  font-family: var(--nol-font-sans);
+  scroll-behavior: smooth;
+}
+
+.nol-sans {
+  font-family: var(--nol-font-sans);
+}
+
+.nol-prose-font {
+  font-family: var(--nol-font-prose);
+  font-variant-numeric: lining-nums;
+}
+
+.nol-mono {
+  font-family: var(--nol-font-mono);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "liga" 0, "calt" 0;
+}
+
+.nol-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Unmistakable keyboard focus ring helper */
+.nol-focus-ring:focus-visible {
+  outline: 2px solid var(--nol-focus-ring);
+  outline-offset: 2px;
+}
+
+/* ==========================================================================
+   3. EDITORIAL PROSE (.nol-prose) — THEORY MARKDOWN & EXPLANATIONS
+   ========================================================================== */
+
+.nol-prose {
+  font-family: var(--nol-font-prose);
+  font-variant-numeric: lining-nums;
+  font-size: 1rem;
+  line-height: 1.75;
+  color: var(--nol-text-primary);
+  max-width: 68ch;
+}
+
+@media (min-width: 640px) {
+  .nol-prose {
+    font-size: 1.0625rem;
+  }
+}
+
+/* Compact modifier for Markdown inside cards, steps, statements, hints, and solutions */
+.nol-prose-compact {
+  font-size: 0.9375rem;
+  line-height: 1.68;
+  max-width: none;
+}
+
+@media (min-width: 640px) {
+  .nol-prose-compact {
+    font-size: 0.96875rem;
+  }
+}
+
+.nol-prose > :first-child {
+  margin-top: 0;
+}
+
+.nol-prose > :last-child {
+  margin-bottom: 0;
+}
+
+.nol-prose h2 {
+  font-family: var(--nol-font-sans);
+  font-size: 1.3125rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.3;
+  color: var(--nol-text-primary);
+  margin-top: 2.5rem;
+  margin-bottom: 0.875rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--nol-border-subtle);
+  scroll-margin-top: 5.5rem;
+}
+
+@media (min-width: 640px) {
+  .nol-prose h2 {
+    font-size: 1.4375rem;
+  }
+}
+
+.nol-prose h2:first-child {
+  margin-top: 0;
+}
+
+.nol-prose h3 {
+  font-family: var(--nol-font-sans);
+  font-size: 1.125rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.38;
+  color: var(--nol-text-primary);
+  margin-top: 1.75rem;
+  margin-bottom: 0.625rem;
+  scroll-margin-top: 5.5rem;
+}
+
+.nol-prose h4 {
+  font-family: var(--nol-font-sans);
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--nol-text-primary);
+  margin-top: 1.25rem;
+  margin-bottom: 0.5rem;
+  scroll-margin-top: 5.5rem;
+}
+
+.nol-prose p {
+  margin-top: 0;
+  margin-bottom: 1.125rem;
+}
+
+.nol-prose-compact p {
+  margin-bottom: 0.75rem;
+}
+
+.nol-prose p:last-child {
+  margin-bottom: 0;
+}
+
+.nol-prose strong {
+  font-weight: 700;
+  color: var(--nol-text-primary);
+}
+
+.nol-prose em {
+  font-style: italic;
+}
+
+.nol-prose a {
+  color: var(--nol-accent-text);
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: var(--nol-accent-border);
+  text-underline-offset: 3px;
+  transition: color 150ms ease, text-decoration-color 150ms ease;
+}
+
+.nol-prose a:hover {
+  color: var(--nol-accent);
+  text-decoration-color: var(--nol-accent);
+}
+
+.nol-prose a:focus-visible {
+  outline: 2px solid var(--nol-focus-ring);
+  outline-offset: 2px;
+  border-radius: 0.25rem;
+}
+
+.nol-prose ul {
+  list-style-type: disc;
+  padding-left: 1.5rem;
+  margin-top: 0.5rem;
+  margin-bottom: 1.25rem;
+}
+
+.nol-prose ol {
+  list-style-type: decimal;
+  padding-left: 1.5rem;
+  margin-top: 0.5rem;
+  margin-bottom: 1.25rem;
+}
+
+.nol-prose-compact ul,
+.nol-prose-compact ol {
+  margin-top: 0.375rem;
+  margin-bottom: 0.75rem;
+}
+
+.nol-prose li {
+  margin-top: 0.375rem;
+  margin-bottom: 0.375rem;
+  padding-left: 0.25rem;
+}
+
+.nol-prose li::marker {
+  color: var(--nol-accent);
+  font-family: var(--nol-font-sans);
+  font-weight: 600;
+}
+
+.nol-prose li > ul,
+.nol-prose li > ol {
+  margin-top: 0.375rem;
+  margin-bottom: 0.375rem;
+}
+
+.nol-prose :not(pre) > code {
+  font-family: var(--nol-font-mono);
+  font-size: 0.85em;
+  font-variant-numeric: tabular-nums;
+  background-color: var(--nol-bg-subtle);
+  color: var(--nol-text-primary);
+  border: 1px solid var(--nol-border-subtle);
+  border-radius: 0.375rem;
+  padding: 0.125rem 0.375rem;
+}
+
+.nol-prose pre {
+  font-family: var(--nol-font-mono);
+  font-size: 0.875rem;
+  line-height: 1.6;
+  font-variant-numeric: tabular-nums;
+  background-color: var(--nol-bg-subtle);
+  color: var(--nol-text-primary);
+  border: 1px solid var(--nol-border-default);
+  border-radius: 0.75rem;
+  padding: 0.875rem 1.125rem;
+  margin-top: 1.25rem;
+  margin-bottom: 1.25rem;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.nol-prose pre code {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  font-size: inherit;
+  color: inherit;
+}
+
+.nol-prose blockquote {
+  margin: 1.25rem 0;
+  padding: 0.75rem 1.125rem;
+  border-left: 3px solid var(--nol-accent);
+  background-color: var(--nol-bg-subtle);
+  border-radius: 0 0.5rem 0.5rem 0;
+  color: var(--nol-text-secondary);
+}
+
+.nol-prose hr {
+  border: 0;
+  border-top: 1px solid var(--nol-border-subtle);
+  margin: 2rem 0;
+}
+
+.nol-prose table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1.5rem 0;
+  font-family: var(--nol-font-sans);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+
+.nol-prose thead {
+  background-color: var(--nol-bg-subtle);
+  border-bottom: 1.5px solid var(--nol-border-default);
+}
+
+.nol-prose th {
+  padding: 0.625rem 0.875rem;
+  text-align: left;
+  font-weight: 600;
+  color: var(--nol-text-primary);
+}
+
+.nol-prose td {
+  padding: 0.625rem 0.875rem;
+  border-bottom: 1px solid var(--nol-border-subtle);
+  color: var(--nol-text-secondary);
+  vertical-align: top;
+}
+
+/* ==========================================================================
+   4. KATEX FORMULA INTEGRATION & OVERFLOW SAFETY
+   ========================================================================== */
+
+.katex {
+  color: inherit;
+  font-size: 1.06em;
+  line-height: 1.2;
+}
+
+.nol-prose .katex {
+  font-size: 1.08em;
+}
+
+/* Display formulas scroll horizontally on narrow viewports without layout blowout
+   or phantom vertical scrollbars when summations/subscripts extend slightly. */
+.katex-display {
+  display: block;
+  margin: 1.25rem 0;
+  padding: 0.75rem 0.5rem;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  color: var(--nol-text-primary);
+}
+
+.katex-display > .katex {
+  font-size: 1.1em;
+}
+
+/* Framed formula showcase surface (optional wrapper for standalone display blocks) */
+.nol-formula-block {
+  background-color: var(--nol-bg-subtle);
+  border: 1px solid var(--nol-border-subtle);
+  border-radius: 0.75rem;
+  padding: 0.875rem 1.125rem;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+}
+
+.nol-formula-block .katex-display {
+  margin: 0;
+  padding: 0.25rem 0;
+}
+
+/* ==========================================================================
+   5. TABS, TABLES, MATRICES & TRACE HIGHLIGHT STATES
+   ========================================================================== */
+
+/* Horizontal tab container with clean mobile scrolling */
+.nol-tab-scroll {
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+}
+
+/* Scroll-safe wrapper for wide trace tables, notation tables, and cost matrices */
+.nol-table-wrap {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border: 1px solid var(--nol-border-subtle);
+  border-radius: 0.75rem;
+  background-color: var(--nol-bg-surface);
+}
+
+.nol-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--nol-font-sans);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--nol-text-primary);
+}
+
+.nol-table thead {
+  background-color: var(--nol-bg-subtle);
+  border-bottom: 1px solid var(--nol-border-default);
+}
+
+.nol-table th {
+  padding: 0.625rem 0.875rem;
+  font-weight: 600;
+  font-size: 0.75rem;
+  letter-spacing: 0.03em;
+  color: var(--nol-text-secondary);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.nol-table td {
+  padding: 0.625rem 0.875rem;
+  border-bottom: 1px solid var(--nol-border-subtle);
+  vertical-align: middle;
+}
+
+.nol-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+/* Matrix grid variant (centered monospace cells with row/column headers) */
+.nol-matrix {
+  border-collapse: collapse;
+  font-family: var(--nol-font-mono);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--nol-text-primary);
+}
+
+.nol-matrix th {
+  background-color: var(--nol-bg-subtle);
+  color: var(--nol-text-secondary);
+  font-weight: 600;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--nol-border-default);
+  text-align: center;
+  min-width: 2.75rem;
+}
+
+.nol-matrix td {
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--nol-border-subtle);
+  text-align: center;
+  min-width: 2.75rem;
+  background-color: var(--nol-bg-surface);
+}
+
+/* Special mathematical cell glyphs ("inf" -> ∞, "-" / null -> muted placeholder) */
+.nol-cell-inf {
+  color: var(--nol-text-muted);
+  font-family: var(--nol-font-prose);
+  font-size: 1.05em;
+  font-weight: 400;
+}
+
+.nol-cell-empty {
+  color: var(--nol-text-muted);
+  font-family: var(--nol-font-mono);
+}
+
+/* Algorithm trace & grading highlight states */
+.nol-trace-row-active td {
+  background-color: var(--nol-accent-bg);
+}
+
+.nol-trace-cell-updated {
+  background-color: var(--nol-accent-bg);
+  color: var(--nol-accent-text);
+  font-weight: 700;
+}
+
+.nol-trace-cell-correct {
+  background-color: var(--nol-success-bg);
+  color: var(--nol-success-text);
+  font-weight: 600;
+}
+
+.nol-trace-row-error td {
+  background-color: var(--nol-danger-bg);
+}
+
+.nol-trace-cell-error {
+  background-color: var(--nol-danger-bg);
+  color: var(--nol-danger-text);
+  font-weight: 700;
+  box-shadow: inset 0 0 0 2px var(--nol-danger-solid);
+}
+
+/* ==========================================================================
+   6. ANSWER INPUTS, DRILL OPTIONS & RUBRIC CHECKLISTS
+   ========================================================================== */
+
+.nol-input {
+  appearance: none;
+  background-color: var(--nol-bg-surface);
+  color: var(--nol-text-primary);
+  border: 1px solid var(--nol-border-default);
+  border-radius: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.9375rem;
+  line-height: 1.4;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.nol-input::placeholder {
+  color: var(--nol-text-muted);
+  opacity: 0.8;
+}
+
+.nol-input:hover:not(:disabled) {
+  border-color: var(--nol-border-strong);
+}
+
+.nol-input:focus-visible {
+  outline: none;
+  border-color: var(--nol-focus-ring);
+  box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.2);
+}
+
+[data-theme="dark"] .nol-input:focus-visible {
+  box-shadow: 0 0 0 3px rgba(45, 212, 191, 0.25);
+}
+
+.nol-input[data-state="correct"] {
+  border-color: var(--nol-success-solid);
+  background-color: var(--nol-success-bg);
+}
+
+.nol-input[data-state="error"] {
+  border-color: var(--nol-danger-solid);
+  background-color: var(--nol-danger-bg);
+}
+
+.nol-input-mono {
+  font-family: var(--nol-font-mono);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "liga" 0, "calt" 0;
+}
+
+/* Compact cell input inside trace tables and interactive matrices */
+.nol-grid-input {
+  width: 100%;
+  min-width: 3.5rem;
+  background-color: transparent;
+  color: var(--nol-text-primary);
+  font-family: var(--nol-font-mono);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  padding: 0.375rem 0.5rem;
+  border: 1px solid transparent;
+  border-radius: 0.375rem;
+  transition: border-color 120ms ease, background-color 120ms ease;
+}
+
+.nol-grid-input:hover:not(:disabled) {
+  border-color: var(--nol-border-default);
+  background-color: var(--nol-bg-subtle);
+}
+
+.nol-grid-input:focus-visible {
+  outline: none;
+  border-color: var(--nol-focus-ring);
+  background-color: var(--nol-bg-surface);
+  box-shadow: inset 0 0 0 1px var(--nol-focus-ring);
+}
+
+.nol-grid-input[data-state="correct"] {
+  background-color: var(--nol-success-bg);
+  color: var(--nol-success-text);
+  border-color: var(--nol-success-border);
+  font-weight: 600;
+}
+
+.nol-grid-input[data-state="error"] {
+  background-color: var(--nol-danger-bg);
+  color: var(--nol-danger-text);
+  border-color: var(--nol-danger-solid);
+  box-shadow: inset 0 0 0 1px var(--nol-danger-solid);
+  font-weight: 700;
+}
+
+/* Multiple-choice & notation drill option button */
+.nol-choice-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  width: 100%;
+  text-align: left;
+  padding: 0.875rem 1rem;
+  background-color: var(--nol-bg-surface);
+  color: var(--nol-text-primary);
+  border: 1px solid var(--nol-border-default);
+  border-radius: 0.75rem;
+  cursor: pointer;
+  transition: border-color 150ms ease, background-color 150ms ease, box-shadow 150ms ease;
+}
+
+.nol-choice-option:hover:not(:disabled) {
+  border-color: var(--nol-accent);
+  background-color: var(--nol-bg-subtle);
+}
+
+.nol-choice-option:focus-visible {
+  outline: 2px solid var(--nol-focus-ring);
+  outline-offset: 2px;
+}
+
+.nol-choice-option[data-selected="true"],
+.nol-choice-option[aria-checked="true"] {
+  border-color: var(--nol-accent);
+  background-color: var(--nol-accent-bg);
+  box-shadow: inset 0 0 0 1px var(--nol-accent);
+}
+
+.nol-choice-option[data-state="correct"] {
+  border-color: var(--nol-success-solid);
+  background-color: var(--nol-success-bg);
+  color: var(--nol-success-text);
+  box-shadow: inset 0 0 0 1px var(--nol-success-solid);
+}
+
+.nol-choice-option[data-state="wrong"] {
+  border-color: var(--nol-danger-solid);
+  background-color: var(--nol-danger-bg);
+  color: var(--nol-danger-text);
+  box-shadow: inset 0 0 0 1px var(--nol-danger-solid);
+}
+
+/* Monospace keyboard shortcut badge inside choice options & flashcards */
+.nol-kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.5rem;
+  height: 1.5rem;
+  padding: 0 0.375rem;
+  font-family: var(--nol-font-mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--nol-text-secondary);
+  background-color: var(--nol-bg-subtle);
+  border: 1px solid var(--nol-border-default);
+  border-bottom-width: 2px;
+  border-radius: 0.375rem;
+  flex-shrink: 0;
+}
+
+/* Self-check rubric row */
+.nol-rubric-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  background-color: var(--nol-bg-surface);
+  border: 1px solid var(--nol-border-subtle);
+  border-radius: 0.625rem;
+  cursor: pointer;
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+
+.nol-rubric-item:hover {
+  border-color: var(--nol-border-default);
+  background-color: var(--nol-bg-subtle);
+}
+
+.nol-rubric-item:has(input:checked) {
+  border-color: var(--nol-success-border);
+  background-color: var(--nol-success-bg);
+}
+
+.nol-rubric-item:has(input:focus-visible) {
+  outline: 2px solid var(--nol-focus-ring);
+  outline-offset: 2px;
+}
+
+/* ==========================================================================
+   7. GRAPH SVG DIAGRAM CLASSES
+   ========================================================================== */
+
+.nol-graph-frame {
+  background-color: var(--nol-graph-bg);
+  border: 1px solid var(--nol-border-subtle);
+  border-radius: 0.75rem;
+  padding: 1rem;
+  overflow: hidden;
+}
+
+.nol-graph-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 24rem;
+  margin-inline: auto;
+}
+
+.nol-graph-edge {
+  stroke: var(--nol-edge-stroke);
+  stroke-width: 1.75;
+  fill: none;
+  stroke-linecap: round;
+  transition: stroke 160ms ease, stroke-width 160ms ease;
+}
+
+.nol-graph-edge-hl,
+.nol-graph-edge[data-highlighted="true"] {
+  stroke: var(--nol-edge-hl-stroke);
+  stroke-width: 3.25;
+}
+
+.nol-graph-arrow {
+  fill: var(--nol-edge-stroke);
+  transition: fill 160ms ease;
+}
+
+.nol-graph-arrow-hl,
+.nol-graph-arrow[data-highlighted="true"] {
+  fill: var(--nol-edge-hl-stroke);
+}
+
+.nol-graph-edge-label-bg {
+  fill: var(--nol-edge-label-bg);
+  stroke: var(--nol-border-subtle);
+  stroke-width: 1;
+}
+
+.nol-graph-edge-label {
+  fill: var(--nol-edge-label-text);
+  font-family: var(--nol-font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-anchor: middle;
+  dominant-baseline: central;
+  user-select: none;
+}
+
+.nol-graph-vertex-ring {
+  fill: none;
+  stroke: var(--nol-vertex-hl-ring);
+  stroke-width: 7;
+}
+
+.nol-graph-vertex {
+  fill: var(--nol-vertex-fill);
+  stroke: var(--nol-vertex-stroke);
+  stroke-width: 2;
+  transition: fill 160ms ease, stroke 160ms ease, stroke-width 160ms ease;
+}
+
+.nol-graph-vertex-hl,
+.nol-graph-vertex[data-highlighted="true"] {
+  fill: var(--nol-vertex-hl-fill);
+  stroke: var(--nol-vertex-hl-stroke);
+  stroke-width: 2.75;
+}
+
+.nol-graph-vertex-label {
+  fill: var(--nol-vertex-text);
+  font-family: var(--nol-font-mono);
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-anchor: middle;
+  dominant-baseline: central;
+  user-select: none;
+}
+
+/* ==========================================================================
+   8. FLASHCARD 3D FLIP CONTAINER (REDUCED-MOTION SAFE)
+   ========================================================================== */
+
+.nol-flashcard-scene {
+  perspective: 1200px;
+  width: 100%;
+}
+
+/* Grid 1/1 stacking allows both faces to size naturally to tall KaTeX formulas
+   without fixed-height overflow clipping. */
+.nol-flashcard {
+  display: grid;
+  width: 100%;
+  transform-style: preserve-3d;
+  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.nol-flashcard[data-flipped="true"],
+.nol-flashcard.is-flipped {
+  transform: rotateY(180deg);
+}
+
+.nol-flashcard-face {
+  grid-area: 1 / 1;
+  min-height: 15rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 1.5rem;
+  background-color: var(--nol-bg-surface);
+  color: var(--nol-text-primary);
+  border: 1px solid var(--nol-border-default);
+  border-radius: 1rem;
+  box-shadow: var(--nol-shadow-sm);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+@media (min-width: 640px) {
+  .nol-flashcard-face {
+    min-height: 17rem;
+    padding: 2rem;
+  }
+}
+
+.nol-flashcard-back {
+  transform: rotateY(180deg);
+  border-color: var(--nol-accent-border);
+  pointer-events: none;
+}
+
+.nol-flashcard[data-flipped="true"] .nol-flashcard-front,
+.nol-flashcard.is-flipped .nol-flashcard-front {
+  pointer-events: none;
+}
+
+.nol-flashcard[data-flipped="true"] .nol-flashcard-back,
+.nol-flashcard.is-flipped .nol-flashcard-back {
+  pointer-events: auto;
+}
+
+/* ==========================================================================
+   9. LEVEL BADGE UTILITIES (SEMANTICALLY DISTINCT FROM VALIDATION STATES)
+   ========================================================================== */
+
+.nol-badge-level-1 {
+  background-color: var(--nol-badge-l1-bg);
+  color: var(--nol-badge-l1-text);
+  box-shadow: inset 0 0 0 1px var(--nol-badge-l1-ring);
+}
+
+.nol-badge-level-2 {
+  background-color: var(--nol-badge-l2-bg);
+  color: var(--nol-badge-l2-text);
+  box-shadow: inset 0 0 0 1px var(--nol-badge-l2-ring);
+}
+
+.nol-badge-level-3 {
+  background-color: var(--nol-badge-l3-bg);
+  color: var(--nol-badge-l3-text);
+  box-shadow: inset 0 0 0 1px var(--nol-badge-l3-ring);
+}
+
+/* ==========================================================================
+   10. REDUCED MOTION ACCESSIBILITY
+   ========================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  /* Replace 3D Y-axis flip with instant state swap */
+  .nol-flashcard,
+  .nol-flashcard[data-flipped="true"],
+  .nol-flashcard.is-flipped,
+  .nol-flashcard-back {
+    transform: none !important;
+    transition: none !important;
+  }
+
+  .nol-flashcard-back {
+    visibility: hidden;
+    opacity: 0;
+  }
+
+  .nol-flashcard[data-flipped="true"] .nol-flashcard-front,
+  .nol-flashcard.is-flipped .nol-flashcard-front {
+    visibility: hidden;
+    opacity: 0;
+  }
+
+  .nol-flashcard[data-flipped="true"] .nol-flashcard-back,
+  .nol-flashcard.is-flipped .nol-flashcard-back {
+    visibility: visible;
+    opacity: 1;
+  }
+}

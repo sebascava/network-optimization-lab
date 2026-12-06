@@ -320,6 +320,9 @@ defmodule NetLab.Content.Parser do
       file
     )
 
+    {theory_en_html, theory_en_toc} = Markdown.to_html_with_toc(theory_map.en)
+    {theory_es_html, theory_es_toc} = Markdown.to_html_with_toc(theory_map.es)
+
     %Topic{
       slug: slug,
       order: order,
@@ -331,7 +334,8 @@ defmodule NetLab.Content.Parser do
       essentials: essentials,
       essentials_html: Enum.map(essentials, &Markdown.localized_to_html/1),
       theory: theory_map,
-      theory_html: Markdown.localized_to_html(theory_map),
+      theory_html: %{en: theory_en_html, es: theory_es_html},
+      theory_toc: %{en: theory_en_toc, es: theory_es_toc},
       notation: notation,
       algorithms: algorithms,
       worked_examples: worked_examples,

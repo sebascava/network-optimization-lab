@@ -36,6 +36,8 @@ defmodule NetLabWeb.Router do
 
     live_session :default, on_mount: [NetLabWeb.Locale] do
       live "/", HomeLive, :index
+      live "/topics/:slug", TopicLive, :show
+      live "/topics/:slug/:tab", TopicLive, :show
     end
   end
 

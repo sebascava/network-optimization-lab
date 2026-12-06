@@ -49,7 +49,7 @@ defmodule NetLabWeb.HomeLive do
             <div
               id="home-formula-showcase"
               phx-hook="Math"
-              class="rounded-xl border border-slate-200/90 bg-slate-50/90 p-4 sm:p-5 dark:border-slate-800 dark:bg-slate-950/70"
+              class="nol-formula-block"
             >
               <p class="mb-2 text-xs font-medium text-slate-500 dark:text-slate-400">
                 {gettext("Standard network model notation")}
@@ -69,7 +69,7 @@ defmodule NetLabWeb.HomeLive do
             >
               {gettext("Topics")}
             </h2>
-            <span class="text-xs font-medium text-slate-500 dark:text-slate-400">
+            <span class="nol-tabular text-xs font-medium text-slate-500 dark:text-slate-400">
               {gettext("%{ready} of %{total} ready",
                 ready: map_size(@topics_by_slug),
                 total: length(@entries)
@@ -97,53 +97,31 @@ defmodule NetLabWeb.HomeLive do
   attr :locale, :string, required: true
 
   defp topic_card(%{entry: %{status: :ready}} = assigns) do
-    {title, fallback?} = Content.t_with_fallback(assigns.entry.title, assigns.locale)
-
-    {summary_html, summary_fallback?} =
-      if assigns.topic do
-        Content.t_with_fallback(assigns.topic.summary_html, assigns.locale)
-      else
-        {nil, false}
-      end
-
-    assigns =
-      assigns
-      |> assign(:title_text, title)
-      |> assign(:title_fallback?, fallback?)
-      |> assign(:summary_html, summary_html)
-      |> assign(:summary_fallback?, summary_fallback?)
-
     ~H"""
     <.link
       id={"topic-link-#{@entry.slug}"}
-      patch={~p"/?lang=#{@locale}"}
-      class="group flex h-full flex-col justify-between rounded-xl border border-teal-200 bg-white p-5 shadow-2xs transition hover:border-teal-500 hover:shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 dark:border-teal-900/70 dark:bg-slate-900 dark:hover:border-teal-500"
+      navigate={~p"/topics/#{@entry.slug}/essentials?lang=#{@locale}"}
+      class="group flex h-full flex-col justify-between rounded-xl border border-slate-200 bg-white p-5 shadow-2xs transition hover:border-teal-500 hover:shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-2 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-teal-500 dark:focus-visible:ring-teal-400 dark:focus-visible:ring-offset-slate-950"
     >
       <div class="space-y-2.5">
         <div class="flex items-center justify-between gap-2">
-          <span class="inline-flex size-6 items-center justify-center rounded-md bg-teal-50 text-xs font-bold text-teal-800 dark:bg-teal-950 dark:text-teal-300">
+          <span class="nol-mono inline-flex size-6 items-center justify-center rounded-md bg-teal-50 text-xs font-bold text-teal-800 dark:bg-teal-950 dark:text-teal-300">
             {@entry.order}
           </span>
-          <span class="inline-flex items-center gap-1 rounded-full bg-teal-50 px-2.5 py-0.5 text-xs font-semibold text-teal-800 dark:bg-teal-950 dark:text-teal-300">
-            <span class="size-1.5 rounded-full bg-teal-600 dark:bg-teal-400" aria-hidden="true" />
-            {gettext("Ready")}
-          </span>
+          <.status_badge status={:ready} />
         </div>
 
         <h3 class="text-base font-semibold text-slate-900 group-hover:text-teal-700 dark:text-slate-100 dark:group-hover:text-teal-300">
-          {@title_text}
-          <.en_fallback_badge :if={@title_fallback?} />
+          <.localized field={@entry.title} locale={@locale} />
         </h3>
 
-        <div
-          :if={@summary_html}
+        <.md
+          :if={@topic}
           id={"topic-summary-#{@entry.slug}"}
-          phx-hook="Math"
+          content={@topic.summary_html}
+          locale={@locale}
           class="text-xs leading-relaxed text-slate-600 dark:text-slate-400"
-        >
-          {raw(@summary_html)}
-          <.en_fallback_badge :if={@summary_fallback?} />
-        </div>
+        />
       </div>
 
       <div
@@ -179,42 +157,21 @@ defmodule NetLabWeb.HomeLive do
   end
 
   defp topic_card(assigns) do
-    {title, fallback?} = Content.t_with_fallback(assigns.entry.title, assigns.locale)
-
-    assigns =
-      assigns
-      |> assign(:title_text, title)
-      |> assign(:title_fallback?, fallback?)
-
     ~H"""
     <div class="flex h-full flex-col justify-between rounded-xl border border-slate-200/80 bg-slate-50/60 p-5 opacity-80 dark:border-slate-800/80 dark:bg-slate-900/40">
       <div class="space-y-2.5">
         <div class="flex items-center justify-between gap-2">
-          <span class="inline-flex size-6 items-center justify-center rounded-md bg-slate-200/70 text-xs font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-400">
+          <span class="nol-mono inline-flex size-6 items-center justify-center rounded-md bg-slate-200/70 text-xs font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-400">
             {@entry.order}
           </span>
-          <span class="inline-flex items-center rounded-full bg-slate-200/70 px-2.5 py-0.5 text-xs font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-400">
-            {gettext("Coming soon")}
-          </span>
+          <.status_badge status={:coming_soon} />
         </div>
 
         <h3 class="text-base font-medium text-slate-700 dark:text-slate-300">
-          {@title_text}
-          <.en_fallback_badge :if={@title_fallback?} />
+          <.localized field={@entry.title} locale={@locale} />
         </h3>
       </div>
     </div>
-    """
-  end
-
-  defp en_fallback_badge(assigns) do
-    ~H"""
-    <span
-      title={gettext("Shown in English (Spanish translation pending)")}
-      class="ml-1.5 inline-flex items-center rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold tracking-wide text-amber-800 uppercase dark:bg-amber-950 dark:text-amber-300"
-    >
-      EN
-    </span>
     """
   end
 end

@@ -77,52 +77,6 @@ defmodule NetLabWeb.Layouts do
   end
 
   @doc """
-  Renders the bilingual English / Spanish switcher.
-  """
-  attr :locale, :string, required: true
-  attr :current_path, :string, default: "/"
-
-  def lang_switch(assigns) do
-    ~H"""
-    <nav
-      aria-label={gettext("Language selector")}
-      class="inline-flex items-center rounded-lg border border-slate-200 bg-slate-100 p-0.5 text-xs font-semibold dark:border-slate-700 dark:bg-slate-800"
-    >
-      <.link
-        id="lang-switch-en"
-        navigate={NetLabWeb.Locale.switch_locale_path(@current_path, "en")}
-        aria-current={if @locale == "en", do: "true", else: nil}
-        aria-label={gettext("Switch to English")}
-        class={[
-          "rounded-md px-2.5 py-1 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-600",
-          if(@locale == "en",
-            do: "bg-white text-teal-800 shadow-2xs dark:bg-slate-900 dark:text-teal-300",
-            else: "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100"
-          )
-        ]}
-      >
-        EN
-      </.link>
-      <.link
-        id="lang-switch-es"
-        navigate={NetLabWeb.Locale.switch_locale_path(@current_path, "es")}
-        aria-current={if @locale == "es", do: "true", else: nil}
-        aria-label={gettext("Switch to Spanish")}
-        class={[
-          "rounded-md px-2.5 py-1 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-600",
-          if(@locale == "es",
-            do: "bg-white text-teal-800 shadow-2xs dark:bg-slate-900 dark:text-teal-300",
-            else: "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100"
-          )
-        ]}
-      >
-        ES
-      </.link>
-    </nav>
-    """
-  end
-
-  @doc """
   Shows the flash group with standard titles and content.
   """
   attr :flash, :map, required: true, doc: "the map of flash messages"
@@ -200,7 +154,7 @@ defmodule NetLabWeb.Layouts do
       <button
         type="button"
         aria-label={gettext("Dark theme")}
-        class="rounded-md p-1.5 text-slate-600 transition-colors hover:text-slate-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 dark:text-slate-400 dark:hover:text-slate-100 dark:[[data-theme-source=user][data-theme=dark]_&]:bg-slate-900 dark:[[data-theme-source=user][data-theme=dark]_&]:text-teal-300"
+        class="rounded-md p-1.5 text-slate-600 transition-colors hover:text-slate-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 dark:text-slate-400 dark:hover:text-slate-100 dark:[[data-theme-source=user][data-theme=dark]_&]:bg-slate-900 dark:[[data-theme-source=user][data-theme=dark]_&]:text-teal-300 dark:[[data-theme-source=user][data-theme=dark]_&]:shadow-2xs"
         phx-click={JS.dispatch("phx:set-theme")}
         data-phx-theme="dark"
       >

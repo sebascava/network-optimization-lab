@@ -40,7 +40,9 @@ defmodule NetLab.Content.LoaderTest do
 
       assert topic.theory.en =~ "## Dijkstra's algorithm"
       assert topic.theory.es =~ "##"
-      assert topic.theory_html.en =~ "<h2>"
+      assert topic.theory_html.en =~ ~s(<h2 id="sec-1-)
+      assert length(topic.theory_toc.en) == 7
+      assert length(topic.theory_toc.es) == 7
 
       ex = Content.exercise!("shortest-paths", "ex-courier-dijkstra")
       assert %Exercise{type: :trace, level: 1, minutes: 6} = ex

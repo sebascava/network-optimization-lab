@@ -6,6 +6,7 @@ import {LiveSocket} from "phoenix_live_view"
 import {hooks as colocatedHooks} from "phoenix-colocated/network_optimization_lab"
 import {showProgressBar, hideProgressBar} from "./progress_bar"
 import {Math} from "./hooks/math"
+import {Shortcuts} from "./hooks/shortcuts"
 
 const PROGRESS_STORAGE_KEY = "nol:progress:v1"
 
@@ -109,7 +110,7 @@ const csrfToken = document.querySelector("meta[name='csrf-token']").getAttribute
 const liveSocket = new LiveSocket("/live", Socket, {
   longPollFallbackMs: 2500,
   params: {_csrf_token: csrfToken},
-  hooks: {...colocatedHooks, Math},
+  hooks: {...colocatedHooks, Math, Shortcuts},
 })
 
 // Show progress bar on live navigation and form submits
