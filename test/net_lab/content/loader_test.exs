@@ -60,6 +60,16 @@ defmodule NetLab.Content.LoaderTest do
       assert code_ex.starter_code =~ "def dijkstra"
       assert code_ex.solution_code =~ "def dijkstra"
       assert code_ex.tests_code != ""
+
+      topic_order = Map.new(Content.index(), &{&1.slug, &1.order})
+      all_code = Content.code_exercises()
+
+      sort_keys =
+        Enum.map(all_code, fn ex ->
+          {Map.get(topic_order, ex.topic, 999_999), ex.topic, ex.order, ex.id}
+        end)
+
+      assert sort_keys == Enum.sort(sort_keys)
     end
 
     test "t/2 and t_with_fallback/2 resolve localised strings and English fallback" do
@@ -183,6 +193,62 @@ defmodule NetLab.Content.LoaderTest do
       assert err.file == "content/topics/01-test-topic/topic.yml"
       assert err.field == "summary.en"
       assert err.reason =~ "unbalanced $"
+    end
+
+    @tag :tmp_dir
+    test "raises NetLab.Content.Error when Code Lab starter.py omits declared function", %{
+      tmp_dir: tmp
+    } do
+      content_dir = Path.join(tmp, "content")
+      topics_dir = Path.join(content_dir, "topics")
+      code_folder = Path.join([content_dir, "code", "01-test-topic", "my-ex"])
+      File.mkdir_p!(topics_dir)
+      File.mkdir_p!(code_folder)
+
+      File.write!(
+        Path.join(topics_dir, "index.yml"),
+        """
+        topics:
+          - slug: test-topic
+            order: 1
+            status: coming_soon
+            title: { en: Test topic, es: Tema de prueba }
+        """
+      )
+
+      File.write!(
+        Path.join(code_folder, "exercise.yml"),
+        """
+        id: my-ex
+        topic: test-topic
+        order: 1
+        level: use
+        minutes: 10
+        title: { en: Ex, es: Ej }
+        goal: { en: Goal, es: Meta }
+        packages: []
+        worked_example:
+          explanation: { en: Expl, es: Expl }
+          code: "print(1)"
+        task: { en: Task, es: Tarea }
+        function:
+          name: solve_model
+          signature: "solve_model(x)"
+        """
+      )
+
+      File.write!(Path.join(code_folder, "starter.py"), "def wrong_name(x):\n    pass\n")
+      File.write!(Path.join(code_folder, "solution.py"), "def solve_model(x):\n    return x\n")
+      File.write!(Path.join(code_folder, "tests.py"), "def test_ok():\n    assert True\n")
+
+      err =
+        assert_raise Error, fn ->
+          Loader.load_dir!(content_dir)
+        end
+
+      assert err.file == "content/code/01-test-topic/my-ex/starter.py"
+      assert err.field == "function.name"
+      assert err.reason =~ "solve_model"
     end
   end
 

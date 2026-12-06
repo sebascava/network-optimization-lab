@@ -75,7 +75,10 @@ defmodule NetLab.Content.Parser do
         end
       end)
 
-    {code_exercises, code_files} = load_code_exercises!(Path.join(content_dir, "code"), repo_root)
+    topic_order_map = Map.new(entries, &{&1.slug, &1.order})
+
+    {code_exercises, code_files} =
+      load_code_exercises!(Path.join(content_dir, "code"), repo_root, topic_order_map)
 
     %{
       index: entries,
@@ -265,6 +268,14 @@ defmodule NetLab.Content.Parser do
         file,
         "title.en",
         "English title '#{title.en}' differs from index.yml '#{entry.title.en}'"
+      )
+    end
+
+    if entry.title.es && title.es != entry.title.es do
+      fail!(
+        file,
+        "title.es",
+        "Spanish title '#{title.es}' differs from index.yml '#{entry.title.es}'"
       )
     end
 
@@ -755,7 +766,7 @@ defmodule NetLab.Content.Parser do
   defp validate_choice_value!(:multi_choice, _vals, _n, file, field),
     do: fail!(file, field, "multi_choice value must be a list of option indices")
 
-  defp validate_table_rows!(rows, cols, _types, file, field) when is_list(rows) do
+  defp validate_table_rows!(rows, cols, types, file, field) when is_list(rows) do
     expected_len = length(cols)
 
     rows
@@ -770,6 +781,12 @@ defmodule NetLab.Content.Parser do
           )
         end
 
+        row
+        |> Enum.zip(Enum.zip(cols, types))
+        |> Enum.each(fn {cell, {col_name, col_type}} ->
+          validate_table_cell!(cell, col_type, col_name, r_idx, file, field)
+        end)
+
       {_, r_idx} ->
         fail!(file, "#{field}[#{r_idx}]", "expected a list of cells")
     end)
@@ -777,6 +794,36 @@ defmodule NetLab.Content.Parser do
 
   defp validate_table_rows!(_other, _cols, _types, file, field),
     do: fail!(file, field, "expected table value to be a list of rows")
+
+  defp validate_table_cell!(cell, :number, col_name, r_idx, file, field) do
+    if not (is_number(cell) or cell in ["inf", "-"]) do
+      fail!(
+        file,
+        "#{field}[#{r_idx}].#{col_name}",
+        "expected a number, 'inf', or '-', got #{inspect(cell)}"
+      )
+    end
+  end
+
+  defp validate_table_cell!(cell, :set, col_name, r_idx, file, field) do
+    if not (is_binary(cell) and String.starts_with?(cell, "{") and String.ends_with?(cell, "}")) do
+      fail!(
+        file,
+        "#{field}[#{r_idx}].#{col_name}",
+        "set cells must be written like '{1,2}' or '{}', got #{inspect(cell)}"
+      )
+    end
+  end
+
+  defp validate_table_cell!(cell, :token, col_name, r_idx, file, field) do
+    if not (is_binary(cell) or is_number(cell)) do
+      fail!(
+        file,
+        "#{field}[#{r_idx}].#{col_name}",
+        "expected a token string or number, got #{inspect(cell)}"
+      )
+    end
+  end
 
   defp parse_generator!(item, file, idx, ready?) do
     field = "generators[#{idx}]"
@@ -839,23 +886,38 @@ defmodule NetLab.Content.Parser do
           p_field
         )
 
+        kind = parse_generator_part_kind!(Map.get(p, "kind"), file, "#{p_field}.kind")
+
+        columns =
+          if Map.has_key?(p, "columns") do
+            parse_string_list!(Map.get(p, "columns"), file, "#{p_field}.columns")
+          else
+            nil
+          end
+
+        column_types =
+          if Map.has_key?(p, "column_types") do
+            parse_column_types!(Map.get(p, "column_types"), file, "#{p_field}.column_types")
+          else
+            nil
+          end
+
+        if columns && column_types && length(columns) != length(column_types) do
+          fail!(
+            file,
+            "#{p_field}.column_types",
+            "columns and column_types must have equal length"
+          )
+        end
+
         %{
           id: require_regex_string!(p, "id", @part_id_rx, file, "#{p_field}.id"),
           prompt: parse_localized!(Map.get(p, "prompt"), file, "#{p_field}.prompt", ready?),
           answer_from:
             require_non_empty_string!(p, "answer_from", file, "#{p_field}.answer_from"),
-          kind: parse_generator_part_kind!(Map.get(p, "kind"), file, "#{p_field}.kind"),
-          columns:
-            if(Map.has_key?(p, "columns"),
-              do: parse_string_list!(Map.get(p, "columns"), file, "#{p_field}.columns"),
-              else: nil
-            ),
-          column_types:
-            if(Map.has_key?(p, "column_types"),
-              do:
-                parse_column_types!(Map.get(p, "column_types"), file, "#{p_field}.column_types"),
-              else: nil
-            ),
+          kind: kind,
+          columns: columns,
+          column_types: column_types,
           accept_reversed:
             parse_optional_bool!(
               Map.get(p, "accept_reversed"),
@@ -870,6 +932,14 @@ defmodule NetLab.Content.Parser do
             )
         }
       end)
+
+    ensure_unique!(
+      parts,
+      & &1.id,
+      file,
+      "#{field}.parts.id",
+      "duplicate part id in generator '#{id}'"
+    )
 
     why =
       if Map.has_key?(item, "why") and Map.get(item, "why") != nil do
@@ -1037,7 +1107,7 @@ defmodule NetLab.Content.Parser do
 
   # ---------- Code Lab Exercises ----------
 
-  defp load_code_exercises!(code_dir, repo_root) do
+  defp load_code_exercises!(code_dir, repo_root, topic_order_map) do
     if File.dir?(code_dir) do
       ex_ymls =
         Path.join([code_dir, "*", "*", "exercise.yml"])
@@ -1050,7 +1120,19 @@ defmodule NetLab.Content.Parser do
           {[ex | acc_ex], Enum.reverse(ex_files) ++ acc_files}
         end)
 
-      sorted = Enum.sort_by(exercises, &{&1.topic, &1.order, &1.id})
+      ensure_unique!(
+        exercises,
+        &"#{&1.topic}/#{&1.id}",
+        rel_path(code_dir, repo_root),
+        "id",
+        "duplicate Code Lab exercise"
+      )
+
+      sorted =
+        Enum.sort_by(exercises, fn ex ->
+          {Map.get(topic_order_map, ex.topic, 999_999), ex.topic, ex.order, ex.id}
+        end)
+
       {sorted, files}
     else
       {[], []}
@@ -1153,7 +1235,13 @@ defmodule NetLab.Content.Parser do
     fn_name = require_non_empty_string!(fn_raw, "name", file, "function.name")
     fn_sig = require_non_empty_string!(fn_raw, "signature", file, "function.signature")
 
-    hints = parse_localized_list!(Map.get(data, "hints") || [], file, "hints", true)
+    raw_hints = Map.get(data, "hints") || []
+
+    if is_list(raw_hints) and length(raw_hints) > 3 do
+      fail!(file, "hints", "at most 3 hints are allowed per Code Lab exercise")
+    end
+
+    hints = parse_localized_list!(raw_hints, file, "hints", true)
     explore = parse_optional_localized!(Map.get(data, "explore"), file, "explore", true)
 
     notebook =
@@ -1188,6 +1276,28 @@ defmodule NetLab.Content.Parser do
       end
     end
 
+    starter_code = File.read!(starter_abs)
+    solution_code = File.read!(solution_abs)
+    tests_code = File.read!(tests_abs)
+
+    fn_def_rx = Regex.compile!("^\\s*(?:async\\s+)?def\\s+#{Regex.escape(fn_name)}\\s*\\(", "m")
+
+    if not Regex.match?(fn_def_rx, starter_code) do
+      fail!(
+        rel_path(starter_abs, repo_root),
+        "function.name",
+        "function '#{fn_name}' is not defined in starter.py"
+      )
+    end
+
+    if not Regex.match?(fn_def_rx, solution_code) do
+      fail!(
+        rel_path(solution_abs, repo_root),
+        "function.name",
+        "function '#{fn_name}' is not defined in solution.py"
+      )
+    end
+
     ex = %CodeExercise{
       id: id,
       topic: topic,
@@ -1212,9 +1322,9 @@ defmodule NetLab.Content.Parser do
       explore: explore,
       explore_html: Markdown.localized_to_html(explore),
       notebook: notebook,
-      starter_code: File.read!(starter_abs),
-      solution_code: File.read!(solution_abs),
-      tests_code: File.read!(tests_abs)
+      starter_code: starter_code,
+      solution_code: solution_code,
+      tests_code: tests_code
     }
 
     {ex, [ex_yml_abs, starter_abs, solution_abs, tests_abs]}

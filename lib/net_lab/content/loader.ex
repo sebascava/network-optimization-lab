@@ -12,7 +12,7 @@ defmodule NetLab.Content.Loader do
   @content_dir Path.expand("../../../content", __DIR__)
   @loaded Parser.load_dir!(@content_dir)
   @tracked_files Parser.list_content_files(@content_dir)
-  @tracked_hash :erlang.md5(@tracked_files)
+  @tracked_hash @tracked_files |> Enum.join("\n") |> :erlang.md5()
 
   for file <- @loaded.files do
     @external_resource file
@@ -20,7 +20,8 @@ defmodule NetLab.Content.Loader do
 
   @doc false
   def __mix_recompile__? do
-    Parser.list_content_files(@content_dir) |> :erlang.md5() != @tracked_hash
+    @content_dir |> Parser.list_content_files() |> Enum.join("\n") |> :erlang.md5() !=
+      @tracked_hash
   end
 
   @doc """
