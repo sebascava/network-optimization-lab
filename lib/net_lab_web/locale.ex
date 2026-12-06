@@ -4,7 +4,7 @@ defmodule NetLabWeb.Locale do
 
   Precedence:
   1. Explicit `?lang=` query parameter
-  2. Stored user choice (session or `nol_locale` cookie)
+  2. Stored user choice (`nol_locale` cookie)
   3. `Accept-Language` HTTP header
   4. Fallback to `"en"`
   """
@@ -13,7 +13,6 @@ defmodule NetLabWeb.Locale do
     only: [
       fetch_cookies: 1,
       get_req_header: 2,
-      get_session: 2,
       put_resp_cookie: 4,
       put_session: 3
     ]
@@ -42,10 +41,7 @@ defmodule NetLabWeb.Locale do
   def call(conn, _opts) do
     conn = fetch_cookies(conn)
     explicit = valid_or_nil(conn.params["lang"])
-
-    stored =
-      valid_or_nil(get_session(conn, :locale)) || valid_or_nil(conn.req_cookies[@cookie_key])
-
+    stored = valid_or_nil(conn.req_cookies[@cookie_key])
     header = parse_accept_language(get_req_header(conn, "accept-language"))
 
     locale = explicit || stored || header || @default_locale
@@ -82,19 +78,17 @@ defmodule NetLabWeb.Locale do
       |> Phoenix.Component.assign(:current_path, "/")
       |> attach_hook(:locale_params, :handle_params, &handle_locale_params/3)
 
-    socket =
-      if explicit && connected?(socket) do
-        push_event(socket, "locale:changed", %{locale: explicit})
-      else
-        socket
-      end
-
     {:cont, socket}
   end
 
   defp handle_locale_params(params, uri, socket) do
     parsed_uri = URI.parse(uri)
-    current_path = parsed_uri.path || "/"
+
+    current_path =
+      case parsed_uri.query do
+        q when is_binary(q) and q != "" -> "#{parsed_uri.path || "/"}?#{q}"
+        _ -> parsed_uri.path || "/"
+      end
 
     socket =
       case valid_or_nil(params["lang"]) do
@@ -104,10 +98,13 @@ defmodule NetLabWeb.Locale do
 
         locale ->
           Gettext.put_locale(NetLabWeb.Gettext, locale)
+          socket = Phoenix.Component.assign(socket, :locale, locale)
 
-          socket
-          |> Phoenix.Component.assign(:locale, locale)
-          |> push_event("locale:changed", %{locale: locale})
+          if connected?(socket) do
+            push_event(socket, "locale:changed", %{locale: locale})
+          else
+            socket
+          end
       end
 
     {:cont, Phoenix.Component.assign(socket, :current_path, current_path)}
@@ -117,13 +114,27 @@ defmodule NetLabWeb.Locale do
   Builds a path with `?lang=<locale>` while preserving existing query parameters.
   """
   @spec switch_locale_path(String.t(), String.t(), map()) :: String.t()
-  def switch_locale_path(path, locale, extra_params \\ %{}) when locale in @locales do
+  def switch_locale_path(path_or_uri, locale, extra_params \\ %{}) when locale in @locales do
+    parsed = URI.parse(path_or_uri)
+    base_path = parsed.path || "/"
+
+    existing_params =
+      case parsed.query do
+        q when is_binary(q) and q != "" -> URI.decode_query(q)
+        _ -> %{}
+      end
+
+    extra_string_params =
+      Map.new(extra_params, fn {k, v} -> {to_string(k), to_string(v)} end)
+
     query =
-      extra_params
+      existing_params
+      |> Map.merge(extra_string_params)
       |> Map.put("lang", locale)
+      |> Enum.sort_by(fn {k, _v} -> k end)
       |> URI.encode_query()
 
-    "#{path}?#{query}"
+    "#{base_path}?#{query}"
   end
 
   @doc """

@@ -15,14 +15,23 @@ const persistLocale = (locale) => {
   document.documentElement.setAttribute("lang", locale)
   document.cookie = `nol_locale=${locale}; path=/; max-age=31536000; SameSite=Lax`
 
+  let doc = {version: 1}
   try {
     const raw = localStorage.getItem(PROGRESS_STORAGE_KEY)
-    const doc = raw ? JSON.parse(raw) : {version: 1}
-    if (doc && typeof doc === "object" && !Array.isArray(doc)) {
-      doc.version = doc.version || 1
-      doc.lang = locale
-      localStorage.setItem(PROGRESS_STORAGE_KEY, JSON.stringify(doc))
+    if (raw) {
+      const parsed = JSON.parse(raw)
+      if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+        doc = parsed
+      }
     }
+  } catch (_err) {
+    doc = {version: 1}
+  }
+
+  try {
+    doc.version = typeof doc.version === "number" ? doc.version : 1
+    doc.lang = locale
+    localStorage.setItem(PROGRESS_STORAGE_KEY, JSON.stringify(doc))
   } catch (_err) {
     // Ignore storage errors (e.g. private browsing restrictions)
   }

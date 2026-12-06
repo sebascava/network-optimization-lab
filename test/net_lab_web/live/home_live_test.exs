@@ -84,6 +84,13 @@ defmodule NetLabWeb.HomeLiveTest do
       assert html_en =~ "Topics"
       assert html_en =~ "Network Optimization Lab"
     end
+
+    test "preserves existing query parameters in header language switcher links", %{conn: conn} do
+      {:ok, view, _html} = live(conn, "/?seed=42")
+
+      assert has_element?(view, "#lang-switch-es[href='/?lang=es&seed=42']")
+      assert has_element?(view, "#lang-switch-en[href='/?lang=en&seed=42']")
+    end
   end
 
   describe "Locale plug precedence (?lang= -> stored choice -> Accept-Language -> en)" do
@@ -131,6 +138,37 @@ defmodule NetLabWeb.HomeLiveTest do
     test "ignores unsupported ?lang= values and falls back safely to English", %{conn: conn} do
       conn = get(conn, ~p"/?lang=fr")
       assert html_response(conn, 200) =~ "Shortest paths"
+    end
+
+    test "client-persisted nol_locale cookie takes precedence over earlier session locale", %{
+      conn: conn
+    } do
+      # 1. Initial visit without ?lang= sets session locale to English
+      conn =
+        conn
+        |> put_req_header("accept-language", "en-US,en;q=0.9")
+        |> get(~p"/")
+
+      assert html_response(conn, 200) =~ "Shortest paths"
+
+      # 2. User switches to Spanish in LiveView (JS sets nol_locale=es cookie without HTTP call)
+      conn =
+        conn
+        |> recycle()
+        |> put_req_cookie("nol_locale", "es")
+        |> put_req_header("accept-language", "en-US,en;q=0.9")
+        |> get(~p"/")
+
+      assert html_response(conn, 200) =~ "Caminos más cortos"
+
+      {:ok, _view, live_html} =
+        conn
+        |> recycle()
+        |> put_req_cookie("nol_locale", "es")
+        |> put_req_header("accept-language", "en-US,en;q=0.9")
+        |> live(~p"/")
+
+      assert live_html =~ "Caminos más cortos"
     end
   end
 end
