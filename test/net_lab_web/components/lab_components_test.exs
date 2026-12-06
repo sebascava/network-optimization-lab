@@ -122,6 +122,41 @@ defmodule NetLabWeb.LabComponentsTest do
       assert html =~ "Vertices: 1, 2, 3."
       assert html =~ "[1,2]: 5"
       assert html =~ "highlighted vertices: 1"
+      assert html =~ "highlighted edges: [1,2]"
+    end
+
+    test "includes partial highlight maps in text alternative and handles empty graphs safely" do
+      graph = %Graph{
+        directed: true,
+        vertices: [%{id: "1", label: nil, x: 0, y: 0}, %{id: "2", label: nil, x: 1, y: 0}],
+        edges: [%{u: "1", v: "2", w: 3, l: nil, c: nil, x: nil}]
+      }
+
+      v_only =
+        render_component(&LabComponents.graph_svg/1,
+          id: "g-vonly",
+          graph: graph,
+          highlight: %{vertices: ["1"]}
+        )
+
+      assert v_only =~ "highlighted vertices: 1"
+
+      e_only =
+        render_component(&LabComponents.graph_svg/1,
+          id: "g-eonly",
+          graph: graph,
+          highlight: %{edges: [["1", "2"]]}
+        )
+
+      assert e_only =~ "highlighted edges: [1,2]"
+
+      empty_html =
+        render_component(&LabComponents.graph_svg/1,
+          id: "g-empty",
+          graph: %Graph{directed: false, vertices: [], edges: []}
+        )
+
+      assert empty_html =~ "Undirected network with 0 vertices and 0 edges"
     end
 
     test "uses deterministic circular layout when coordinates are absent and matches reversed undirected highlights" do

@@ -251,7 +251,7 @@ msgstr "Conceptos"
 msgid "Correct!"
 msgstr "¡Correcto!"
 
-#: lib/net_lab_web/components/lab_components.ex:834
+#: lib/net_lab_web/components/lab_components.ex:836
 #, elixir-autogen, elixir-format
 msgid "Directed network with %{v} vertices and %{e} arcs"
 msgstr "Red dirigida con %{v} vértices y %{e} arcos"
@@ -525,12 +525,12 @@ msgstr "Secciones del tema"
 msgid "Typical mistakes to avoid"
 msgstr "Errores frecuentes que evitar"
 
-#: lib/net_lab_web/components/lab_components.ex:839
+#: lib/net_lab_web/components/lab_components.ex:841
 #, elixir-autogen, elixir-format
 msgid "Undirected network with %{v} vertices and %{e} edges"
 msgstr "Red no dirigida con %{v} vértices y %{e} aristas"
 
-#: lib/net_lab_web/components/lab_components.ex:885
+#: lib/net_lab_web/components/lab_components.ex:902
 #, elixir-autogen, elixir-format
 msgid "Vertices: %{vertices}. Edges: %{edges}."
 msgstr "Vértices: %{vertices}. Aristas: %{edges}."
@@ -546,12 +546,12 @@ msgstr "Lo esencial para resolver ejercicios"
 msgid "Worked examples"
 msgstr "Ejemplos resueltos"
 
-#: lib/net_lab_web/components/lab_components.ex:870
+#: lib/net_lab_web/components/lab_components.ex:890
 #, elixir-autogen, elixir-format
 msgid "highlighted edges: %{e}"
 msgstr "aristas resaltadas: %{e}"
 
-#: lib/net_lab_web/components/lab_components.ex:867
+#: lib/net_lab_web/components/lab_components.ex:887
 #, elixir-autogen, elixir-format
 msgid "highlighted vertices: %{v}"
 msgstr "vértices resaltados: %{v}"
@@ -561,7 +561,7 @@ msgstr "vértices resaltados: %{v}"
 msgid "infinity"
 msgstr "infinito"
 
-#: lib/net_lab_web/components/lab_components.ex:857
+#: lib/net_lab_web/components/lab_components.ex:859
 #, elixir-autogen, elixir-format
 msgid "none"
 msgstr "ninguna"

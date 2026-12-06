@@ -159,11 +159,11 @@ defmodule NetLabWeb.TopicLiveTest do
       assert html =~ "Step 1 of 6"
       assert html =~ "highlighted vertices: 1"
 
-      # Reveal step 2 -> highlights edges (1,2) and (1,4)
+      # Reveal step 2 -> highlights directed arcs [1,2] and [1,4]
       step2_html = view |> element("#we-next-step") |> render_click()
       assert has_element?(view, "#we-step-we-dijkstra-directed-2")
       assert step2_html =~ "Step 2 of 6"
-      assert step2_html =~ "(1,2), (1,4)"
+      assert step2_html =~ "[1,2], [1,4]"
 
       # Show all -> reveals all 6 steps and final Result banner
       all_html = view |> element("#we-show-all") |> render_click()

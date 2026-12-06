@@ -627,7 +627,7 @@ defmodule NetLabWeb.LabComponents do
         if e.u <= e.v, do: {e.u, e.v}, else: {e.v, e.u}
       end)
 
-    pair_Position_map =
+    pair_position_map =
       Enum.reduce(pair_groups, %{}, fn {_pair, indexed_edges}, acc ->
         total = length(indexed_edges)
 
@@ -644,7 +644,7 @@ defmodule NetLabWeb.LabComponents do
       |> Enum.map(fn {e, idx} ->
         {x1, y1} = Map.fetch!(coords_map, e.u)
         {x2, y2} = Map.fetch!(coords_map, e.v)
-        {pos, total} = Map.fetch!(pair_Position_map, idx)
+        {pos, total} = Map.fetch!(pair_position_map, idx)
         highlighted? = MapSet.member?(hl_edges, {e.u, e.v})
         label = format_edge_label(e)
 
@@ -675,7 +675,9 @@ defmodule NetLabWeb.LabComponents do
 
   defp layout_vertices(vertices) do
     pad = 42.0
-    all_have_coords? = Enum.all?(vertices, &(is_number(&1.x) and is_number(&1.y)))
+
+    all_have_coords? =
+      vertices != [] and Enum.all?(vertices, &(is_number(&1.x) and is_number(&1.y)))
 
     if all_have_coords? do
       xs = Enum.map(vertices, &(&1.x * 1.0))
@@ -859,26 +861,41 @@ defmodule NetLabWeb.LabComponents do
         edge_descriptions
       end
 
-    hl_text =
+    hl_vertices =
       case highlight do
-        %{vertices: vs, edges: es} when vs != [] or es != [] ->
-          parts =
-            [
-              if(vs != [], do: gettext("highlighted vertices: %{v}", v: Enum.join(vs, ", "))),
-              if(es != [],
-                do:
-                  gettext("highlighted edges: %{e}",
-                    e: Enum.map_join(es, ", ", fn [u, v] -> "(#{u},#{v})" end)
-                  )
-              )
-            ]
-            |> Enum.reject(&is_nil/1)
-            |> Enum.join("; ")
+        %{vertices: vs} when is_list(vs) -> vs
+        _ -> []
+      end
 
-          " — " <> parts
+    hl_edges =
+      case highlight do
+        %{edges: es} when is_list(es) ->
+          Enum.flat_map(es, fn
+            [u, v] -> [if(graph.directed, do: "[#{u},#{v}]", else: "(#{u},#{v})")]
+            _ -> []
+          end)
 
         _ ->
-          ""
+          []
+      end
+
+    hl_text =
+      if hl_vertices != [] or hl_edges != [] do
+        parts =
+          [
+            if(hl_vertices != [],
+              do: gettext("highlighted vertices: %{v}", v: Enum.join(hl_vertices, ", "))
+            ),
+            if(hl_edges != [],
+              do: gettext("highlighted edges: %{e}", e: Enum.join(hl_edges, ", "))
+            )
+          ]
+          |> Enum.reject(&is_nil/1)
+          |> Enum.join("; ")
+
+        " — " <> parts
+      else
+        ""
       end
 
     summary =
