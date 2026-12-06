@@ -9,6 +9,68 @@ import {Math} from "./hooks/math"
 
 const PROGRESS_STORAGE_KEY = "nol:progress:v1"
 
+const systemTheme = () =>
+  window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"
+
+const syncThemeButtons = (activeChoice) => {
+  document.querySelectorAll("[data-phx-theme]").forEach((btn) => {
+    btn.setAttribute("aria-pressed", String(btn.dataset.phxTheme === activeChoice))
+  })
+}
+
+const readStoredTheme = () => {
+  try {
+    return localStorage.getItem("phx:theme") || "system"
+  } catch (_err) {
+    return "system"
+  }
+}
+
+const setTheme = (theme) => {
+  const choice = theme === "light" || theme === "dark" ? theme : "system"
+  try {
+    if (choice === "system") {
+      localStorage.removeItem("phx:theme")
+    } else {
+      localStorage.setItem("phx:theme", choice)
+    }
+  } catch (_err) {
+    // Ignore storage restrictions
+  }
+
+  if (choice === "system") {
+    document.documentElement.setAttribute("data-theme", systemTheme())
+    document.documentElement.setAttribute("data-theme-source", "system")
+  } else {
+    document.documentElement.setAttribute("data-theme", choice)
+    document.documentElement.setAttribute("data-theme-source", "user")
+  }
+  syncThemeButtons(choice)
+}
+
+if (!document.documentElement.hasAttribute("data-theme")) {
+  setTheme(readStoredTheme())
+} else {
+  syncThemeButtons(readStoredTheme())
+}
+
+window.addEventListener("storage", (e) => {
+  if (e.key === "phx:theme") setTheme(e.newValue || "system")
+})
+
+window.addEventListener("phx:set-theme", (e) => {
+  const btn = e.target && e.target.closest ? e.target.closest("[data-phx-theme]") : null
+  if (btn && btn.dataset.phxTheme) {
+    setTheme(btn.dataset.phxTheme)
+  }
+})
+
+window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
+  if (document.documentElement.getAttribute("data-theme-source") === "system") {
+    document.documentElement.setAttribute("data-theme", systemTheme())
+  }
+})
+
 const persistLocale = (locale) => {
   if (locale !== "en" && locale !== "es") return
 
@@ -52,7 +114,10 @@ const liveSocket = new LiveSocket("/live", Socket, {
 
 // Show progress bar on live navigation and form submits
 window.addEventListener("phx:page-loading-start", _info => showProgressBar(300))
-window.addEventListener("phx:page-loading-stop", _info => hideProgressBar())
+window.addEventListener("phx:page-loading-stop", _info => {
+  hideProgressBar()
+  syncThemeButtons(readStoredTheme())
+})
 
 // connect if there are any LiveViews on the page
 liveSocket.connect()

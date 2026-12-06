@@ -101,6 +101,14 @@ defmodule NetLab.Content.LoaderTest do
       assert html =~ "<code>$not_math$</code>"
       refute html =~ "<em>1,"
     end
+
+    test "strips raw HTML outside math and escapes angle brackets inside math" do
+      md = "Safe <script>alert(1)</script> and $<script>x</script>$."
+      html = Markdown.to_html(md)
+
+      refute html =~ "<script>"
+      assert html =~ "$&lt;script&gt;x&lt;/script&gt;$"
+    end
   end
 
   describe "Loader validation errors" do

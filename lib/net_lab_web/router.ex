@@ -1,6 +1,22 @@
 defmodule NetLabWeb.Router do
   use NetLabWeb, :router
 
+  @csp Enum.join(
+         [
+           "default-src 'self'",
+           "script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net",
+           "style-src 'self' 'unsafe-inline'",
+           "img-src 'self' data: blob:",
+           "font-src 'self' data:",
+           "connect-src 'self' ws: wss: https://cdn.jsdelivr.net",
+           "worker-src 'self' blob:",
+           "frame-src 'self'",
+           "object-src 'none'",
+           "base-uri 'self'"
+         ],
+         "; "
+       )
+
   pipeline :browser do
     plug :accepts, ["html"]
     plug :fetch_session
@@ -8,7 +24,7 @@ defmodule NetLabWeb.Router do
     plug :fetch_live_flash
     plug :put_root_layout, html: {NetLabWeb.Layouts, :root}
     plug :protect_from_forgery
-    plug :put_secure_browser_headers
+    plug :put_secure_browser_headers, %{"content-security-policy" => @csp}
   end
 
   pipeline :api do

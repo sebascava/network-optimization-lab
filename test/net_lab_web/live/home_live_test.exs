@@ -171,4 +171,23 @@ defmodule NetLabWeb.HomeLiveTest do
       assert live_html =~ "Caminos más cortos"
     end
   end
+
+  describe "Content-Security-Policy header" do
+    test "sets CSP compatible with KaTeX and Pyodide CDN without unsafe-inline scripts", %{
+      conn: conn
+    } do
+      conn = get(conn, ~p"/")
+      [csp] = get_resp_header(conn, "content-security-policy")
+
+      assert csp =~ "default-src 'self'"
+      assert csp =~ "script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net"
+      refute csp =~ ~r/script-src[^;]*'unsafe-inline'/
+      assert csp =~ "style-src 'self' 'unsafe-inline'"
+      assert csp =~ "connect-src 'self' ws: wss: https://cdn.jsdelivr.net"
+      assert csp =~ "worker-src 'self' blob:"
+
+      body = html_response(conn, 200)
+      refute body =~ ~r/<script(?![^>]*\bsrc=)[^>]*>/i
+    end
+  end
 end
