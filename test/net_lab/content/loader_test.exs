@@ -177,4 +177,23 @@ defmodule NetLab.Content.LoaderTest do
       assert err.reason =~ "unbalanced $"
     end
   end
+
+  describe "dev live_reload configuration" do
+    test "watches lib/net_lab_web and content/ after merging config/runtime.exs" do
+      compile_cfg = Config.Reader.read!("config/config.exs", env: :dev)
+      runtime_cfg = Config.Reader.read!("config/runtime.exs", env: :dev)
+      merged = Config.Reader.merge(compile_cfg, runtime_cfg)
+
+      patterns =
+        merged
+        |> Keyword.fetch!(:network_optimization_lab)
+        |> Keyword.fetch!(NetLabWeb.Endpoint)
+        |> Keyword.fetch!(:live_reload)
+        |> Keyword.fetch!(:patterns)
+
+      assert Enum.any?(patterns, &Regex.match?(&1, "lib/net_lab_web/live/home_live.ex"))
+      assert Enum.any?(patterns, &Regex.match?(&1, "content/topics/04-shortest-paths/topic.yml"))
+      assert Enum.any?(patterns, &Regex.match?(&1, "content/code/04-shortest-paths/ex/tests.py"))
+    end
+  end
 end
