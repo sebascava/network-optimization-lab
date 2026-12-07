@@ -183,6 +183,25 @@ defmodule NetLab.CheckingTest do
 
       assert {:ok, _} = Checking.check(spec, [["{ (6, 4), (2, 1) }", "15"]])
     end
+
+    test "marks all columns of extra surplus rows as wrong while pointing first_wrong to col 0" do
+      spec = %Answer{
+        kind: :table,
+        columns: ["step", "edge", "weight"],
+        column_types: [:number, :token, :number],
+        value: [["1", "(1,2)", 4]]
+      }
+
+      assert {:partial, details} =
+               Checking.check(spec, [
+                 ["1", "(1,2)", "4"],
+                 ["2", "(2,3)", "7"]
+               ])
+
+      assert details.first_wrong.row == 1
+      assert details.first_wrong.col == 0
+      assert Enum.map(details.wrong_cells, &{&1.row, &1.col}) == [{1, 0}, {1, 1}, {1, 2}]
+    end
   end
 
   describe "matrix" do

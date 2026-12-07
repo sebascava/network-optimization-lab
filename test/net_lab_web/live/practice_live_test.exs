@@ -57,6 +57,23 @@ defmodule NetLabWeb.PracticeLiveTest do
       assert ok_html =~ "Correct"
       refute has_element?(view, "#table-cell-a-1-3[data-state='first-error']")
 
+      # Adding a row after checking clears stale validation states so new blank cells are not painted green
+      view |> element("#add-row-a") |> render_click()
+      refute has_element?(view, "#table-cell-a-5-0[data-state='correct']")
+      refute has_element?(view, "#table-cell-a-5-1[data-state='correct']")
+
+      # Submitting with a surplus 6th row marks all surplus cells as error (never 'correct')
+      surplus_params = rows_to_form_map(expected_rows ++ [List.duplicate("0", 11)])
+      view |> form("#part-form-a", %{"table" => surplus_params}) |> render_submit()
+      assert has_element?(view, "#table-cell-a-5-0[data-state='first-error']")
+      assert has_element?(view, "#table-cell-a-5-1[data-state='error']")
+      refute has_element?(view, "#table-cell-a-5-1[data-state='correct']")
+
+      # Remove the extra 6th row and re-submit clean answer
+      view |> element("#remove-row-a") |> render_click()
+      view |> form("#part-form-a", %{"table" => good_table_params}) |> render_submit()
+      assert has_element?(view, "#feedback-a", "Correct")
+
       # Solve part (b) sequence with hyphen path notation and part (c) number
       view
       |> form("#part-form-b", %{"value" => "1 - 3 - 2 - 4 - 5"})

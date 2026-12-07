@@ -14,6 +14,9 @@ export const Stopwatch = {
     this.paused = false
     this.hiddenTimer = false
 
+    this.onDomUpdate = () => this.syncInputs()
+    window.addEventListener("phx:update", this.onDomUpdate)
+
     this.bindControls()
     this.render()
     this.startTimer()
@@ -37,6 +40,9 @@ export const Stopwatch = {
 
   destroyed() {
     this.stopTimer()
+    if (this.onDomUpdate) {
+      window.removeEventListener("phx:update", this.onDomUpdate)
+    }
   },
 
   startTimer() {
@@ -111,6 +117,10 @@ export const Stopwatch = {
       hideBtn.textContent = hideLabel
     }
 
+    this.syncInputs()
+  },
+
+  syncInputs() {
     document.querySelectorAll("input[data-stopwatch-input]").forEach((inp) => {
       inp.value = String(this.seconds)
     })

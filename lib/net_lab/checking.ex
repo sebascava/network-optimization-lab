@@ -301,16 +301,18 @@ defmodule NetLab.Checking do
             end)
 
           is_nil(exp_row) and is_list(act_row) ->
-            # Extra row supplied by user beyond expected rows
-            entry = %{
-              row: r_idx,
-              col: 0,
-              column: Enum.at(columns, 0),
-              expected: nil,
-              actual: Enum.at(act_row, 0)
-            }
+            # Extra row supplied by user beyond expected rows: mark every cell in the extra row wrong
+            Enum.reduce(0..(col_count - 1)//1, {acc_wrong, acc_ok}, fn c_idx, {w_acc, ok_acc} ->
+              entry = %{
+                row: r_idx,
+                col: c_idx,
+                column: Enum.at(columns, c_idx),
+                expected: nil,
+                actual: Enum.at(act_row, c_idx)
+              }
 
-            {[entry | acc_wrong], acc_ok}
+              {[entry | w_acc], ok_acc}
+            end)
 
           true ->
             {acc_wrong, acc_ok}
@@ -396,15 +398,17 @@ defmodule NetLab.Checking do
               end)
 
             is_nil(exp_row) and is_list(act_row) ->
-              entry = %{
-                row: r_idx,
-                col: 0,
-                column: nil,
-                expected: nil,
-                actual: Enum.at(act_row, 0)
-              }
+              Enum.reduce(0..(col_count - 1)//1, {acc_wrong, acc_ok}, fn c_idx, {w_acc, ok_acc} ->
+                entry = %{
+                  row: r_idx,
+                  col: c_idx,
+                  column: nil,
+                  expected: nil,
+                  actual: Enum.at(act_row, c_idx)
+                }
 
-              {[entry | acc_wrong], acc_ok}
+                {[entry | w_acc], ok_acc}
+              end)
 
             true ->
               {acc_wrong, acc_ok}

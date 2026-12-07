@@ -367,7 +367,7 @@ defmodule NetLabWeb.PracticeLive do
 
         if can_add > 0 do
           extra = List.duplicate(List.duplicate("", col_count), can_add)
-          updated = %{current | rows: current.rows ++ extra}
+          updated = %{current | rows: current.rows ++ extra, result: nil}
           put_part_state(socket, part_id, updated)
         else
           socket
