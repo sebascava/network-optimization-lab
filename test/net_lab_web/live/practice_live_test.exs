@@ -194,6 +194,16 @@ defmodule NetLabWeb.PracticeLiveTest do
 
       assert render(view) =~ "Seed ##{next_seed}"
     end
+
+    test "attaches Math hook to generated graph captions containing LaTeX", %{conn: conn} do
+      {:ok, view, _html} =
+        live(conn, ~p"/topics/maximum-flows/practice/gen/gen-ford-fulkerson?seed=7&lang=en")
+
+      assert has_element?(
+               view,
+               "figcaption#practice-graph-gen-ford-fulkerson--s7-caption[phx-hook='Math']"
+             )
+    end
   end
 
   defp rows_to_form_map(rows) do

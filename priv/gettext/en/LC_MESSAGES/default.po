@@ -244,7 +244,7 @@ msgstr ""
 msgid "Correct!"
 msgstr ""
 
-#: lib/net_lab_web/components/lab_components.ex:836
+#: lib/net_lab_web/components/lab_components.ex:838
 #, elixir-autogen, elixir-format
 msgid "Directed network with %{v} vertices and %{e} arcs"
 msgstr ""
@@ -489,7 +489,7 @@ msgstr ""
 msgid "Table of contents"
 msgstr ""
 
-#: lib/net_lab_web/components/lab_components.ex:579
+#: lib/net_lab_web/components/lab_components.ex:581
 #, elixir-autogen, elixir-format
 msgid "Text alternative (vertices and edges)"
 msgstr ""
@@ -519,12 +519,12 @@ msgstr ""
 msgid "Typical mistakes to avoid"
 msgstr ""
 
-#: lib/net_lab_web/components/lab_components.ex:841
+#: lib/net_lab_web/components/lab_components.ex:843
 #, elixir-autogen, elixir-format
 msgid "Undirected network with %{v} vertices and %{e} edges"
 msgstr ""
 
-#: lib/net_lab_web/components/lab_components.ex:902
+#: lib/net_lab_web/components/lab_components.ex:904
 #, elixir-autogen, elixir-format
 msgid "Vertices: %{vertices}. Edges: %{edges}."
 msgstr ""
@@ -540,12 +540,12 @@ msgstr ""
 msgid "Worked examples"
 msgstr ""
 
-#: lib/net_lab_web/components/lab_components.ex:890
+#: lib/net_lab_web/components/lab_components.ex:892
 #, elixir-autogen, elixir-format
 msgid "highlighted edges: %{e}"
 msgstr ""
 
-#: lib/net_lab_web/components/lab_components.ex:887
+#: lib/net_lab_web/components/lab_components.ex:889
 #, elixir-autogen, elixir-format
 msgid "highlighted vertices: %{v}"
 msgstr ""
@@ -555,7 +555,7 @@ msgstr ""
 msgid "infinity"
 msgstr ""
 
-#: lib/net_lab_web/components/lab_components.ex:859
+#: lib/net_lab_web/components/lab_components.ex:861
 #, elixir-autogen, elixir-format
 msgid "none"
 msgstr ""

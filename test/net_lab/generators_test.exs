@@ -55,8 +55,34 @@ defmodule NetLab.GeneratorsTest do
 
           assert {:ok, %{score: 1.0}} = Checking.check(part.answer, part.answer.value),
                  "Checking failed on expected answer of #{topic_slug}/#{spec.id} part #{part.id} seed #{seed}"
+
+          for sol_txt <- [
+                part.solution.key.en,
+                part.solution.key.es,
+                part.solution.full.en,
+                part.solution.full.es
+              ],
+              is_binary(sol_txt) do
+            refute has_unescaped_math_set_braces?(sol_txt),
+                   "unescaped LaTeX set braces in #{topic_slug}/#{spec.id} part #{part.id} solution: #{sol_txt}"
+          end
         end)
       end
+    end)
+  end
+
+  defp has_unescaped_math_set_braces?(txt) do
+    txt
+    |> String.replace("$$", "")
+    |> then(&Regex.scan(~r/\$([^$]+)\$/, &1))
+    |> Enum.any?(fn [_full, inner] ->
+      cleaned =
+        inner
+        |> then(&Regex.replace(~r/\\\{|\\}/, &1, ""))
+        |> then(&Regex.replace(~r/(\\[a-zA-Z]+|[_^])\s*\{[^{}]*\}/, &1, "X"))
+        |> then(&Regex.replace(~r/(\\[a-zA-Z]+|[_^])\s*\{[^{}]*\}/, &1, "X"))
+
+      String.contains?(cleaned, "{") or String.contains?(cleaned, "}")
     end)
   end
 

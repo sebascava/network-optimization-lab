@@ -968,7 +968,59 @@ defmodule NetLab.Generators.Impl do
 
     order_str = Enum.join(res.fixed_order, ", ")
     path_str = if res.path, do: Enum.join(res.path, " - "), else: ""
-    tree_str = Enum.join(res.tree_tokens, ", ")
+
+    base_solutions = %{
+      "trace" => %{
+        key: %{
+          en: "Vertices fixed in order: $#{order_str}$.",
+          es: "Vértices fijados en orden: $#{order_str}$."
+        },
+        full: %{
+          en: format_dijkstra_full(res.trace, :en),
+          es: format_dijkstra_full(res.trace, :es)
+        }
+      },
+      "tree" => %{
+        key: %{
+          en: "Shortest-path tree arcs: $#{format_latex_set(res.tree_tokens)}$.",
+          es: "Arcos del árbol de caminos más cortos: $#{format_latex_set(res.tree_tokens)}$."
+        },
+        full: %{
+          en: "Collect $(p(k), k)$ for every vertex $k \\ne #{source}$ using final predecessors.",
+          es:
+            "Tomar $(p(k), k)$ para cada vértice $k \\ne #{source}$ con los predecesores definitivos."
+        }
+      }
+    }
+
+    solutions =
+      if target do
+        Map.merge(base_solutions, %{
+          "path" => %{
+            key: %{
+              en: "Shortest path: $#{path_str}$ (length $#{res.length}$).",
+              es: "Camino más corto: $#{path_str}$ (longitud $#{res.length}$)."
+            },
+            full: %{
+              en: "Read predecessors backwards from $#{target}$ to $#{source}$: $#{path_str}$.",
+              es: "Leer los predecesores hacia atrás de $#{target}$ a $#{source}$: $#{path_str}$."
+            }
+          },
+          "length" => %{
+            key: %{
+              en: "$d(#{target}) = #{res.length}$.",
+              es: "$d(#{target}) = #{res.length}$."
+            },
+            full: %{
+              en:
+                "Final distance label of destination $#{target}$ when fixed is $#{res.length}$.",
+              es: "La etiqueta definitiva del destino $#{target}$ al fijarse es $#{res.length}$."
+            }
+          }
+        })
+      else
+        base_solutions
+      end
 
     %{
       instance: %Instance{kind: :graph, graph: c_graph},
@@ -983,50 +1035,7 @@ defmodule NetLab.Generators.Impl do
         "length" => %{value: res.length || 0},
         "tree" => %{value: res.tree_tokens}
       },
-      solutions: %{
-        "trace" => %{
-          key: %{
-            en: "Vertices fixed in order: $#{order_str}$.",
-            es: "Vértices fijados en orden: $#{order_str}$."
-          },
-          full: %{
-            en: format_dijkstra_full(res.trace, :en),
-            es: format_dijkstra_full(res.trace, :es)
-          }
-        },
-        "path" => %{
-          key: %{
-            en: "Shortest path: $#{path_str}$ (length $#{res.length}$).",
-            es: "Camino más corto: $#{path_str}$ (longitud $#{res.length}$)."
-          },
-          full: %{
-            en: "Read predecessors backwards from $#{target}$ to $#{source}$: $#{path_str}$.",
-            es: "Leer los predecesores hacia atrás de $#{target}$ a $#{source}$: $#{path_str}$."
-          }
-        },
-        "length" => %{
-          key: %{
-            en: "$d(#{target}) = #{res.length}$.",
-            es: "$d(#{target}) = #{res.length}$."
-          },
-          full: %{
-            en: "Final distance label of destination $#{target}$ when fixed is $#{res.length}$.",
-            es: "La etiqueta definitiva del destino $#{target}$ al fijarse es $#{res.length}$."
-          }
-        },
-        "tree" => %{
-          key: %{
-            en: "Shortest-path tree arcs: $\\{#{tree_str}\\}$.",
-            es: "Arcos del árbol de caminos más cortos: $\\{#{tree_str}\\}$."
-          },
-          full: %{
-            en:
-              "Collect $(p(k), k)$ for every vertex $k \\ne #{source}$ using final predecessors.",
-            es:
-              "Tomar $(p(k), k)$ para cada vértice $k \\ne #{source}$ con los predecesores definitivos."
-          }
-        }
-      },
+      solutions: solutions,
       default_why: nil
     }
   end
@@ -1518,7 +1527,7 @@ defmodule NetLab.Generators.Impl do
   defp format_dijkstra_full(trace, :en) do
     trace
     |> Enum.map(fn r ->
-      "#{r.iteration}. Fix $#{r.chosen}$ ($d = #{Map.fetch!(r.d, r.chosen)}$): $R = #{SGraph.format_set(r.r)}$, $S = #{SGraph.format_set(r.s)}$."
+      "#{r.iteration}. Fix $#{r.chosen}$ ($d = #{Map.fetch!(r.d, r.chosen)}$): $R = #{format_latex_set(r.r)}$, $S = #{format_latex_set(r.s)}$."
     end)
     |> Enum.join("\n")
   end
@@ -1526,10 +1535,13 @@ defmodule NetLab.Generators.Impl do
   defp format_dijkstra_full(trace, :es) do
     trace
     |> Enum.map(fn r ->
-      "#{r.iteration}. Fijar $#{r.chosen}$ ($d = #{Map.fetch!(r.d, r.chosen)}$): $R = #{SGraph.format_set(r.r)}$, $S = #{SGraph.format_set(r.s)}$."
+      "#{r.iteration}. Fijar $#{r.chosen}$ ($d = #{Map.fetch!(r.d, r.chosen)}$): $R = #{format_latex_set(r.r)}$, $S = #{format_latex_set(r.s)}$."
     end)
     |> Enum.join("\n")
   end
+
+  defp format_latex_set([]), do: "\\emptyset"
+  defp format_latex_set(list), do: "\\{" <> Enum.join(list, ", ") <> "\\}"
 
   defp format_kruskal_full(trace, locale) do
     trace

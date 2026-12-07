@@ -568,6 +568,8 @@ defmodule NetLabWeb.LabComponents do
 
       <figcaption
         :if={@caption_text}
+        id={"#{@id}-caption"}
+        phx-hook="Math"
         class="text-xs font-medium text-slate-600 dark:text-slate-400"
       >
         {@caption_text}
