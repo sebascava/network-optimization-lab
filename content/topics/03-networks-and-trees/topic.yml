@@ -1,0 +1,539 @@
+slug: networks-and-trees
+order: 3
+status: ready
+title:
+  en: Networks and spanning trees
+  es: Redes y árboles de expansión
+summary:
+  en: |-
+    The language of networks (vertices, edges, arcs, degrees, walks, paths, cycles, components) and the
+    minimum spanning tree problem with the algorithms of Kruskal and Prim.
+  es: |-
+    El lenguaje de las redes (vértices, aristas, arcos, grados, recorridos, caminos, ciclos, componentes) y el
+    problema del árbol de expansión mínima con los algoritmos de Kruskal y Prim.
+prerequisites: [modelling-fundamentals]
+
+essentials:
+  - en: |-
+      **Network** $N = (V, E)$ with $n = |V|$ vertices and $m = |E|$ edges; undirected edge $(i, j)$, directed arc $[i, j]$;
+      weighted network $N = (V, E, D)$ with weights $d_{ij}$.
+    es: |-
+      **Red** $N = (V, E)$ con $n = |V|$ vértices y $m = |E|$ aristas; arista no dirigida $(i, j)$, arco dirigido $[i, j]$;
+      red ponderada $N = (V, E, D)$ con pesos $d_{ij}$.
+  - en: |-
+      **Degree** $\deg(i)$ = number of incident edges; $\sum_{i \in V} \deg(i) = 2m$, so the number of odd-degree vertices is even.
+      Directed: $\deg^-(i) = |P(i)|$ (in), $\deg^+(i) = |\mathrm{Su}(i)|$ (out). Complete network: $m = \tfrac{1}{2} n (n - 1)$.
+    es: |-
+      **Grado** $\deg(i)$ = número de aristas incidentes; $\sum_{i \in V} \deg(i) = 2m$, así que el número de vértices de grado impar es par.
+      Dirigida: $\deg^-(i) = |P(i)|$ (entrada), $\deg^+(i) = |\mathrm{Su}(i)|$ (salida). Red completa: $m = \tfrac{1}{2} n (n - 1)$.
+  - en: |-
+      **Walk**: vertices may repeat. **Path**: walk without repeated vertices. **Cycle**: walk that starts and ends at the same vertex.
+      **Connected**: a path between every pair; the connected parts are the **components**.
+    es: |-
+      **Recorrido** (*walk*): los vértices pueden repetirse. **Camino**: recorrido sin vértices repetidos. **Ciclo**: recorrido que
+      empieza y termina en el mismo vértice. **Conexa**: hay un camino entre cada par; las partes conexas son las **componentes**.
+  - en: |-
+      **Tree**: connected and acyclic; any two of {connected, acyclic, $n - 1$ edges} imply the third. A **spanning tree**
+      contains all vertices; a **minimum spanning tree (MST)** has the smallest total weight.
+    es: |-
+      **Árbol**: conexo y acíclico; dos cualesquiera de {conexo, acíclico, $n - 1$ aristas} implican la tercera. Un **árbol de
+      expansión** contiene todos los vértices; un **árbol de expansión mínima (MST)** tiene el menor peso total.
+  - en: |-
+      **Kruskal**: sort edges by weight; add the next edge unless it closes a cycle; stop at $n - 1$ edges.
+      **Prim**: grow one tree from a start vertex; always add the cheapest edge joining the tree to a new vertex; stop at $n - 1$ edges.
+    es: |-
+      **Kruskal**: ordenar las aristas por peso; añadir la siguiente arista salvo que cierre un ciclo; parar con $n - 1$ aristas.
+      **Prim**: hacer crecer un árbol desde un vértice inicial; añadir siempre la arista más barata que une el árbol con un vértice nuevo; parar con $n - 1$ aristas.
+  - en: |-
+      **Uniqueness.** With pairwise distinct weights the MST is unique; with ties several MSTs may exist, all with the same weight.
+    es: |-
+      **Unicidad.** Con pesos distintos dos a dos el MST es único; con empates pueden existir varios MST, todos con el mismo peso.
+
+notation:
+  - id: network
+    symbol: 'N = (V, E)'
+    read: { en: "network N with vertex set V and edge set E", es: "red N con conjunto de vértices V y conjunto de aristas E" }
+    meaning:
+      en: 'A network; $n = |V|$ vertices, $m = |E|$ edges.'
+      es: 'Una red; $n = |V|$ vértices, $m = |E|$ aristas.'
+    distractors: ['N = (E, V)', 'N = V \cup E', 'N = (V, D)']
+  - id: edge-arc
+    symbol: '(i, j) \ \text{versus}\ [i, j]'
+    read: { en: "edge i j versus arc from i to j", es: "arista i j versus arco de i a j" }
+    meaning:
+      en: 'Round brackets: undirected edge, $(i, j) = (j, i)$. Square brackets: directed arc with start $i$ and end $j$.'
+      es: 'Paréntesis: arista no dirigida, $(i, j) = (j, i)$. Corchetes: arco dirigido con inicio $i$ y fin $j$.'
+    distractors: ['[i, j] \ \text{versus}\ (i, j)', '\{i, j\} \ \text{versus}\ (j, i)']
+  - id: handshake
+    symbol: '\sum_{i \in V} \deg(i) = 2m'
+    read: { en: "the sum of all degrees equals twice the number of edges", es: "la suma de todos los grados es igual a dos veces el número de aristas" }
+    meaning:
+      en: Every edge has two ends; hence the number of odd-degree vertices is even.
+      es: Cada arista tiene dos extremos; por eso el número de vértices de grado impar es par.
+    distractors: ['\sum_{i \in V} \deg(i) = m', '\sum_{i \in V} \deg(i) = n - 1', '\sum_{i \in V} \deg(i) = \tfrac{1}{2} m']
+  - id: pred-succ
+    symbol: 'P(i),\ \mathrm{Su}(i),\ \deg^-(i) = |P(i)|,\ \deg^+(i) = |\mathrm{Su}(i)|'
+    read: { en: "predecessors and successors of i; in-degree and out-degree", es: "predecesores y sucesores de i; grado de entrada y grado de salida" }
+    meaning:
+      en: 'Directed networks: $P(i)$ = vertices with an arc into $i$, $\mathrm{Su}(i)$ = vertices reached by an arc from $i$.'
+      es: 'Redes dirigidas: $P(i)$ = vértices con un arco hacia $i$, $\mathrm{Su}(i)$ = vértices alcanzados por un arco desde $i$.'
+    distractors: ['\deg^-(i) = |\mathrm{Su}(i)|', '\deg^+(i) = |P(i)|']
+  - id: complete-edges
+    symbol: 'm = \tfrac{1}{2}\, n (n - 1)'
+    read: { en: "m equals one half n times n minus one", es: "m es igual a un medio de n por n menos uno" }
+    meaning:
+      en: Number of edges of a complete undirected network with $n$ vertices.
+      es: Número de aristas de una red no dirigida completa con $n$ vértices.
+    distractors: ['m = n (n - 1)', 'm = n - 1', 'm = n^2']
+  - id: tree-edges
+    symbol: '|E_T| = n - 1'
+    read: { en: "a spanning tree has n minus one edges", es: "un árbol de expansión tiene n menos uno aristas" }
+    meaning:
+      en: Stop rule of Kruskal and Prim; a forest with $k$ trees has $n - k$ edges.
+      es: Regla de parada de Kruskal y Prim; un bosque con $k$ árboles tiene $n - k$ aristas.
+    distractors: ['|E_T| = n', '|E_T| = m - 1', '|E_T| = n + 1']
+
+algorithms:
+  - id: kruskal
+    name: { en: "Kruskal's algorithm", es: Algoritmo de Kruskal }
+    input:
+      en: Connected, weighted, undirected network.
+      es: Red conexa, ponderada y no dirigida.
+    steps:
+      - en: 'Sort all edges by non-decreasing weight; $E_T := \emptyset$.'
+        es: 'Ordenar todas las aristas por peso no decreciente; $E_T := \emptyset$.'
+      - en: 'Take the next edge: if it does not close a cycle with $E_T$, add it; otherwise skip it.'
+        es: 'Tomar la siguiente arista: si no cierra un ciclo con $E_T$, añadirla; si no, descartarla.'
+      - en: 'Stop when $|E_T| = n - 1$.'
+        es: 'Parar cuando $|E_T| = n - 1$.'
+    stop:
+      en: '$n - 1$ edges chosen.'
+      es: 'Se eligieron $n - 1$ aristas.'
+    pitfalls:
+      - en: Continuing after $n - 1$ edges or skipping an edge that joins two different components.
+        es: Seguir después de $n - 1$ aristas o descartar una arista que une dos componentes distintas.
+  - id: prim
+    name: { en: "Prim's algorithm", es: Algoritmo de Prim }
+    input:
+      en: Connected, weighted, undirected network and a start vertex (or start with the cheapest edge).
+      es: Red conexa, ponderada y no dirigida y un vértice inicial (o empezar con la arista más barata).
+    steps:
+      - en: 'Tree vertices $T := \{s\}$.'
+        es: 'Vértices del árbol $T := \{s\}$.'
+      - en: 'Among all edges $(i, k)$ with $i \in T$, $k \notin T$, choose the cheapest; add it and $k$ to the tree.'
+        es: 'Entre todas las aristas $(i, k)$ con $i \in T$, $k \notin T$, elegir la más barata; añadirla junto con $k$ al árbol.'
+      - en: 'Repeat until all vertices are in $T$.'
+        es: 'Repetir hasta que todos los vértices estén en $T$.'
+    stop:
+      en: '$T = V$, i.e. $n - 1$ edges.'
+      es: '$T = V$, es decir, $n - 1$ aristas.'
+    pitfalls:
+      - en: Choosing the cheapest edge of the last added vertex only, instead of the cheapest edge leaving the whole tree.
+        es: Elegir solo la arista más barata del último vértice añadido, en lugar de la más barata que sale de todo el árbol.
+
+worked_examples:
+  - id: we-kruskal-small
+    title:
+      en: Kruskal on a five-vertex network
+      es: Kruskal en una red de cinco vértices
+    intro:
+      en: 'Edges: $(a,b)$ 4, $(a,c)$ 1, $(b,c)$ 2, $(b,d)$ 5, $(c,d)$ 8, $(c,e)$ 6, $(d,e)$ 3.'
+      es: 'Aristas: $(a,b)$ 4, $(a,c)$ 1, $(b,c)$ 2, $(b,d)$ 5, $(c,d)$ 8, $(c,e)$ 6, $(d,e)$ 3.'
+    instance:
+      kind: graph
+      graph:
+        directed: false
+        vertices:
+          - { id: "a", x: 0, y: 1 }
+          - { id: "b", x: 2, y: 2 }
+          - { id: "c", x: 2, y: 0 }
+          - { id: "d", x: 4, y: 2 }
+          - { id: "e", x: 4, y: 0 }
+        edges:
+          - { u: "a", v: "b", w: 4 }
+          - { u: "a", v: "c", w: 1 }
+          - { u: "b", v: "c", w: 2 }
+          - { u: "b", v: "d", w: 5 }
+          - { u: "c", v: "d", w: 8 }
+          - { u: "c", v: "e", w: 6 }
+          - { u: "d", v: "e", w: 3 }
+    steps:
+      - title: { en: Sort, es: Ordenar }
+        text:
+          en: 'Order: $(a,c)$ 1, $(b,c)$ 2, $(d,e)$ 3, $(a,b)$ 4, $(b,d)$ 5, $(c,e)$ 6, $(c,d)$ 8.'
+          es: 'Orden: $(a,c)$ 1, $(b,c)$ 2, $(d,e)$ 3, $(a,b)$ 4, $(b,d)$ 5, $(c,e)$ 6, $(c,d)$ 8.'
+      - title: { en: First three edges, es: Primeras tres aristas }
+        text:
+          en: 'Take $(a,c)$, $(b,c)$ and $(d,e)$: no cycle. Components $\{a, b, c\}$ and $\{d, e\}$.'
+          es: 'Tomar $(a,c)$, $(b,c)$ y $(d,e)$: sin ciclo. Componentes $\{a, b, c\}$ y $\{d, e\}$.'
+        highlight: { edges: [["a", "c"], ["b", "c"], ["d", "e"]] }
+      - title: { en: Skip, es: Descartar }
+        text:
+          en: '$(a,b)$ joins two vertices of the same component: it would close the cycle $a - b - c - a$. Skip.'
+          es: '$(a,b)$ une dos vértices de la misma componente: cerraría el ciclo $a - b - c - a$. Descartar.'
+        highlight: { edges: [["a", "b"]] }
+      - title: { en: Finish, es: Final }
+        text:
+          en: '$(b,d)$ joins the two components: take it. Now $4 = n - 1$ edges: stop.'
+          es: '$(b,d)$ une las dos componentes: tomarla. Ahora hay $4 = n - 1$ aristas: parar.'
+        highlight: { edges: [["a", "c"], ["b", "c"], ["d", "e"], ["b", "d"]] }
+    result:
+      en: 'MST $\{(a,c), (b,c), (d,e), (b,d)\}$ with weight $1 + 2 + 3 + 5 = 11$.'
+      es: 'MST $\{(a,c), (b,c), (d,e), (b,d)\}$ con peso $1 + 2 + 3 + 5 = 11$.'
+
+exercises:
+  - id: ex-trail-network
+    type: compute
+    level: 1
+    minutes: 6
+    title:
+      en: Reading a hiking trail network
+      es: Leer una red de senderos
+    statement:
+      en: 'A nature park has seven trail junctions and the undirected trails $(1,2)$, $(1,3)$, $(2,3)$, $(3,4)$, $(5,6)$, $(5,7)$, $(6,7)$.'
+      es: 'Un parque natural tiene siete cruces de senderos y los senderos no dirigidos $(1,2)$, $(1,3)$, $(2,3)$, $(3,4)$, $(5,6)$, $(5,7)$, $(6,7)$.'
+    instance:
+      kind: graph
+      graph:
+        directed: false
+        vertices:
+          - { id: "1", x: 0, y: 1 }
+          - { id: "2", x: 1, y: 2 }
+          - { id: "3", x: 1, y: 0 }
+          - { id: "4", x: 2, y: 0 }
+          - { id: "5", x: 4, y: 1 }
+          - { id: "6", x: 5, y: 2 }
+          - { id: "7", x: 5, y: 0 }
+        edges:
+          - { u: "1", v: "2" }
+          - { u: "1", v: "3" }
+          - { u: "2", v: "3" }
+          - { u: "3", v: "4" }
+          - { u: "5", v: "6" }
+          - { u: "5", v: "7" }
+          - { u: "6", v: "7" }
+    parts:
+      - id: a
+        prompt:
+          en: Degree of every junction (columns vertex, degree).
+          es: Grado de cada cruce (columnas vértice, grado).
+        answer:
+          kind: table
+          columns: ["vertex", "deg"]
+          column_types: [token, number]
+          value: [["1", 2], ["2", 2], ["3", 3], ["4", 1], ["5", 2], ["6", 2], ["7", 2]]
+        solution:
+          key: { en: 'Degrees $2, 2, 3, 1, 2, 2, 2$; sum $14 = 2 \cdot 7$.', es: 'Grados $2, 2, 3, 1, 2, 2, 2$; suma $14 = 2 \cdot 7$.' }
+          full: { en: 'Count the trails at each junction; vertex 3 meets 1, 2 and 4.', es: 'Cuenta los senderos en cada cruce; el vértice 3 toca 1, 2 y 4.' }
+      - id: b
+        prompt:
+          en: Number of components.
+          es: Número de componentes.
+        answer: { kind: number, value: 2 }
+        solution:
+          key: { en: '2: $\{1, 2, 3, 4\}$ and $\{5, 6, 7\}$.', es: '2: $\{1, 2, 3, 4\}$ y $\{5, 6, 7\}$.' }
+          full: { en: 'No trail joins a vertex of the first group to the second.', es: 'Ningún sendero une un vértice del primer grupo con el segundo.' }
+      - id: c
+        prompt:
+          en: 'What is the vertex sequence $1 - 2 - 3 - 1$? (choose all that apply)'
+          es: '¿Qué es la secuencia de vértices $1 - 2 - 3 - 1$? (elige todas las que apliquen)'
+        answer:
+          kind: multi_choice
+          options:
+            - { en: 'a walk', es: 'un recorrido' }
+            - { en: 'a path', es: 'un camino' }
+            - { en: 'a cycle', es: 'un ciclo' }
+          value: [0, 2]
+        solution:
+          key: { en: 'A walk and a cycle, not a path (vertex 1 repeats).', es: 'Un recorrido y un ciclo, no un camino (el vértice 1 se repite).' }
+          full: { en: 'Consecutive vertices are joined by trails, and it ends where it starts.', es: 'Los vértices consecutivos están unidos por senderos, y termina donde empieza.' }
+      - id: d
+        prompt:
+          en: 'What is the vertex sequence $2 - 3 - 1 - 2 - 3$? (choose all that apply)'
+          es: '¿Qué es la secuencia de vértices $2 - 3 - 1 - 2 - 3$? (elige todas las que apliquen)'
+        answer:
+          kind: multi_choice
+          options:
+            - { en: 'a walk', es: 'un recorrido' }
+            - { en: 'a path', es: 'un camino' }
+            - { en: 'a cycle', es: 'un ciclo' }
+          value: [0]
+        solution:
+          key: { en: 'Only a walk: vertices repeat and it does not end at its start.', es: 'Solo un recorrido: los vértices se repiten y no termina en su inicio.' }
+          full: { en: 'Starts at 2, ends at 3.', es: 'Empieza en 2, termina en 3.' }
+      - id: e
+        prompt:
+          en: 'How many trails must be added so that the component $\{1, 2, 3, 4\}$ becomes a complete network?'
+          es: '¿Cuántos senderos hay que añadir para que la componente $\{1, 2, 3, 4\}$ sea una red completa?'
+        answer: { kind: number, value: 2 }
+        solution:
+          key: { en: '$\tfrac{1}{2} \cdot 4 \cdot 3 - 4 = 2$: the trails $(1,4)$ and $(2,4)$.', es: '$\tfrac{1}{2} \cdot 4 \cdot 3 - 4 = 2$: los senderos $(1,4)$ y $(2,4)$.' }
+          full: { en: 'A complete network on 4 vertices has 6 edges; the component has 4.', es: 'Una red completa de 4 vértices tiene 6 aristas; la componente tiene 4.' }
+    why:
+      prompt:
+        en: 'Exactly two junctions have an odd degree. Explain why the number of odd-degree vertices can never be odd, in any network.'
+        es: 'Exactamente dos cruces tienen grado impar. Explica por qué el número de vértices de grado impar nunca puede ser impar, en ninguna red.'
+      answer:
+        en: |-
+          Every edge contributes 2 to the sum of degrees, so $\sum \deg(i) = 2m$ is even. The even degrees add up to an even
+          number, so the odd degrees must also add up to an even number, which requires an even count of odd terms.
+        es: |-
+          Cada arista aporta 2 a la suma de grados, así que $\sum \deg(i) = 2m$ es par. Los grados pares suman un número par,
+          así que los grados impares también deben sumar un número par, lo que exige una cantidad par de términos impares.
+
+  - id: ex-campus-fibre-kruskal
+    type: trace
+    level: 2
+    minutes: 8
+    title:
+      en: Fibre network on a campus
+      es: Red de fibra en un campus
+    statement:
+      en: |-
+        Seven buildings must be connected by fibre at minimum cost. Possible links and costs (in 1,000 EUR):
+        $(1,2)$ 8, $(1,3)$ 6, $(1,4)$ 14, $(2,3)$ 7, $(2,4)$ 9, $(2,7)$ 13, $(3,4)$ 10, $(3,5)$ 12, $(4,5)$ 4, $(4,6)$ 5, $(5,6)$ 3, $(5,7)$ 11, $(6,7)$ 2.
+      es: |-
+        Siete edificios deben conectarse con fibra al costo mínimo. Enlaces posibles y costos (en 1.000 EUR):
+        $(1,2)$ 8, $(1,3)$ 6, $(1,4)$ 14, $(2,3)$ 7, $(2,4)$ 9, $(2,7)$ 13, $(3,4)$ 10, $(3,5)$ 12, $(4,5)$ 4, $(4,6)$ 5, $(5,6)$ 3, $(5,7)$ 11, $(6,7)$ 2.
+    instance:
+      kind: graph
+      graph:
+        directed: false
+        vertices:
+          - { id: "1", x: 0, y: 1 }
+          - { id: "2", x: 2, y: 2 }
+          - { id: "3", x: 2, y: 0 }
+          - { id: "4", x: 4, y: 1 }
+          - { id: "5", x: 6, y: 0 }
+          - { id: "6", x: 6, y: 2 }
+          - { id: "7", x: 8, y: 1 }
+        edges:
+          - { u: "1", v: "2", w: 8 }
+          - { u: "1", v: "3", w: 6 }
+          - { u: "1", v: "4", w: 14 }
+          - { u: "2", v: "3", w: 7 }
+          - { u: "2", v: "4", w: 9 }
+          - { u: "2", v: "7", w: 13 }
+          - { u: "3", v: "4", w: 10 }
+          - { u: "3", v: "5", w: 12 }
+          - { u: "4", v: "5", w: 4 }
+          - { u: "4", v: "6", w: 5 }
+          - { u: "5", v: "6", w: 3 }
+          - { u: "5", v: "7", w: 11 }
+          - { u: "6", v: "7", w: 2 }
+    rules:
+      en: 'All costs are different. Write each edge with the smaller vertex first, e.g. (2,3). List the edges in sorted order until the tree is complete.'
+      es: 'Todos los costos son distintos. Escribe cada arista con el vértice menor primero, p. ej. (2,3). Lista las aristas en orden hasta completar el árbol.'
+    parts:
+      - id: a
+        prompt:
+          en: 'Kruskal table with the columns edge, weight, choice (take or skip).'
+          es: 'Tabla de Kruskal con las columnas arista, peso, decisión (take o skip).'
+        answer:
+          kind: table
+          columns: ["edge", "weight", "choice"]
+          column_types: [token, number, token]
+          value:
+            - ["(6,7)", 2, "take"]
+            - ["(5,6)", 3, "take"]
+            - ["(4,5)", 4, "take"]
+            - ["(4,6)", 5, "skip"]
+            - ["(1,3)", 6, "take"]
+            - ["(2,3)", 7, "take"]
+            - ["(1,2)", 8, "skip"]
+            - ["(2,4)", 9, "take"]
+        solution:
+          key: { en: 'Eight edges examined, two skipped; the tree has $6 = n - 1$ edges.', es: 'Se examinan ocho aristas, dos se descartan; el árbol tiene $6 = n - 1$ aristas.' }
+          full:
+            en: '$(4,6)$ would close $4 - 5 - 6 - 4$; $(1,2)$ would close $1 - 2 - 3 - 1$. $(2,4)$ joins the components $\{1, 2, 3\}$ and $\{4, 5, 6, 7\}$ and completes the tree.'
+            es: '$(4,6)$ cerraría $4 - 5 - 6 - 4$; $(1,2)$ cerraría $1 - 2 - 3 - 1$. $(2,4)$ une las componentes $\{1, 2, 3\}$ y $\{4, 5, 6, 7\}$ y completa el árbol.'
+      - id: b
+        prompt:
+          en: Total cost of the minimum spanning tree.
+          es: Costo total del árbol de expansión mínima.
+        answer: { kind: number, value: 31 }
+        solution:
+          key: { en: '$2 + 3 + 4 + 6 + 7 + 9 = 31$.', es: '$2 + 3 + 4 + 6 + 7 + 9 = 31$.' }
+          full: { en: 'Sum of the taken edges.', es: 'Suma de las aristas tomadas.' }
+    why:
+      prompt:
+        en: '(i) Why can an edge that closes a cycle never be part of the MST at the moment it is examined? (ii) Why is this MST unique?'
+        es: '(i) ¿Por qué una arista que cierra un ciclo nunca puede formar parte del MST en el momento en que se examina? (ii) ¿Por qué este MST es único?'
+      answer:
+        en: |-
+          (i) Its two ends are already connected by cheaper (or equal) edges; a tree with this edge would contain a cycle, and
+          removing the most expensive edge of that cycle, the examined one, keeps the network connected at lower cost.
+          (ii) All weights are pairwise distinct, so at every step the choice is forced; distinct weights give a unique MST.
+        es: |-
+          (i) Sus dos extremos ya están conectados por aristas más baratas (o iguales); un árbol con esta arista contendría un
+          ciclo, y quitar la arista más cara de ese ciclo, la examinada, mantiene la red conexa a menor costo.
+          (ii) Todos los pesos son distintos dos a dos, así que en cada paso la elección es forzada; pesos distintos dan un MST único.
+    verify:
+      solver: kruskal
+      args: {}
+      parts: [a, b]
+
+  - id: ex-irrigation-prim
+    type: trace
+    level: 3
+    minutes: 10
+    title:
+      en: Irrigation channels from a cost matrix
+      es: Canales de riego a partir de una matriz de costos
+    statement:
+      en: |-
+        A cooperative connects six fields to a common irrigation network. The matrix gives the cost of digging a channel
+        between two fields ($\infty$: not possible). Field 1 holds the water source.
+      es: |-
+        Una cooperativa conecta seis campos a una red de riego común. La matriz da el costo de excavar un canal entre dos
+        campos ($\infty$: no es posible). El campo 1 tiene la fuente de agua.
+    instance:
+      kind: matrix
+      rows: ["1", "2", "3", "4", "5", "6"]
+      cols: ["1", "2", "3", "4", "5", "6"]
+      cells:
+        - [null, 6, 3, "inf", 9, "inf"]
+        - [null, null, 4, 11, "inf", 7]
+        - [null, null, null, 12, 8, "inf"]
+        - [null, null, null, null, "inf", 5]
+        - [null, null, null, null, null, 10]
+        - [null, null, null, null, null, null]
+      caption: { en: 'Symmetric cost matrix (upper triangle)', es: 'Matriz de costos simétrica (triángulo superior)' }
+    rules:
+      en: 'Start Prim at field 1. Write each edge as (tree vertex, new vertex). All costs are different.'
+      es: 'Empieza Prim en el campo 1. Escribe cada arista como (vértice del árbol, vértice nuevo). Todos los costos son distintos.'
+    parts:
+      - id: a
+        prompt:
+          en: 'Prim table with the columns step, edge, weight.'
+          es: 'Tabla de Prim con las columnas paso, arista, peso.'
+        answer:
+          kind: table
+          columns: ["step", "edge", "weight"]
+          column_types: [number, token, number]
+          value:
+            - [1, "(1,3)", 3]
+            - [2, "(3,2)", 4]
+            - [3, "(2,6)", 7]
+            - [4, "(6,4)", 5]
+            - [5, "(3,5)", 8]
+        hints:
+          - { en: 'In step 4 compare all edges that leave the tree $\{1, 2, 3, 6\}$.', es: 'En el paso 4 compara todas las aristas que salen del árbol $\{1, 2, 3, 6\}$.' }
+        solution:
+          key: { en: 'Order of new vertices $3, 2, 6, 4, 5$.', es: 'Orden de los vértices nuevos $3, 2, 6, 4, 5$.' }
+          full:
+            en: |-
+              Tree $\{1\}$: cheapest leaving edge $(1,3)$ 3. Tree $\{1,3\}$: $(3,2)$ 4. Tree $\{1,2,3\}$: candidates $(2,6)$ 7, $(3,5)$ 8, $(1,5)$ 9, $(2,4)$ 11, $(3,4)$ 12 → $(2,6)$.
+              Tree $\{1,2,3,6\}$: $(6,4)$ 5 is now the cheapest. Tree $\{1,2,3,4,6\}$: $(3,5)$ 8 (cheaper than $(1,5)$ 9 and $(6,5)$ 10).
+            es: |-
+              Árbol $\{1\}$: arista saliente más barata $(1,3)$ 3. Árbol $\{1,3\}$: $(3,2)$ 4. Árbol $\{1,2,3\}$: candidatas $(2,6)$ 7, $(3,5)$ 8, $(1,5)$ 9, $(2,4)$ 11, $(3,4)$ 12 → $(2,6)$.
+              Árbol $\{1,2,3,6\}$: ahora $(6,4)$ 5 es la más barata. Árbol $\{1,2,3,4,6\}$: $(3,5)$ 8 (más barata que $(1,5)$ 9 y $(6,5)$ 10).
+      - id: b
+        prompt:
+          en: Total cost of the channel network.
+          es: Costo total de la red de canales.
+        answer: { kind: number, value: 27 }
+        solution:
+          key: { en: '$3 + 4 + 7 + 5 + 8 = 27$.', es: '$3 + 4 + 7 + 5 + 8 = 27$.' }
+          full: { en: 'Kruskal gives the same tree and weight (the MST is unique).', es: 'Kruskal da el mismo árbol y peso (el MST es único).' }
+    why:
+      prompt:
+        en: '(i) In step 4 Prim adds an edge of weight 5 after an edge of weight 7. Why is that not a mistake? (ii) Why is the cheapest edge leaving the current tree always safe to add?'
+        es: '(i) En el paso 4 Prim añade una arista de peso 5 después de una de peso 7. ¿Por qué no es un error? (ii) ¿Por qué siempre es seguro añadir la arista más barata que sale del árbol actual?'
+      answer:
+        en: |-
+          (i) Prim only considers edges that leave the current tree; $(6,4)$ became available only after 6 joined the tree.
+          The weights in Prim's order need not be sorted, unlike Kruskal's. (ii) Every spanning tree must contain some edge
+          crossing from the tree to the rest of the vertices; if an MST used a more expensive crossing edge, exchanging it for
+          the cheapest one would keep a spanning tree and not increase the weight (cut property).
+        es: |-
+          (i) Prim solo considera aristas que salen del árbol actual; $(6,4)$ se volvió disponible solo después de que 6 entró
+          al árbol. Los pesos en el orden de Prim no tienen por qué estar ordenados, a diferencia de Kruskal. (ii) Todo árbol de
+          expansión debe contener alguna arista que cruce del árbol al resto de los vértices; si un MST usara una arista de cruce
+          más cara, cambiarla por la más barata mantendría un árbol de expansión sin aumentar el peso (propiedad del corte).
+    verify:
+      solver: prim
+      args: { start: "1" }
+      parts: [a, b]
+
+generators:
+  - id: gen-kruskal
+    generator: kruskal_trace
+    type: trace
+    level: 2
+    minutes: 8
+    title:
+      en: Kruskal trace (random network)
+      es: Traza de Kruskal (red aleatoria)
+    params: { vertices: [6, 7], extra_edges: [3, 5], weights: [1, 20], distinct_weights: true }
+    statement:
+      en: 'Find a minimum spanning tree of the network shown with Kruskal''s algorithm.'
+      es: 'Encuentra un árbol de expansión mínima de la red mostrada con el algoritmo de Kruskal.'
+    rules:
+      en: 'Write each edge with the smaller vertex first; list edges in sorted order until the tree is complete.'
+      es: 'Escribe cada arista con el vértice menor primero; lista las aristas en orden hasta completar el árbol.'
+    parts:
+      - id: a
+        prompt: { en: 'Kruskal table (edge, weight, choice).', es: 'Tabla de Kruskal (arista, peso, decisión).' }
+        answer_from: trace
+        kind: table
+      - id: b
+        prompt: { en: 'Total weight.', es: 'Peso total.' }
+        answer_from: weight
+        kind: number
+    why:
+      prompt: { en: 'Why does Kruskal stop after exactly $n - 1$ accepted edges?', es: '¿Por qué Kruskal se detiene tras exactamente $n - 1$ aristas aceptadas?' }
+      answer: { en: 'An acyclic set with $n - 1$ edges on $n$ vertices is connected, so it is already a spanning tree; any further edge would close a cycle.', es: 'Un conjunto acíclico con $n - 1$ aristas sobre $n$ vértices es conexo, así que ya es un árbol de expansión; cualquier arista adicional cerraría un ciclo.' }
+  - id: gen-prim
+    generator: prim_trace
+    type: trace
+    level: 2
+    minutes: 8
+    title:
+      en: Prim trace from a cost matrix (random)
+      es: Traza de Prim a partir de una matriz de costos (aleatoria)
+    params: { vertices: [5, 6], density: 0.6, weights: [1, 20], distinct_weights: true, start: "1" }
+    statement:
+      en: 'Apply Prim''s algorithm from vertex 1 to the cost matrix shown.'
+      es: 'Aplica el algoritmo de Prim desde el vértice 1 a la matriz de costos mostrada.'
+    rules:
+      en: 'Write each edge as (tree vertex, new vertex).'
+      es: 'Escribe cada arista como (vértice del árbol, vértice nuevo).'
+    parts:
+      - id: a
+        prompt: { en: 'Prim table (step, edge, weight).', es: 'Tabla de Prim (paso, arista, peso).' }
+        answer_from: trace
+        kind: table
+      - id: b
+        prompt: { en: 'Total weight.', es: 'Peso total.' }
+        answer_from: weight
+        kind: number
+
+flashcards:
+  - id: fc-tree-def
+    front: { en: 'Three properties of a tree on $n$ vertices', es: 'Tres propiedades de un árbol con $n$ vértices' }
+    back: { en: 'Connected, acyclic, $n - 1$ edges; any two imply the third.', es: 'Conexo, acíclico, $n - 1$ aristas; dos cualesquiera implican la tercera.' }
+  - id: fc-walk-path-cycle
+    front: { en: 'Walk, path, cycle', es: 'Recorrido, camino, ciclo' }
+    back: { en: 'Walk: vertices may repeat. Path: no repeated vertex. Cycle: walk that ends where it starts.', es: 'Recorrido: los vértices pueden repetirse. Camino: ningún vértice repetido. Ciclo: recorrido que termina donde empieza.' }
+  - id: fc-kruskal-vs-prim
+    front: { en: 'Kruskal versus Prim', es: 'Kruskal versus Prim' }
+    back: { en: 'Kruskal: global sorted edge list, forest grows. Prim: one tree grows from a start vertex, cheapest leaving edge.', es: 'Kruskal: lista global ordenada, crece un bosque. Prim: un árbol crece desde un vértice inicial, la arista saliente más barata.' }
+  - id: fc-mst-unique
+    front: { en: 'When is the MST unique?', es: '¿Cuándo es único el MST?' }
+    back: { en: 'If all weights are distinct; otherwise several MSTs with the same weight may exist.', es: 'Si todos los pesos son distintos; si no, pueden existir varios MST con el mismo peso.' }
+  - id: fc-complete
+    front: { en: 'Edges of a complete network with $n$ vertices', es: 'Aristas de una red completa con $n$ vértices' }
+    back: { en: '$\tfrac{1}{2} n (n - 1)$.', es: '$\tfrac{1}{2} n (n - 1)$.' }
+
+mistakes:
+  - en: Calling a walk with a repeated vertex a path.
+    es: Llamar camino a un recorrido con un vértice repetido.
+  - en: In Kruskal, skipping an edge that joins two different components.
+    es: En Kruskal, descartar una arista que une dos componentes distintas.
+  - en: In Prim, looking only at the edges of the last added vertex.
+    es: En Prim, mirar solo las aristas del último vértice añadido.
+  - en: Mixing up in-degree and out-degree, or predecessors and successors.
+    es: Confundir el grado de entrada con el de salida, o predecesores con sucesores.
+  - en: Thinking a non-unique MST means one of the trees is not optimal.
+    es: Pensar que un MST no único significa que uno de los árboles no es óptimo.

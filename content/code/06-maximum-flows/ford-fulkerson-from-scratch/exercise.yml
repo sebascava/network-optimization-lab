@@ -1,0 +1,68 @@
+id: ford-fulkerson-from-scratch
+topic: maximum-flows
+order: 2
+level: complete
+minutes: 45
+title:
+  en: The labelling algorithm from scratch
+  es: El algoritmo de etiquetado desde cero
+goal:
+  en: Implement the Ford-Fulkerson labelling algorithm with forward and backward arcs and a FIFO queue, and check it against NetworkX.
+  es: Implementar el algoritmo de etiquetado de Ford-Fulkerson con arcos hacia adelante y hacia atrás y una cola FIFO, y comprobarlo con NetworkX.
+packages: [networkx]
+worked_example:
+  explanation:
+    en: |-
+      The labelling step is a breadth-first search: a `collections.deque` serves as the FIFO queue of labelled, unscanned vertices,
+      and a dictionary `label[v] = (predecessor, sign, epsilon)` stores the labels. Following the predecessors from $s$ back to $q$
+      gives the semi-path. In the example only forward arcs exist; in the task you add backward arcs.
+    es: |-
+      El paso de etiquetado es una búsqueda en anchura: un `collections.deque` sirve como cola FIFO de vértices etiquetados y no
+      revisados, y un diccionario `label[v] = (predecesor, signo, epsilon)` guarda las etiquetas. Seguir los predecesores desde $s$
+      hasta $q$ da el semicamino. En el ejemplo solo hay arcos hacia adelante; en la tarea añades los arcos hacia atrás.
+  code: |-
+    from collections import deque
+
+    cap = {("q", "a"): 4, ("q", "b"): 3, ("a", "s"): 2, ("b", "s"): 5}
+    x = {arc: 0 for arc in cap}
+    label = {"q": (None, "+", float("inf"))}
+    queue = deque(["q"])
+    while queue and "s" not in label:
+        i = queue.popleft()
+        for (u, v), c in cap.items():
+            if u == i and v not in label and x[(u, v)] < c:
+                label[v] = (i, "+", min(label[i][2], c - x[(u, v)]))
+                queue.append(v)
+    path, v = ["s"], "s"
+    while label[v][0] is not None:
+        v = label[v][0]
+        path.append(v)
+    print("semi-path:", path[::-1], "epsilon:", label["s"][2])
+  expected_output: |-
+    semi-path: ['q', 'a', 's'] epsilon: 2
+task:
+  en: |-
+    Write `ford_fulkerson(arcs, q, s)` where `arcs` maps `(u, v)` to the capacity of $[u, v]$ (lower bounds 0); start from the
+    zero flow.
+
+    - Labelling: forward arc $[i, j]$ if $x_{ij} < u_{ij}$; backward arc $[j, i]$ if $x_{ji} > 0$. Use a FIFO queue.
+    - Augment along the semi-path by $\varepsilon_s$, erase the labels, repeat until $s$ cannot be labelled.
+    - Return `(value, flow)`: the maximum flow value and the dictionary `flow[(u, v)]` for every arc.
+  es: |-
+    Escribe `ford_fulkerson(arcs, q, s)` donde `arcs` asocia `(u, v)` con la capacidad de $[u, v]$ (cotas inferiores 0); empieza
+    con el flujo cero.
+
+    - Etiquetado: arco hacia adelante $[i, j]$ si $x_{ij} < u_{ij}$; arco hacia atrás $[j, i]$ si $x_{ji} > 0$. Usa una cola FIFO.
+    - Aumenta a lo largo del semicamino en $\varepsilon_s$, borra las etiquetas, repite hasta que $s$ no pueda etiquetarse.
+    - Devuelve `(value, flow)`: el valor del flujo máximo y el diccionario `flow[(u, v)]` para cada arco.
+function:
+  name: ford_fulkerson
+  signature: 'def ford_fulkerson(arcs: dict, q, s) -> tuple[float, dict]'
+hints:
+  - en: 'Precompute `out[i]` (arcs leaving $i$) and `inc[i]` (arcs entering $i$) to scan a vertex quickly.'
+    es: 'Precalcula `out[i]` (arcos que salen de $i$) e `inc[i]` (arcos que entran en $i$) para revisar un vértice rápido.'
+  - en: 'Store the arc in the label: `label[j] = (i, (i, j), +1, eps)` or `(i, (j, i), -1, eps)`; augmenting is then `flow[arc] += sign * eps`.'
+    es: 'Guarda el arco en la etiqueta: `label[j] = (i, (i, j), +1, eps)` o `(i, (j, i), -1, eps)`; aumentar es entonces `flow[arc] += sign * eps`.'
+explore:
+  en: 'Count the augmentations on random networks with 200 vertices. With a FIFO queue (shortest semi-paths) the number stays small; what happens with a LIFO stack?'
+  es: 'Cuenta los aumentos en redes aleatorias con 200 vértices. Con una cola FIFO (semicaminos más cortos) el número se mantiene pequeño; ¿qué pasa con una pila LIFO?'

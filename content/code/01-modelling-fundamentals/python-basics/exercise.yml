@@ -1,0 +1,69 @@
+id: python-basics
+topic: modelling-fundamentals
+order: 1
+level: use
+minutes: 20
+title:
+  en: "Python basics: lists, dictionaries, loops and functions"
+  es: "Python básico: listas, diccionarios, bucles y funciones"
+goal:
+  en: Store network data in Python dictionaries, loop over a route and wrap the computation in a reusable function.
+  es: Guardar datos de una red en diccionarios de Python, recorrer una ruta con un bucle y encapsular el cálculo en una función reutilizable.
+packages: []
+worked_example:
+  explanation:
+    en: |-
+      **Lists** keep items in order: `route = ["A", "B", "C", "A"]`. **Dictionaries** map keys to values; a pair of
+      locations can be a key: `dist[("A", "B")] = 4`. `zip(route, route[1:])` pairs every stop with the next one, which
+      gives the legs of the route. A **function** (`def`) packages a computation so it can be reused; here `d(u, v)` looks
+      up a distance in either direction, because the network is undirected.
+    es: |-
+      Las **listas** guardan elementos en orden: `route = ["A", "B", "C", "A"]`. Los **diccionarios** asocian claves con
+      valores; un par de ubicaciones puede ser una clave: `dist[("A", "B")] = 4`. `zip(route, route[1:])` empareja cada parada
+      con la siguiente, lo que da los tramos de la ruta. Una **función** (`def`) encapsula un cálculo para reutilizarlo; aquí
+      `d(u, v)` busca una distancia en cualquier sentido, porque la red es no dirigida.
+  code: |-
+    dist = {("A", "B"): 4, ("B", "C"): 3, ("C", "A"): 5}
+
+    def d(u, v):
+        if (u, v) in dist:
+            return dist[(u, v)]
+        return dist[(v, u)]
+
+    route = ["A", "B", "C", "A"]
+    total = 0
+    for u, v in zip(route, route[1:]):
+        total += d(u, v)
+    print("legs:", list(zip(route, route[1:])))
+    print("total length:", total)
+  expected_output: |-
+    legs: [('A', 'B'), ('B', 'C'), ('C', 'A')]
+    total length: 12
+task:
+  en: |-
+    Write `route_length(route, dist)`.
+
+    - `route` is a list of locations, for example `["depot", "x", "y", "depot"]`.
+    - `dist` is a dictionary of dictionaries: `dist[u][v]` is the distance from `u` to `v`. The network is undirected, so a
+      distance may be stored only as `dist[u][v]` or only as `dist[v][u]`.
+    - Return the total length of the route. A route with fewer than two stops has length 0.
+    - If some leg has no distance in either direction, return `None`.
+  es: |-
+    Escribe `route_length(route, dist)`.
+
+    - `route` es una lista de ubicaciones, por ejemplo `["depot", "x", "y", "depot"]`.
+    - `dist` es un diccionario de diccionarios: `dist[u][v]` es la distancia de `u` a `v`. La red es no dirigida, así que una
+      distancia puede estar guardada solo como `dist[u][v]` o solo como `dist[v][u]`.
+    - Devuelve la longitud total de la ruta. Una ruta con menos de dos paradas tiene longitud 0.
+    - Si algún tramo no tiene distancia en ningún sentido, devuelve `None`.
+function:
+  name: route_length
+  signature: 'def route_length(route: list, dist: dict) -> float | None'
+hints:
+  - en: 'Use `dist.get(u, {})` to avoid a KeyError when `u` has no entry.'
+    es: 'Usa `dist.get(u, {})` para evitar un KeyError cuando `u` no tiene entrada.'
+  - en: 'Loop over `zip(route, route[1:])` and add the leg length in each step.'
+    es: 'Recorre `zip(route, route[1:])` y suma la longitud del tramo en cada paso.'
+explore:
+  en: Extend the function so that it also returns the longest leg of the route.
+  es: Amplía la función para que también devuelva el tramo más largo de la ruta.

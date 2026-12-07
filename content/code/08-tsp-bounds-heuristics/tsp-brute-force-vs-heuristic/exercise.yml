@@ -1,0 +1,39 @@
+id: tsp-brute-force-vs-heuristic
+topic: tsp-bounds-heuristics
+order: 3
+level: scale
+minutes: 35
+title:
+  en: Exact tour versus heuristic
+  es: Recorrido exacto frente a heurística
+goal:
+  en: Measure how far the heuristic is from the optimum and why enumeration does not scale.
+  es: Medir la distancia de la heurística al óptimo y por qué la enumeración no escala.
+packages: []
+worked_example:
+  explanation:
+    en: '`itertools.permutations` yields all orders; fixing vertex 0 as the start avoids counting rotations.'
+    es: '`itertools.permutations` genera todos los órdenes; fijar el vértice 0 como inicio evita contar rotaciones.'
+  code: |
+    from itertools import permutations
+    from math import factorial
+
+    print(len(list(permutations(range(1, 5)))), factorial(4) // 2)
+  expected_output: 24 12
+task:
+  en: 'Write `heuristic_gap(D)` returning `(best_nn, optimum, gap)`: the shortest nearest-neighbour tour over all
+    start vertices, the optimal length by enumeration, and `(best_nn - optimum) / optimum`. Costs are symmetric.'
+  es: 'Escribe `heuristic_gap(D)` que devuelva `(best_nn, optimum, gap)`: el recorrido del vecino más cercano más
+    corto sobre todos los inicios, la longitud óptima por enumeración y `(best_nn - optimum) / optimum`. Los costos
+    son simétricos.'
+function:
+  name: heuristic_gap
+  signature: def heuristic_gap(D) -> tuple
+hints:
+- en: Write a helper that sums the length of a closed tour.
+  es: Escribe una función auxiliar que sume la longitud de un recorrido cerrado.
+- en: 'Ties in the heuristic: smallest index.'
+  es: 'Empates en la heurística: menor índice.'
+explore:
+  en: Time the function for 8, 9 and 10 vertices. By which factor does the time grow?
+  es: Mide el tiempo para 8, 9 y 10 vértices. ¿En qué factor crece?

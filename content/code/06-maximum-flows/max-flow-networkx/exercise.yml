@@ -1,0 +1,56 @@
+id: max-flow-networkx
+topic: maximum-flows
+order: 1
+level: use
+minutes: 20
+title:
+  en: Maximum flows and minimum cuts with NetworkX
+  es: Flujos máximos y cortes mínimos con NetworkX
+goal:
+  en: Compute a maximum flow and a minimum cut with NetworkX and check the max-flow min-cut theorem on an instance.
+  es: Calcular un flujo máximo y un corte mínimo con NetworkX y comprobar el teorema de flujo máximo y corte mínimo en una instancia.
+packages: [networkx]
+worked_example:
+  explanation:
+    en: |-
+      Capacities are stored as the edge attribute `capacity` of a `DiGraph`. `nx.maximum_flow(G, q, s)` returns the flow value
+      and a dictionary `flow[u][v]`; `nx.minimum_cut(G, q, s)` returns the cut capacity and the partition $(S, \bar S)$. Both values
+      coincide, as the max-flow min-cut theorem says. A minimum cut need not be unique: here both
+      $S = \{q\}$ and $S = \{q, a, b\}$ have capacity 7.
+    es: |-
+      Las capacidades se guardan como el atributo de arista `capacity` de un `DiGraph`. `nx.maximum_flow(G, q, s)` devuelve el valor
+      del flujo y un diccionario `flow[u][v]`; `nx.minimum_cut(G, q, s)` devuelve la capacidad del corte y la partición $(S, \bar S)$.
+      Ambos valores coinciden, como dice el teorema de flujo máximo y corte mínimo. Un corte mínimo no tiene por qué ser único: aquí
+      tanto $S = \{q\}$ como $S = \{q, a, b\}$ tienen capacidad 7.
+  code: |-
+    import networkx as nx
+
+    G = nx.DiGraph()
+    for u, v, cap in [("q", "a", 4), ("q", "b", 3), ("a", "b", 2), ("a", "s", 2), ("b", "s", 5)]:
+        G.add_edge(u, v, capacity=cap)
+    value, flow = nx.maximum_flow(G, "q", "s")
+    cut_value, (S, S_bar) = nx.minimum_cut(G, "q", "s")
+    print("max flow:", value)
+    print("flow on arcs:", {(u, v): f for u in flow for v, f in flow[u].items() if f > 0})
+    print("min cut:", cut_value, "| q in S:", "q" in S, "| s in S:", "s" in S)
+  expected_output: |-
+    max flow: 7
+    flow on arcs: {('q', 'a'): 4, ('q', 'b'): 3, ('a', 'b'): 2, ('a', 's'): 2, ('b', 's'): 5}
+    min cut: 7 | q in S: True | s in S: False
+task:
+  en: |-
+    Write `max_flow_and_cut(arcs, q, s)`, where `arcs` maps `(u, v)` to the capacity of arc $[u, v]$ (all lower bounds 0).
+    Return `(value, S)`: the maximum flow value and the sorted list of vertices on the source side of a minimum cut.
+  es: |-
+    Escribe `max_flow_and_cut(arcs, q, s)`, donde `arcs` asocia `(u, v)` con la capacidad del arco $[u, v]$ (todas las cotas
+    inferiores son 0). Devuelve `(value, S)`: el valor del flujo máximo y la lista ordenada de los vértices del lado de la fuente
+    de un corte mínimo.
+function:
+  name: max_flow_and_cut
+  signature: 'def max_flow_and_cut(arcs: dict, q, s) -> tuple[float, list]'
+hints:
+  - en: '`for (u, v), cap in arcs.items(): G.add_edge(u, v, capacity=cap)`.'
+    es: '`for (u, v), cap in arcs.items(): G.add_edge(u, v, capacity=cap)`.'
+explore:
+  en: 'Find all minimum cuts of the evacuation network by checking every set $S$ with $q \in S$, $s \notin S$.'
+  es: 'Encuentra todos los cortes mínimos de la red de evacuación revisando cada conjunto $S$ con $q \in S$, $s \notin S$.'

@@ -1,0 +1,527 @@
+slug: modelling-fundamentals
+order: 1
+status: ready
+title:
+  en: Modelling fundamentals
+  es: Fundamentos de modelación
+summary:
+  en: |-
+    How to turn a verbal planning problem into a mathematical optimization model: entities become sets,
+    data become parameters, decisions become variables, the goal becomes the objective and the conditions
+    become constraints. Explicit and implicit (indexed) form, variable types and standard patterns.
+  es: |-
+    Cómo convertir un problema de planificación descrito con palabras en un modelo matemático de
+    optimización: las entidades se vuelven conjuntos, los datos parámetros, las decisiones variables, la
+    meta la función objetivo y las condiciones restricciones. Forma explícita e implícita (indexada), tipos
+    de variables y patrones estándar.
+prerequisites: []
+
+essentials:
+  - en: |-
+      **Five parts.** Problem entities → **sets**; data → **parameters**; decisions → **decision variables**;
+      planning objective → **objective function**; conditions → **constraints**.
+    es: |-
+      **Cinco partes.** Entidades del problema → **conjuntos**; datos → **parámetros**; decisiones →
+      **variables de decisión**; objetivo de planificación → **función objetivo**; condiciones → **restricciones**.
+  - en: |-
+      **Recipe.** Sketch the problem; say in words what is given and what is decided; words → symbols →
+      equations (each constraint in words first); check variable types and patterns; test the model on a tiny example.
+    es: |-
+      **Receta.** Dibujar el problema; decir con palabras qué está dado y qué se decide; palabras → símbolos →
+      ecuaciones (cada restricción primero en palabras); revisar tipos de variables y patrones; probar el modelo
+      con un ejemplo pequeño.
+  - en: |-
+      **Explicit form**: numbers written directly, no sets or parameters needed. **Implicit form**: indexed with
+      sets and parameters; every symbol must be defined. Big problems need the implicit form.
+    es: |-
+      **Forma explícita**: los números se escriben directamente, no hacen falta conjuntos ni parámetros.
+      **Forma implícita**: indexada con conjuntos y parámetros; cada símbolo debe definirse. Los problemas
+      grandes necesitan la forma implícita.
+  - en: |-
+      **Variable types.** Binary $\{0,1\}$ for yes/no decisions, integer $\mathbb{N}$ for counts, continuous
+      $\mathbb{R}_{\ge 0}$ for quantities. Two indices when a quantity links two entities ($x_{ij}$: from $i$ to $j$).
+    es: |-
+      **Tipos de variables.** Binaria $\{0,1\}$ para decisiones sí/no, entera $\mathbb{N}$ para conteos, continua
+      $\mathbb{R}_{\ge 0}$ para cantidades. Dos índices cuando una cantidad relaciona dos entidades ($x_{ij}$: de $i$ a $j$).
+  - en: |-
+      **Exam answer skeleton.** Sets · parameters (name, index, meaning) · variables (name, index, meaning,
+      domain) · objective · each constraint with a one-line meaning · domain line.
+    es: |-
+      **Esqueleto de respuesta de examen.** Conjuntos · parámetros (nombre, índice, significado) · variables
+      (nombre, índice, significado, dominio) · objetivo · cada restricción con su significado en una línea · línea de dominios.
+  - en: |-
+      **Patterns.** Capacity $\sum_i a_{ij} x_i \le c_j$; at most $k$: $\sum_j y_j \le k$; assignment $\sum_j x_{ij} = 1$;
+      linking $x_{ij} \le y_j$; dependency "B only if A": $x_B \le x_A$; mutual exclusion $x_A + x_B \le 1$.
+    es: |-
+      **Patrones.** Capacidad $\sum_i a_{ij} x_i \le c_j$; a lo sumo $k$: $\sum_j y_j \le k$; asignación
+      $\sum_j x_{ij} = 1$; enlace $x_{ij} \le y_j$; dependencia "B solo si A": $x_B \le x_A$; exclusión mutua $x_A + x_B \le 1$.
+
+notation:
+  - id: set-element
+    symbol: 'i \in P'
+    read: { en: "i in P", es: "i en P" }
+    meaning:
+      en: The index $i$ runs over the elements of the set $P$.
+      es: El índice $i$ recorre los elementos del conjunto $P$.
+    example:
+      en: '$P = \{A, B\}$ (products): $x_i,\ i \in P$ means $x_A$ and $x_B$.'
+      es: '$P = \{A, B\}$ (productos): $x_i,\ i \in P$ significa $x_A$ y $x_B$.'
+    distractors: ['P \in i', 'i \subseteq P', 'i \notin P']
+  - id: sum-index
+    symbol: '\sum_{i \in P} p_i\, x_i'
+    read: { en: "sum over i in P of p i times x i", es: "suma sobre i en P de p i por x i" }
+    meaning:
+      en: Adds $p_i x_i$ for every element $i$ of $P$; typical total profit or total cost.
+      es: Suma $p_i x_i$ para cada elemento $i$ de $P$; típico beneficio total o costo total.
+    example:
+      en: 'With $P = \{A, B\}$: $p_A x_A + p_B x_B$.'
+      es: 'Con $P = \{A, B\}$: $p_A x_A + p_B x_B$.'
+    distractors: ['\sum_{i \in P} p_i + x_i', '\prod_{i \in P} p_i\, x_i', '\sum_{P} p\, x']
+  - id: forall
+    symbol: '\forall j \in M'
+    read: { en: "for all j in M", es: "para todo j en M" }
+    meaning:
+      en: The constraint is written once but holds for every element of $M$ (one constraint per $j$).
+      es: La restricción se escribe una vez pero vale para cada elemento de $M$ (una restricción por cada $j$).
+    example:
+      en: '$\sum_{i \in P} t_{ij} x_i \le c_j \quad \forall j \in M$ is one capacity constraint per machine.'
+      es: '$\sum_{i \in P} t_{ij} x_i \le c_j \quad \forall j \in M$ es una restricción de capacidad por máquina.'
+    distractors: ['\exists j \in M', '\sum_{j \in M}', '\forall i \in M']
+  - id: domain-natural
+    symbol: 'x_i \in \mathbb{N}'
+    read: { en: "x i is a natural number", es: "x i es un número natural" }
+    meaning:
+      en: Integer, non-negative variable (counts such as batches or vehicles).
+      es: Variable entera no negativa (conteos como lotes o vehículos).
+    example:
+      en: 'Number of batches roasted.'
+      es: 'Número de lotes tostados.'
+    distractors: ['x_i \in \mathbb{R}', 'x_i \in \{0,1\}', 'x_i \le \mathbb{N}']
+  - id: domain-binary
+    symbol: 'y_j \in \{0, 1\}'
+    read: { en: "y j is zero or one", es: "y j es cero o uno" }
+    meaning:
+      en: Binary variable for a yes/no decision ($y_j = 1$ if $j$ is chosen).
+      es: Variable binaria para una decisión sí/no ($y_j = 1$ si se elige $j$).
+    example:
+      en: '$y_j = 1$ if project $j$ is funded.'
+      es: '$y_j = 1$ si se financia el proyecto $j$.'
+    distractors: ['y_j \in [0, 1]', 'y_j \in \{1, 2\}', 'y_j \ge 1']
+  - id: implicit-model
+    symbol: '\max \sum_{i \in P} p_i x_i \ \text{s.t.}\ \sum_{i \in P} t_{ij} x_i \le c_j \ \forall j \in M,\ x_i \in \mathbb{N}\ \forall i \in P'
+    read: { en: "maximise total profit subject to one capacity constraint per resource, integer variables", es: "maximizar el beneficio total sujeto a una restricción de capacidad por recurso, variables enteras" }
+    meaning:
+      en: The implicit (indexed) production model; valid for any number of products and resources.
+      es: El modelo de producción implícito (indexado); válido para cualquier número de productos y recursos.
+    distractors: ['\max \sum_{j \in M} p_j x_j \ \text{s.t.}\ \sum_{i \in P} t_{ij} x_i \le c_j \ \forall i \in P', '\max \sum_{i \in P} p_i x_i \ \text{s.t.}\ \sum_{i \in P} t_{ij} x_i \ge c_j \ \forall j \in M']
+
+algorithms:
+  - id: modelling-recipe
+    name: { en: From words to a model, es: De las palabras al modelo }
+    input:
+      en: A verbal description of a planning problem.
+      es: Una descripción verbal de un problema de planificación.
+    steps:
+      - en: 'Visualise: sketch entities, flows or a network.'
+        es: 'Visualizar: dibujar entidades, flujos o una red.'
+      - en: 'Say in words: entities, data, decisions, objective, conditions.'
+        es: 'Decir con palabras: entidades, datos, decisiones, objetivo, condiciones.'
+      - en: 'Words to symbols: sets, parameters, decision variables with meaning and domain.'
+        es: 'Palabras a símbolos: conjuntos, parámetros, variables de decisión con significado y dominio.'
+      - en: 'Symbols to equations: objective, then each constraint (first in words), then the domain line.'
+        es: 'Símbolos a ecuaciones: objetivo, luego cada restricción (primero en palabras), luego la línea de dominios.'
+      - en: 'Check patterns and variable types; test the model on a tiny instance.'
+        es: 'Revisar patrones y tipos de variables; probar el modelo con una instancia pequeña.'
+    stop:
+      en: Every symbol is defined, every constraint has a meaning, and the tiny test behaves as expected.
+      es: Cada símbolo está definido, cada restricción tiene un significado y la prueba pequeña se comporta como se espera.
+    pitfalls:
+      - en: Using a symbol that was never defined (in the implicit form).
+        es: Usar un símbolo que nunca se definió (en la forma implícita).
+      - en: Forgetting the domain of the variables.
+        es: Olvidar el dominio de las variables.
+      - en: Writing a constraint for one element only instead of "for all".
+        es: Escribir una restricción solo para un elemento en lugar de "para todo".
+
+worked_examples:
+  - id: we-ferry-mix
+    title:
+      en: A ferry loading plan, explicit and implicit
+      es: Plan de carga de un ferry, forma explícita e implícita
+    intro:
+      en: |-
+        A ferry carries cars and vans. A car uses 5 m of lane length and 1 deck crew minute, a van 8 m and 3 minutes.
+        Available: 200 m of lane and 60 crew minutes. Ticket revenue: 40 per car, 90 per van. How many of each
+        should be loaded to maximise revenue?
+      es: |-
+        Un ferry transporta autos y furgonetas. Un auto ocupa 5 m de carril y 1 minuto de tripulación, una
+        furgoneta 8 m y 3 minutos. Disponible: 200 m de carril y 60 minutos de tripulación. Ingreso por billete:
+        40 por auto, 90 por furgoneta. ¿Cuántos de cada tipo deben cargarse para maximizar el ingreso?
+    steps:
+      - title: { en: In words, es: En palabras }
+        text:
+          en: 'Entities: vehicle types, resources (lane, crew). Data: revenue, usage, availability. Decision: how many of each type. Objective: maximise revenue. Conditions: usage of each resource within its availability; whole vehicles.'
+          es: 'Entidades: tipos de vehículo, recursos (carril, tripulación). Datos: ingreso, consumo, disponibilidad. Decisión: cuántos de cada tipo. Objetivo: maximizar el ingreso. Condiciones: el consumo de cada recurso dentro de su disponibilidad; vehículos enteros.'
+      - title: { en: Explicit form, es: Forma explícita }
+        text:
+          en: |-
+            $$
+            \begin{aligned}
+            \max\ & 40 x_{car} + 90 x_{van} \\
+            \text{s.t.}\ & 5 x_{car} + 8 x_{van} \le 200 && \text{(lane)} \\
+            & x_{car} + 3 x_{van} \le 60 && \text{(crew)} \\
+            & x_{car}, x_{van} \in \mathbb{N}
+            \end{aligned}
+            $$
+          es: |-
+            $$
+            \begin{aligned}
+            \max\ & 40 x_{car} + 90 x_{van} \\
+            \text{s.t.}\ & 5 x_{car} + 8 x_{van} \le 200 && \text{(carril)} \\
+            & x_{car} + 3 x_{van} \le 60 && \text{(tripulación)} \\
+            & x_{car}, x_{van} \in \mathbb{N}
+            \end{aligned}
+            $$
+      - title: { en: Implicit form, es: Forma implícita }
+        text:
+          en: |-
+            Sets $P$ (vehicle types), $M$ (resources); parameters $p_i$ revenue of type $i$, $t_{ij}$ use of resource $j$ by type $i$, $c_j$ availability of $j$; variable $x_i$ number of vehicles of type $i$.
+            $$
+            \max \sum_{i \in P} p_i x_i \quad \text{s.t.} \quad \sum_{i \in P} t_{ij} x_i \le c_j \ \ \forall j \in M, \qquad x_i \in \mathbb{N} \ \ \forall i \in P
+            $$
+          es: |-
+            Conjuntos $P$ (tipos de vehículo), $M$ (recursos); parámetros $p_i$ ingreso del tipo $i$, $t_{ij}$ consumo del recurso $j$ por el tipo $i$, $c_j$ disponibilidad de $j$; variable $x_i$ número de vehículos del tipo $i$.
+            $$
+            \max \sum_{i \in P} p_i x_i \quad \text{s.t.} \quad \sum_{i \in P} t_{ij} x_i \le c_j \ \ \forall j \in M, \qquad x_i \in \mathbb{N} \ \ \forall i \in P
+            $$
+      - title: { en: Tiny test, es: Prueba pequeña }
+        text:
+          en: '$x = (24, 12)$ uses $5 \cdot 24 + 8 \cdot 12 = 216 > 200$ m: infeasible, the lane constraint catches it. $x = (24, 10)$ uses 200 m and 54 minutes: feasible, revenue 1860.'
+          es: '$x = (24, 12)$ usa $5 \cdot 24 + 8 \cdot 12 = 216 > 200$ m: infactible, la restricción de carril lo detecta. $x = (24, 10)$ usa 200 m y 54 minutos: factible, ingreso 1860.'
+    result:
+      en: The same implicit model works for any number of vehicle types and resources; only the data change.
+      es: El mismo modelo implícito sirve para cualquier número de tipos de vehículo y recursos; solo cambian los datos.
+
+exercises:
+  - id: ex-roastery-blends
+    type: formulation
+    level: 1
+    minutes: 6
+    title:
+      en: Coffee roastery with two blends
+      es: Tostadora de café con dos mezclas
+    statement:
+      en: |-
+        A small roastery produces two blends in whole batches. A batch of the house blend needs 3 hours of
+        roasting and 1 hour of packaging; a batch of the espresso blend needs 2 hours of roasting and 2 hours of
+        packaging. This week 24 roasting hours and 16 packaging hours are available. The profit is 50 per batch
+        of house blend and 40 per batch of espresso blend. The roastery wants to maximise its profit.
+      es: |-
+        Una pequeña tostadora produce dos mezclas en lotes enteros. Un lote de la mezcla de la casa necesita 3
+        horas de tostado y 1 hora de empaque; un lote de la mezcla espresso necesita 2 horas de tostado y 2 horas
+        de empaque. Esta semana hay 24 horas de tostado y 16 horas de empaque disponibles. El beneficio es 50 por
+        lote de mezcla de la casa y 40 por lote de espresso. La tostadora quiere maximizar su beneficio.
+    parts:
+      - id: a
+        prompt:
+          en: Describe in words the entities, data, decisions, objective and conditions.
+          es: Describe con palabras las entidades, los datos, las decisiones, el objetivo y las condiciones.
+        answer:
+          kind: self_check
+          rubric:
+            - { en: 'Entities: the two blends and the two resources (roasting, packaging).', es: 'Entidades: las dos mezclas y los dos recursos (tostado, empaque).' }
+            - { en: 'Data: profit per batch, hours per batch in each phase, available hours.', es: 'Datos: beneficio por lote, horas por lote en cada fase, horas disponibles.' }
+            - { en: 'Decision: number of batches of each blend.', es: 'Decisión: número de lotes de cada mezcla.' }
+            - { en: 'Objective: maximise total profit; conditions: hours within availability, whole batches.', es: 'Objetivo: maximizar el beneficio total; condiciones: horas dentro de la disponibilidad, lotes enteros.' }
+        solution:
+          key: { en: 'Two decisions (batches per blend), two capacity conditions, integer batches.', es: 'Dos decisiones (lotes por mezcla), dos condiciones de capacidad, lotes enteros.' }
+          full: { en: 'See the rubric; every item must be named.', es: 'Ver la rúbrica; cada elemento debe nombrarse.' }
+      - id: b
+        prompt:
+          en: Write the model in explicit form.
+          es: Escribe el modelo en forma explícita.
+        answer:
+          kind: self_check
+          rubric:
+            - { en: 'Variables $x_H, x_E$ defined in words (batches of house / espresso blend).', es: 'Variables $x_H, x_E$ definidas con palabras (lotes de mezcla de la casa / espresso).' }
+            - { en: 'Objective $\max 50 x_H + 40 x_E$.', es: 'Objetivo $\max 50 x_H + 40 x_E$.' }
+            - { en: 'Roasting $3 x_H + 2 x_E \le 24$ and packaging $x_H + 2 x_E \le 16$.', es: 'Tostado $3 x_H + 2 x_E \le 24$ y empaque $x_H + 2 x_E \le 16$.' }
+            - { en: 'Domain $x_H, x_E \in \mathbb{N}$.', es: 'Dominio $x_H, x_E \in \mathbb{N}$.' }
+        solution:
+          key:
+            en: |-
+              $$
+              \max\ 50 x_H + 40 x_E \quad \text{s.t.}\quad 3 x_H + 2 x_E \le 24,\ \ x_H + 2 x_E \le 16,\ \ x_H, x_E \in \mathbb{N}
+              $$
+            es: |-
+              $$
+              \max\ 50 x_H + 40 x_E \quad \text{s.t.}\quad 3 x_H + 2 x_E \le 24,\ \ x_H + 2 x_E \le 16,\ \ x_H, x_E \in \mathbb{N}
+              $$
+          full:
+            en: 'One constraint per resource; the profit coefficients appear only in the objective.'
+            es: 'Una restricción por recurso; los coeficientes de beneficio solo aparecen en el objetivo.'
+      - id: c
+        prompt:
+          en: 'Solve the model (for example graphically or by checking the corners). What is the maximum profit?'
+          es: 'Resuelve el modelo (por ejemplo gráficamente o revisando las esquinas). ¿Cuál es el beneficio máximo?'
+        answer:
+          kind: number
+          value: 440
+        hints:
+          - { en: 'Intersect the two capacity lines.', es: 'Interseca las dos rectas de capacidad.' }
+        solution:
+          key: { en: '440 with 4 batches of house blend and 6 of espresso.', es: '440 con 4 lotes de mezcla de la casa y 6 de espresso.' }
+          full:
+            en: 'Corners: $(8, 0)$ gives 400, $(0, 8)$ gives 320, the intersection of $3x_H + 2x_E = 24$ and $x_H + 2x_E = 16$ is $(4, 6)$ with $200 + 240 = 440$. It is integer, so it is also optimal with $x \in \mathbb{N}$.'
+            es: 'Esquinas: $(8, 0)$ da 400, $(0, 8)$ da 320, la intersección de $3x_H + 2x_E = 24$ y $x_H + 2x_E = 16$ es $(4, 6)$ con $200 + 240 = 440$. Es entera, así que también es óptima con $x \in \mathbb{N}$.'
+    why:
+      prompt:
+        en: |-
+          (i) Why is $x \in \mathbb{N}$ the right domain here, and what could a solver return without it?
+          (ii) What happens to the model if the packaging constraint is removed?
+        es: |-
+          (i) ¿Por qué $x \in \mathbb{N}$ es el dominio correcto aquí, y qué podría devolver un solver sin él?
+          (ii) ¿Qué le pasa al modelo si se elimina la restricción de empaque?
+      answer:
+        en: |-
+          (i) Batches are whole units. Without a domain a solver treats the variables as real numbers and may also
+          allow negative values; here the LP optimum happens to be integer, but in general it is not.
+          (ii) Only roasting limits production: the best corner becomes $(8, 0)$ or $(0, 12)$; $(0, 12)$ gives 480,
+          so the plan would need 24 packaging hours that do not exist. The removed constraint was binding.
+        es: |-
+          (i) Los lotes son unidades enteras. Sin dominio, un solver trata las variables como números reales y
+          puede permitir incluso valores negativos; aquí el óptimo del LP resulta entero, pero en general no lo es.
+          (ii) Solo el tostado limita la producción: la mejor esquina pasa a ser $(8, 0)$ o $(0, 12)$; $(0, 12)$ da
+          480, así que el plan necesitaría 24 horas de empaque que no existen. La restricción eliminada era activa.
+
+  - id: ex-print-shop-implicit
+    type: formulation
+    level: 2
+    minutes: 8
+    title:
+      en: A print shop in implicit form
+      es: Una imprenta en forma implícita
+    statement:
+      en: |-
+        A print shop makes several products (posters, flyers, booklets, …) on several machines (printer, cutter,
+        binder, …). Product $i$ earns a margin per unit and needs a known number of minutes on each machine $j$;
+        machine $j$ has a known number of minutes per week. Each product also has a maximum weekly demand.
+        The shop wants to maximise the total margin. The numbers are not given: write the model implicitly.
+      es: |-
+        Una imprenta fabrica varios productos (pósters, volantes, folletos, …) en varias máquinas (impresora,
+        cortadora, encuadernadora, …). El producto $i$ deja un margen por unidad y necesita un número conocido de
+        minutos en cada máquina $j$; la máquina $j$ tiene un número conocido de minutos por semana. Cada producto
+        tiene además una demanda semanal máxima. La imprenta quiere maximizar el margen total. No se dan números:
+        escribe el modelo de forma implícita.
+    parts:
+      - id: a
+        prompt:
+          en: Define sets, parameters and decision variables, then give the objective, the constraints and the domains.
+          es: Define conjuntos, parámetros y variables de decisión; luego da el objetivo, las restricciones y los dominios.
+        answer:
+          kind: self_check
+          rubric:
+            - { en: 'Sets $P$ (products) and $M$ (machines).', es: 'Conjuntos $P$ (productos) y $M$ (máquinas).' }
+            - { en: 'Parameters $m_i$ (margin), $t_{ij}$ (minutes of product $i$ on machine $j$), $c_j$ (minutes available), $D_i$ (maximum demand), each with its index set.', es: 'Parámetros $m_i$ (margen), $t_{ij}$ (minutos del producto $i$ en la máquina $j$), $c_j$ (minutos disponibles), $D_i$ (demanda máxima), cada uno con su conjunto de índices.' }
+            - { en: 'Variable $x_i$, $i \in P$: units of product $i$ per week, $x_i \in \mathbb{N}$.', es: 'Variable $x_i$, $i \in P$: unidades del producto $i$ por semana, $x_i \in \mathbb{N}$.' }
+            - { en: 'Objective $\max \sum_{i \in P} m_i x_i$.', es: 'Objetivo $\max \sum_{i \in P} m_i x_i$.' }
+            - { en: 'Capacity $\sum_{i \in P} t_{ij} x_i \le c_j \ \forall j \in M$.', es: 'Capacidad $\sum_{i \in P} t_{ij} x_i \le c_j \ \forall j \in M$.' }
+            - { en: 'Demand $x_i \le D_i \ \forall i \in P$.', es: 'Demanda $x_i \le D_i \ \forall i \in P$.' }
+        solution:
+          key:
+            en: |-
+              $$
+              \begin{aligned}
+              \max\ & \sum_{i \in P} m_i x_i \\
+              \text{s.t.}\ & \sum_{i \in P} t_{ij} x_i \le c_j && \forall j \in M \\
+              & x_i \le D_i && \forall i \in P \\
+              & x_i \in \mathbb{N} && \forall i \in P
+              \end{aligned}
+              $$
+            es: |-
+              $$
+              \begin{aligned}
+              \max\ & \sum_{i \in P} m_i x_i \\
+              \text{s.t.}\ & \sum_{i \in P} t_{ij} x_i \le c_j && \forall j \in M \\
+              & x_i \le D_i && \forall i \in P \\
+              & x_i \in \mathbb{N} && \forall i \in P
+              \end{aligned}
+              $$
+          full:
+            en: 'Capacity: the minutes used on machine $j$ by all products do not exceed its availability. Demand: no product is made beyond what can be sold.'
+            es: 'Capacidad: los minutos que usan todos los productos en la máquina $j$ no superan su disponibilidad. Demanda: ningún producto se fabrica por encima de lo que se puede vender.'
+      - id: b
+        prompt:
+          en: 'With 4 products and 3 machines, how many constraints does your model have, not counting the domain line?'
+          es: 'Con 4 productos y 3 máquinas, ¿cuántas restricciones tiene tu modelo, sin contar la línea de dominios?'
+        answer:
+          kind: number
+          value: 7
+        solution:
+          key: { en: '$|M| + |P| = 3 + 4 = 7$.', es: '$|M| + |P| = 3 + 4 = 7$.' }
+          full: { en: 'One capacity constraint per machine, one demand constraint per product.', es: 'Una restricción de capacidad por máquina, una de demanda por producto.' }
+      - id: c
+        prompt:
+          en: 'Which index does the sum in the capacity constraint run over?'
+          es: '¿Sobre qué índice corre la suma de la restricción de capacidad?'
+        answer:
+          kind: choice
+          options:
+            - { en: 'Over the products $i \in P$, once for every machine $j$', es: 'Sobre los productos $i \in P$, una vez por cada máquina $j$' }
+            - { en: 'Over the machines $j \in M$, once for every product $i$', es: 'Sobre las máquinas $j \in M$, una vez por cada producto $i$' }
+            - { en: 'Over both $i$ and $j$ in a single constraint', es: 'Sobre $i$ y $j$ en una sola restricción' }
+          value: 0
+        solution:
+          key: { en: 'Over $i \in P$, for each $j \in M$.', es: 'Sobre $i \in P$, para cada $j \in M$.' }
+          full: { en: 'A machine collects the minutes of all products; the quantifier creates one such constraint per machine.', es: 'Una máquina acumula los minutos de todos los productos; el cuantificador crea una restricción así por máquina.' }
+    why:
+      prompt:
+        en: 'Why is the implicit form needed for realistic problems, and why must every set and parameter be defined in it but not in the explicit form?'
+        es: '¿Por qué se necesita la forma implícita en problemas realistas, y por qué en ella hay que definir cada conjunto y parámetro y en la explícita no?'
+      answer:
+        en: |-
+          With hundreds of products and machines the explicit form would need hundreds of written constraints; the
+          implicit form writes each constraint type once with a quantifier and stays the same when the data change.
+          In the explicit form the numbers carry their own meaning, while in the implicit form the symbols are the only
+          carriers of meaning, so a reader cannot understand an undefined symbol.
+        es: |-
+          Con cientos de productos y máquinas, la forma explícita necesitaría cientos de restricciones escritas; la
+          forma implícita escribe cada tipo de restricción una vez con un cuantificador y no cambia cuando cambian
+          los datos. En la forma explícita los números llevan su propio significado, mientras que en la implícita los
+          símbolos son lo único que lo transmite, así que un lector no puede entender un símbolo no definido.
+
+  - id: ex-municipal-projects
+    type: formulation
+    level: 3
+    minutes: 10
+    title:
+      en: Selecting municipal projects
+      es: Selección de proyectos municipales
+    statement:
+      en: |-
+        A town can fund five projects. Cost (in 100,000 EUR) and benefit score:
+
+        | Project | 1 | 2 | 3 | 4 | 5 |
+        |---|---|---|---|---|---|
+        | Cost | 4 | 3 | 5 | 6 | 2 |
+        | Benefit | 7 | 5 | 9 | 12 | 3 |
+
+        The budget is 12. At most 3 projects can be managed. Project 4 (a bike-sharing system) can only be
+        funded if project 2 (the bike lanes) is funded. Projects 1 and 3 use the same plot of land, so at most one
+        of them can be chosen. The town maximises the total benefit.
+      es: |-
+        Un municipio puede financiar cinco proyectos. Costo (en 100.000 EUR) y puntaje de beneficio:
+
+        | Proyecto | 1 | 2 | 3 | 4 | 5 |
+        |---|---|---|---|---|---|
+        | Costo | 4 | 3 | 5 | 6 | 2 |
+        | Beneficio | 7 | 5 | 9 | 12 | 3 |
+
+        El presupuesto es 12. Se pueden gestionar a lo sumo 3 proyectos. El proyecto 4 (un sistema de bicicletas
+        compartidas) solo puede financiarse si se financia el proyecto 2 (los carriles bici). Los proyectos 1 y 3
+        usan el mismo terreno, así que se puede elegir a lo sumo uno de ellos. El municipio maximiza el beneficio total.
+    parts:
+      - id: a
+        prompt:
+          en: Formulate the model (explicit or implicit). Give each constraint a one-line meaning.
+          es: Formula el modelo (explícito o implícito). Da a cada restricción un significado en una línea.
+        answer:
+          kind: self_check
+          rubric:
+            - { en: 'Binary $y_j \in \{0,1\}$: 1 if project $j$ is funded.', es: 'Binaria $y_j \in \{0,1\}$: 1 si se financia el proyecto $j$.' }
+            - { en: 'Objective $\max 7y_1 + 5y_2 + 9y_3 + 12y_4 + 3y_5$.', es: 'Objetivo $\max 7y_1 + 5y_2 + 9y_3 + 12y_4 + 3y_5$.' }
+            - { en: 'Budget $4y_1 + 3y_2 + 5y_3 + 6y_4 + 2y_5 \le 12$.', es: 'Presupuesto $4y_1 + 3y_2 + 5y_3 + 6y_4 + 2y_5 \le 12$.' }
+            - { en: 'At most three $\sum_j y_j \le 3$.', es: 'A lo sumo tres $\sum_j y_j \le 3$.' }
+            - { en: 'Dependency $y_4 \le y_2$.', es: 'Dependencia $y_4 \le y_2$.' }
+            - { en: 'Exclusion $y_1 + y_3 \le 1$.', es: 'Exclusión $y_1 + y_3 \le 1$.' }
+        solution:
+          key:
+            en: |-
+              $$
+              \begin{aligned}
+              \max\ & 7y_1 + 5y_2 + 9y_3 + 12y_4 + 3y_5 \\
+              \text{s.t.}\ & 4y_1 + 3y_2 + 5y_3 + 6y_4 + 2y_5 \le 12 && \text{(budget)} \\
+              & y_1 + y_2 + y_3 + y_4 + y_5 \le 3 && \text{(at most three)} \\
+              & y_4 \le y_2 && \text{(4 only with 2)} \\
+              & y_1 + y_3 \le 1 && \text{(same plot)} \\
+              & y_j \in \{0,1\} && j = 1, \dots, 5
+              \end{aligned}
+              $$
+            es: |-
+              $$
+              \begin{aligned}
+              \max\ & 7y_1 + 5y_2 + 9y_3 + 12y_4 + 3y_5 \\
+              \text{s.t.}\ & 4y_1 + 3y_2 + 5y_3 + 6y_4 + 2y_5 \le 12 && \text{(presupuesto)} \\
+              & y_1 + y_2 + y_3 + y_4 + y_5 \le 3 && \text{(a lo sumo tres)} \\
+              & y_4 \le y_2 && \text{(4 solo con 2)} \\
+              & y_1 + y_3 \le 1 && \text{(mismo terreno)} \\
+              & y_j \in \{0,1\} && j = 1, \dots, 5
+              \end{aligned}
+              $$
+          full:
+            en: 'Implicit version: set $J$, cost $c_j$, benefit $b_j$, budget $B$, limit $k$: $\max \sum_{j \in J} b_j y_j$ s.t. $\sum_{j \in J} c_j y_j \le B$, $\sum_{j \in J} y_j \le k$, plus the two logical constraints.'
+            es: 'Versión implícita: conjunto $J$, costo $c_j$, beneficio $b_j$, presupuesto $B$, límite $k$: $\max \sum_{j \in J} b_j y_j$ s.t. $\sum_{j \in J} c_j y_j \le B$, $\sum_{j \in J} y_j \le k$, más las dos restricciones lógicas.'
+      - id: b
+        prompt:
+          en: 'Find the optimal benefit (enumerate the feasible selections).'
+          es: 'Encuentra el beneficio óptimo (enumera las selecciones factibles).'
+        answer:
+          kind: number
+          value: 20
+        solution:
+          key: { en: '20 with projects $\{2, 4, 5\}$ (cost 11).', es: '20 con los proyectos $\{2, 4, 5\}$ (costo 11).' }
+          full:
+            en: 'Project 4 has the best benefit; with it, 2 is required (cost 9 so far). The remaining budget 3 allows only project 5 (cost 2): benefit $5 + 12 + 3 = 20$. Without 4 the best selections reach 17 (for example $\{2, 3, 5\}$).'
+            es: 'El proyecto 4 tiene el mejor beneficio; con él se requiere el 2 (costo 9 hasta ahora). El presupuesto restante 3 solo permite el proyecto 5 (costo 2): beneficio $5 + 12 + 3 = 20$. Sin el 4 las mejores selecciones llegan a 17 (por ejemplo $\{2, 3, 5\}$).'
+      - id: c
+        prompt:
+          en: 'Drop only the dependency constraint. What is the optimal benefit now?'
+          es: 'Elimina solo la restricción de dependencia. ¿Cuál es ahora el beneficio óptimo?'
+        answer:
+          kind: number
+          value: 22
+        solution:
+          key: { en: '22 with $\{1, 4, 5\}$: project 4 without the bike lanes.', es: '22 con $\{1, 4, 5\}$: el proyecto 4 sin los carriles bici.' }
+          full: { en: 'Cost $4 + 6 + 2 = 12$, benefit $7 + 12 + 3 = 22$; this plan is not acceptable in reality, which is why the constraint is needed.', es: 'Costo $4 + 6 + 2 = 12$, beneficio $7 + 12 + 3 = 22$; este plan no es aceptable en la realidad, por eso se necesita la restricción.' }
+    why:
+      prompt:
+        en: 'Why does $y_4 \le y_2$ express "4 only if 2"? Check all four combinations of $(y_2, y_4)$. Why would $y_4 = y_2$ be wrong?'
+        es: '¿Por qué $y_4 \le y_2$ expresa "4 solo si 2"? Revisa las cuatro combinaciones de $(y_2, y_4)$. ¿Por qué sería incorrecto $y_4 = y_2$?'
+      answer:
+        en: |-
+          $(0,0)$, $(1,0)$ and $(1,1)$ satisfy $y_4 \le y_2$; only $(y_2, y_4) = (0, 1)$, funding 4 without 2, violates
+          it, which is exactly the forbidden case. $y_4 = y_2$ would also forbid $(1, 0)$, funding the bike lanes without
+          the bike-sharing system, which the statement allows: the equation is too strong.
+        es: |-
+          $(0,0)$, $(1,0)$ y $(1,1)$ cumplen $y_4 \le y_2$; solo $(y_2, y_4) = (0, 1)$, financiar 4 sin 2, la viola, que es
+          exactamente el caso prohibido. $y_4 = y_2$ prohibiría también $(1, 0)$, financiar los carriles sin el sistema de
+          bicicletas, lo que el enunciado permite: la ecuación es demasiado fuerte.
+
+flashcards:
+  - id: fc-five-parts
+    front: { en: 'Five parts of a model and their real-world counterparts', es: 'Cinco partes de un modelo y su equivalente en el problema real' }
+    back: { en: 'Entities → sets; data → parameters; decisions → variables; goal → objective; conditions → constraints.', es: 'Entidades → conjuntos; datos → parámetros; decisiones → variables; meta → objetivo; condiciones → restricciones.' }
+  - id: fc-param-vs-var
+    front: { en: 'Parameter versus decision variable', es: 'Parámetro versus variable de decisión' }
+    back: { en: 'A parameter has a known value; a variable has an unknown value but a known domain. Only variables need a domain.', es: 'Un parámetro tiene un valor conocido; una variable tiene un valor desconocido pero un dominio conocido. Solo las variables necesitan dominio.' }
+  - id: fc-two-indices
+    front: { en: 'When does a variable need two indices?', es: '¿Cuándo necesita una variable dos índices?' }
+    back: { en: 'When the quantity links two entities, e.g. $x_{ij}$ from $i$ to $j$, product $i$ on machine $j$.', es: 'Cuando la cantidad relaciona dos entidades, p. ej. $x_{ij}$ de $i$ a $j$, producto $i$ en la máquina $j$.' }
+  - id: fc-dependency
+    front: { en: '"B only if A" with binary variables', es: '"B solo si A" con variables binarias' }
+    back: { en: '$y_B \le y_A$.', es: '$y_B \le y_A$.' }
+  - id: fc-explicit-implicit
+    front: { en: 'Explicit versus implicit form', es: 'Forma explícita versus implícita' }
+    back: { en: 'Explicit: numbers in the model. Implicit: sets and parameters, every symbol defined; needed for large problems.', es: 'Explícita: números en el modelo. Implícita: conjuntos y parámetros, cada símbolo definido; necesaria para problemas grandes.' }
+
+mistakes:
+  - en: Using symbols in the implicit form without defining them.
+    es: Usar símbolos en la forma implícita sin definirlos.
+  - en: Forgetting the domain line ($x \in \mathbb{N}$, $y \in \{0,1\}$, $x \ge 0$).
+    es: Olvidar la línea de dominios ($x \in \mathbb{N}$, $y \in \{0,1\}$, $x \ge 0$).
+  - en: Writing the quantifier over the wrong index (summing and quantifying over the same set).
+    es: Escribir el cuantificador sobre el índice equivocado (sumar y cuantificar sobre el mismo conjunto).
+  - en: Modelling "B only if A" as an equation $y_A = y_B$.
+    es: Modelar "B solo si A" como una ecuación $y_A = y_B$.
+  - en: Treating data as decision variables (or the reverse).
+    es: Tratar datos como variables de decisión (o al revés).

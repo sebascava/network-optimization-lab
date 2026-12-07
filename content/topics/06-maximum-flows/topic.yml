@@ -1,0 +1,518 @@
+slug: maximum-flows
+order: 6
+status: ready
+title:
+  en: Maximum flows
+  es: Flujos máximos
+summary:
+  en: |-
+    How much can be sent from a source to a sink through a network with arc capacities: the LP model with a
+    return arc and lower and upper bounds, flow-augmenting semi-paths, the Ford-Fulkerson labelling algorithm and the
+    max-flow min-cut theorem.
+  es: |-
+    Cuánto se puede enviar de una fuente a un sumidero a través de una red con capacidades en los arcos: el modelo LP con
+    arco de retorno y cotas inferiores y superiores, los semicaminos de aumento, el algoritmo de etiquetado de
+    Ford-Fulkerson y el teorema de flujo máximo y corte mínimo.
+prerequisites: [networks-and-trees]
+
+essentials:
+  - en: |-
+      **Data.** Directed network $G = (V, E)$, source $q$, sink $s$, bounds $0 \le l_{ij} \le u_{ij}$ on every arc $[i, j]$;
+      decision $x_{ij}$ = flow on $[i, j]$. A **return arc** $[s, q]$ with bounds $(0, \infty)$ carries the flow value $x_{sq}$.
+    es: |-
+      **Datos.** Red dirigida $G = (V, E)$, fuente $q$, sumidero $s$, cotas $0 \le l_{ij} \le u_{ij}$ en cada arco $[i, j]$;
+      decisión $x_{ij}$ = flujo en $[i, j]$. Un **arco de retorno** $[s, q]$ con cotas $(0, \infty)$ lleva el valor del flujo $x_{sq}$.
+  - en: |-
+      **Model.** $\max x_{sq}$ s.t. $\sum_{k \in P(i)} x_{ki} - \sum_{j \in \mathrm{Su}(i)} x_{ij} = 0\ \forall i \in V$ (flow conservation),
+      $l_{ij} \le x_{ij} \le u_{ij}\ \forall [i, j] \in E$.
+    es: |-
+      **Modelo.** $\max x_{sq}$ s.t. $\sum_{k \in P(i)} x_{ki} - \sum_{j \in \mathrm{Su}(i)} x_{ij} = 0\ \forall i \in V$ (conservación de flujo),
+      $l_{ij} \le x_{ij} \le u_{ij}\ \forall [i, j] \in E$.
+  - en: |-
+      **Semi-path** from $q$ to $s$: forward arcs can increase by $u_{ij} - x_{ij}$, backward arcs can decrease by $x_{ji} - l_{ji}$.
+      Augment by $\varepsilon$ = the minimum of these amounts. A flow is maximal $\Leftrightarrow$ no augmenting semi-path exists.
+    es: |-
+      **Semicamino** de $q$ a $s$: los arcos hacia adelante pueden aumentar en $u_{ij} - x_{ij}$, los arcos hacia atrás pueden
+      disminuir en $x_{ji} - l_{ji}$. Se aumenta en $\varepsilon$ = el mínimo de esas cantidades. Un flujo es máximo $\Leftrightarrow$ no existe semicamino de aumento.
+  - en: |-
+      **Labels.** $q$: $(s^+, \infty)$. Forward arc $[i, j]$ with $x_{ij} < u_{ij}$: label $j$ with $(i^+, \min\{\varepsilon_i, u_{ij} - x_{ij}\})$.
+      Backward arc $[j, i]$ with $x_{ji} > l_{ji}$: label $j$ with $(i^-, \min\{\varepsilon_i, x_{ji} - l_{ji}\})$. When $s$ is labelled: trace back,
+      augment by $\varepsilon_s$, erase labels, repeat. No labelled vertex left to scan: stop.
+    es: |-
+      **Etiquetas.** $q$: $(s^+, \infty)$. Arco hacia adelante $[i, j]$ con $x_{ij} < u_{ij}$: etiquetar $j$ con $(i^+, \min\{\varepsilon_i, u_{ij} - x_{ij}\})$.
+      Arco hacia atrás $[j, i]$ con $x_{ji} > l_{ji}$: etiquetar $j$ con $(i^-, \min\{\varepsilon_i, x_{ji} - l_{ji}\})$. Cuando $s$ queda etiquetado:
+      rastrear hacia atrás, aumentar en $\varepsilon_s$, borrar etiquetas, repetir. Sin vértices etiquetados por revisar: parar.
+  - en: |-
+      **Cut** $(S, \bar S)$ with $q \in S$, $s \in \bar S$: $c(S, \bar S) = \sum_{i \in S,\, j \in \bar S} u_{ij} - \sum_{i \in \bar S,\, j \in S} l_{ij}$.
+      Every flow value $\le$ every cut capacity; **max flow = min cut**. At the end, the labelled vertices form a minimum cut $S$.
+    es: |-
+      **Corte** $(S, \bar S)$ con $q \in S$, $s \in \bar S$: $c(S, \bar S) = \sum_{i \in S,\, j \in \bar S} u_{ij} - \sum_{i \in \bar S,\, j \in S} l_{ij}$.
+      Todo valor de flujo $\le$ toda capacidad de corte; **flujo máximo = corte mínimo**. Al final, los vértices etiquetados forman un corte mínimo $S$.
+
+notation:
+  - id: bounds
+    symbol: 'l_{ij} \le x_{ij} \le u_{ij}'
+    read: { en: "the flow on arc i j lies between its lower and upper bound", es: "el flujo en el arco i j está entre su cota inferior y su cota superior" }
+    meaning:
+      en: Lower bound (contractual minimum) and upper bound (capacity) of each arc.
+      es: Cota inferior (mínimo contractual) y cota superior (capacidad) de cada arco.
+    distractors: ['u_{ij} \le x_{ij} \le l_{ij}', 'l_{ij} \le x_{ji} \le u_{ij}']
+  - id: conservation
+    symbol: '\sum_{k \in P(i)} x_{ki} - \sum_{j \in \mathrm{Su}(i)} x_{ij} = 0 \quad \forall i \in V'
+    read: { en: "inflow minus outflow equals zero at every vertex", es: "flujo de entrada menos flujo de salida es igual a cero en cada vértice" }
+    meaning:
+      en: Flow conservation; with the return arc it also holds at $q$ and $s$.
+      es: Conservación de flujo; con el arco de retorno vale también en $q$ y $s$.
+    distractors: ['\sum_{k \in \mathrm{Su}(i)} x_{ki} - \sum_{j \in P(i)} x_{ij} = 0 \quad \forall i \in V', '\sum_{k \in P(i)} x_{ki} + \sum_{j \in \mathrm{Su}(i)} x_{ij} = 0 \quad \forall i \in V']
+  - id: return-arc
+    symbol: '\max\ x_{sq}'
+    read: { en: "maximise the flow on the return arc from s to q", es: "maximizar el flujo en el arco de retorno de s a q" }
+    meaning:
+      en: The flow value equals the flow returned from the sink to the source on the artificial arc.
+      es: El valor del flujo es igual al flujo que regresa del sumidero a la fuente por el arco artificial.
+    distractors: ['\max\ x_{qs}', '\max \sum_{[i,j] \in E} x_{ij}']
+  - id: label
+    symbol: '(i^+, \varepsilon_j)\ \text{or}\ (i^-, \varepsilon_j)'
+    read: { en: "label of j: reached from i by a forward (plus) or backward (minus) arc, with augmentation epsilon j", es: "etiqueta de j: alcanzado desde i por un arco hacia adelante (más) o hacia atrás (menos), con aumento épsilon j" }
+    meaning:
+      en: 'Ford-Fulkerson label; $\varepsilon_j$ is the largest possible increase along the semi-path found so far.'
+      es: 'Etiqueta de Ford-Fulkerson; $\varepsilon_j$ es el mayor aumento posible a lo largo del semicamino encontrado hasta ahora.'
+    distractors: ['(\varepsilon_j, i)', '(i^+, u_{ij})']
+  - id: cut-capacity
+    symbol: 'c(S, \bar S) = \sum_{i \in S,\, j \in \bar S} u_{ij} - \sum_{i \in \bar S,\, j \in S} l_{ij}'
+    read: { en: "capacity of the cut: upper bounds of arcs from S to S bar minus lower bounds of arcs back", es: "capacidad del corte: cotas superiores de los arcos de S a S barra menos cotas inferiores de los arcos de vuelta" }
+    meaning:
+      en: Upper bound on every flow value; the minimum cut capacity equals the maximum flow.
+      es: Cota superior de todo valor de flujo; la capacidad del corte mínimo es igual al flujo máximo.
+    distractors: ['c(S, \bar S) = \sum_{i \in S,\, j \in \bar S} u_{ij} + \sum_{i \in \bar S,\, j \in S} u_{ij}', 'c(S, \bar S) = \sum_{i \in S,\, j \in \bar S} l_{ij} - \sum_{i \in \bar S,\, j \in S} u_{ij}']
+
+algorithms:
+  - id: ford-fulkerson
+    name: { en: Ford-Fulkerson labelling algorithm, es: Algoritmo de etiquetado de Ford-Fulkerson }
+    input:
+      en: 'A feasible start flow $x$ (often $x = 0$ when all $l_{ij} = 0$).'
+      es: 'Un flujo inicial factible $x$ (a menudo $x = 0$ cuando todos los $l_{ij} = 0$).'
+    steps:
+      - en: 'Label $q$ with $(s^+, \infty)$.'
+        es: 'Etiquetar $q$ con $(s^+, \infty)$.'
+      - en: 'Scan a labelled, unscanned vertex $i$: label every unlabelled $j$ reachable by a forward arc with $x_{ij} < u_{ij}$ or a backward arc $[j, i]$ with $x_{ji} > l_{ji}$.'
+        es: 'Revisar un vértice $i$ etiquetado y no revisado: etiquetar cada $j$ no etiquetado alcanzable por un arco hacia adelante con $x_{ij} < u_{ij}$ o un arco hacia atrás $[j, i]$ con $x_{ji} > l_{ji}$.'
+      - en: 'If $s$ is labelled: follow the labels back to $q$, add $\varepsilon_s$ on forward arcs and subtract it on backward arcs; erase all labels and start again.'
+        es: 'Si $s$ está etiquetado: seguir las etiquetas hasta $q$, sumar $\varepsilon_s$ en los arcos hacia adelante y restarlo en los arcos hacia atrás; borrar todas las etiquetas y empezar de nuevo.'
+      - en: 'If no labelled vertex is left to scan: stop; the flow is maximal and the labelled set is a minimum cut.'
+        es: 'Si no queda ningún vértice etiquetado por revisar: parar; el flujo es máximo y el conjunto etiquetado es un corte mínimo.'
+    stop:
+      en: The sink cannot be labelled.
+      es: El sumidero no puede etiquetarse.
+    pitfalls:
+      - en: Ignoring backward arcs, or decreasing a backward arc below its lower bound.
+        es: Ignorar los arcos hacia atrás, o disminuir un arco hacia atrás por debajo de su cota inferior.
+      - en: Forgetting to erase the labels after an augmentation.
+        es: Olvidar borrar las etiquetas después de un aumento.
+
+worked_examples:
+  - id: we-ff-four
+    title:
+      en: Three augmentations on a small network
+      es: Tres aumentos en una red pequeña
+    intro:
+      en: 'Arcs (capacity): $[q,a]$ 4, $[q,b]$ 3, $[a,b]$ 2, $[a,s]$ 2, $[b,s]$ 5; all lower bounds 0; start with $x = 0$. Scan in the order $q, a, b, s$.'
+      es: 'Arcos (capacidad): $[q,a]$ 4, $[q,b]$ 3, $[a,b]$ 2, $[a,s]$ 2, $[b,s]$ 5; todas las cotas inferiores 0; empezar con $x = 0$. Revisar en el orden $q, a, b, s$.'
+    instance:
+      kind: graph
+      graph:
+        directed: true
+        vertices:
+          - { id: "q", x: 0, y: 1 }
+          - { id: "a", x: 2, y: 2 }
+          - { id: "b", x: 2, y: 0 }
+          - { id: "s", x: 4, y: 1 }
+        edges:
+          - { u: "q", v: "a", c: 4 }
+          - { u: "q", v: "b", c: 3 }
+          - { u: "a", v: "b", c: 2 }
+          - { u: "a", v: "s", c: 2 }
+          - { u: "b", v: "s", c: 5 }
+    steps:
+      - title: { en: Iteration 1, es: Iteración 1 }
+        text:
+          en: '$a$: $(q^+, 4)$, $b$: $(q^+, 3)$; scanning $a$ labels $s$: $(a^+, \min\{4, 2\} = 2)$. Augment $q - a - s$ by 2; value 2.'
+          es: '$a$: $(q^+, 4)$, $b$: $(q^+, 3)$; al revisar $a$ se etiqueta $s$: $(a^+, \min\{4, 2\} = 2)$. Aumentar $q - a - s$ en 2; valor 2.'
+        highlight: { vertices: ["q", "a", "s"], edges: [["q", "a"], ["a", "s"]] }
+      - title: { en: Iteration 2, es: Iteración 2 }
+        text:
+          en: '$a$: $(q^+, 2)$, $b$: $(q^+, 3)$; $[a,s]$ is full, so $s$ is labelled from $b$: $(b^+, 3)$. Augment $q - b - s$ by 3; value 5.'
+          es: '$a$: $(q^+, 2)$, $b$: $(q^+, 3)$; $[a,s]$ está lleno, así que $s$ se etiqueta desde $b$: $(b^+, 3)$. Aumentar $q - b - s$ en 3; valor 5.'
+        highlight: { vertices: ["q", "b", "s"], edges: [["q", "b"], ["b", "s"]] }
+      - title: { en: Iteration 3, es: Iteración 3 }
+        text:
+          en: '$a$: $(q^+, 2)$; $[q,b]$ is full. From $a$: $b$: $(a^+, 2)$. From $b$: $s$: $(b^+, 2)$. Augment $q - a - b - s$ by 2; value 7.'
+          es: '$a$: $(q^+, 2)$; $[q,b]$ está lleno. Desde $a$: $b$: $(a^+, 2)$. Desde $b$: $s$: $(b^+, 2)$. Aumentar $q - a - b - s$ en 2; valor 7.'
+        highlight: { vertices: ["q", "a", "b", "s"], edges: [["q", "a"], ["a", "b"], ["b", "s"]] }
+      - title: { en: Stop, es: Parada }
+        text:
+          en: 'Both arcs leaving $q$ are full and no arc enters $q$: only $q$ is labelled. Stop.'
+          es: 'Ambos arcos que salen de $q$ están llenos y ningún arco entra en $q$: solo $q$ está etiquetado. Parar.'
+    result:
+      en: 'Maximum flow 7; minimum cut $S = \{q\}$ with capacity $4 + 3 = 7$.'
+      es: 'Flujo máximo 7; corte mínimo $S = \{q\}$ con capacidad $4 + 3 = 7$.'
+
+exercises:
+  - id: ex-streaming-model
+    type: formulation
+    level: 1
+    minutes: 6
+    title:
+      en: Bandwidth from a server to a user
+      es: Ancho de banda de un servidor a un usuario
+    statement:
+      en: |-
+        A video stream is sent from server $q$ to user $s$ through two routers 1 and 2. Link capacities (Mbit/s):
+        $[q,1]$ 5, $[q,2]$ 4, $[1,2]$ 2, $[1,s]$ 3, $[2,s]$ 6. All lower bounds are 0.
+      es: |-
+        Un video se envía del servidor $q$ al usuario $s$ a través de dos routers 1 y 2. Capacidades de los enlaces (Mbit/s):
+        $[q,1]$ 5, $[q,2]$ 4, $[1,2]$ 2, $[1,s]$ 3, $[2,s]$ 6. Todas las cotas inferiores son 0.
+    instance:
+      kind: graph
+      graph:
+        directed: true
+        vertices:
+          - { id: "q", x: 0, y: 1 }
+          - { id: "1", x: 2, y: 2 }
+          - { id: "2", x: 2, y: 0 }
+          - { id: "s", x: 4, y: 1 }
+        edges:
+          - { u: "q", v: "1", c: 5 }
+          - { u: "q", v: "2", c: 4 }
+          - { u: "1", v: "2", c: 2 }
+          - { u: "1", v: "s", c: 3 }
+          - { u: "2", v: "s", c: 6 }
+    parts:
+      - id: a
+        prompt:
+          en: Write the maximum flow model with a return arc.
+          es: Escribe el modelo de flujo máximo con arco de retorno.
+        answer:
+          kind: self_check
+          rubric:
+            - { en: 'Variables $x_{ij} \ge 0$ for every link and $x_{sq}$ for the return arc.', es: 'Variables $x_{ij} \ge 0$ para cada enlace y $x_{sq}$ para el arco de retorno.' }
+            - { en: 'Objective $\max x_{sq}$.', es: 'Objetivo $\max x_{sq}$.' }
+            - { en: 'Conservation at $q$, 1, 2, $s$ (with the return arc entering $q$ and leaving $s$).', es: 'Conservación en $q$, 1, 2, $s$ (con el arco de retorno entrando en $q$ y saliendo de $s$).' }
+            - { en: 'Capacities $x_{ij} \le u_{ij}$ for the five links.', es: 'Capacidades $x_{ij} \le u_{ij}$ para los cinco enlaces.' }
+        solution:
+          key:
+            en: |-
+              $$
+              \begin{aligned}
+              \max\ & x_{sq} \\
+              \text{s.t.}\ & x_{sq} - x_{q1} - x_{q2} = 0 && (q) \\
+              & x_{q1} - x_{12} - x_{1s} = 0 && (1) \\
+              & x_{q2} + x_{12} - x_{2s} = 0 && (2) \\
+              & x_{1s} + x_{2s} - x_{sq} = 0 && (s) \\
+              & x_{q1} \le 5,\ x_{q2} \le 4,\ x_{12} \le 2,\ x_{1s} \le 3,\ x_{2s} \le 6,\ x \ge 0
+              \end{aligned}
+              $$
+            es: |-
+              $$
+              \begin{aligned}
+              \max\ & x_{sq} \\
+              \text{s.t.}\ & x_{sq} - x_{q1} - x_{q2} = 0 && (q) \\
+              & x_{q1} - x_{12} - x_{1s} = 0 && (1) \\
+              & x_{q2} + x_{12} - x_{2s} = 0 && (2) \\
+              & x_{1s} + x_{2s} - x_{sq} = 0 && (s) \\
+              & x_{q1} \le 5,\ x_{q2} \le 4,\ x_{12} \le 2,\ x_{1s} \le 3,\ x_{2s} \le 6,\ x \ge 0
+              \end{aligned}
+              $$
+          full: { en: 'Inflow minus outflow is 0 at every vertex, including $q$ and $s$ thanks to the return arc.', es: 'Entrada menos salida es 0 en cada vértice, incluidos $q$ y $s$ gracias al arco de retorno.' }
+      - id: b
+        prompt:
+          en: 'Capacity of the cut $S = \{q, 1\}$.'
+          es: 'Capacidad del corte $S = \{q, 1\}$.'
+        answer: { kind: number, value: 9 }
+        solution:
+          key: { en: '$u_{q2} + u_{12} + u_{1s} = 4 + 2 + 3 = 9$.', es: '$u_{q2} + u_{12} + u_{1s} = 4 + 2 + 3 = 9$.' }
+          full: { en: 'Arcs from $S$ to $\bar S = \{2, s\}$; no arc goes back from $\bar S$ to $S$.', es: 'Arcos de $S$ a $\bar S = \{2, s\}$; ningún arco vuelve de $\bar S$ a $S$.' }
+      - id: c
+        prompt:
+          en: Maximum flow value (find a flow that reaches a cut capacity).
+          es: Valor del flujo máximo (encuentra un flujo que alcance una capacidad de corte).
+        answer: { kind: number, value: 9 }
+        solution:
+          key: { en: '9, e.g. $x_{q1} = 5$, $x_{1s} = 3$, $x_{12} = 2$, $x_{q2} = 4$, $x_{2s} = 6$.', es: '9, p. ej. $x_{q1} = 5$, $x_{1s} = 3$, $x_{12} = 2$, $x_{q2} = 4$, $x_{2s} = 6$.' }
+          full: { en: 'The flow is feasible and has value 9, equal to the capacity of the cut in (b), so both are optimal.', es: 'El flujo es factible y tiene valor 9, igual a la capacidad del corte de (b), así que ambos son óptimos.' }
+    why:
+      prompt:
+        en: '(i) Why is the return arc $[s, q]$ added? (ii) Why can no flow exceed the capacity of any cut?'
+        es: '(i) ¿Por qué se añade el arco de retorno $[s, q]$? (ii) ¿Por qué ningún flujo puede superar la capacidad de ningún corte?'
+      answer:
+        en: |-
+          (i) It turns the flow into a circulation, so the same conservation equation holds at every vertex, and the flow value
+          becomes a single variable $x_{sq}$ that can be maximised. (ii) Every unit from $q$ to $s$ must cross from $S$ to $\bar S$;
+          the net crossing is at most the capacity of the forward arcs minus what must flow back on backward arcs (their lower bounds).
+        es: |-
+          (i) Convierte el flujo en una circulación, de modo que la misma ecuación de conservación vale en cada vértice, y el valor
+          del flujo se vuelve una sola variable $x_{sq}$ que se puede maximizar. (ii) Cada unidad de $q$ a $s$ debe cruzar de $S$ a
+          $\bar S$; el cruce neto es a lo sumo la capacidad de los arcos hacia adelante menos lo que debe volver por los arcos hacia
+          atrás (sus cotas inferiores).
+
+  - id: ex-evacuation-ff
+    type: trace
+    level: 2
+    minutes: 10
+    title:
+      en: Evacuation routes from a festival area
+      es: Rutas de evacuación de un festival
+    statement:
+      en: |-
+        Visitors leave festival area $q$ towards the safe zone $s$ through the passages below; capacities in hundreds of people
+        per minute: $[q,1]$ 3, $[q,2]$ 9, $[1,2]$ 7, $[1,3]$ 8, $[1,4]$ 3, $[2,3]$ 8, $[3,s]$ 2, $[4,s]$ 7. All lower bounds are 0.
+        Start with the zero flow.
+      es: |-
+        Los visitantes salen del área del festival $q$ hacia la zona segura $s$ por los pasajes de abajo; capacidades en cientos de
+        personas por minuto: $[q,1]$ 3, $[q,2]$ 9, $[1,2]$ 7, $[1,3]$ 8, $[1,4]$ 3, $[2,3]$ 8, $[3,s]$ 2, $[4,s]$ 7. Todas las cotas
+        inferiores son 0. Empieza con el flujo cero.
+    instance:
+      kind: graph
+      graph:
+        directed: true
+        vertices:
+          - { id: "q", x: 0, y: 1 }
+          - { id: "1", x: 2, y: 2 }
+          - { id: "2", x: 2, y: 0 }
+          - { id: "4", x: 4, y: 2 }
+          - { id: "3", x: 4, y: 0 }
+          - { id: "s", x: 6, y: 1 }
+        edges:
+          - { u: "q", v: "1", c: 3 }
+          - { u: "q", v: "2", c: 9 }
+          - { u: "1", v: "2", c: 7 }
+          - { u: "1", v: "3", c: 8 }
+          - { u: "1", v: "4", c: 3 }
+          - { u: "2", v: "3", c: 8 }
+          - { u: "3", v: "s", c: 2 }
+          - { u: "4", v: "s", c: 7 }
+    rules:
+      en: 'Scan labelled vertices first-labelled, first-scanned. When scanning $i$, examine the other vertices in the order $q, 1, 2, 3, 4, s$; for each, check the forward arc before the backward arc. Write a semi-path from $q$ to $s$ with hyphens, e.g. q-1-3-s.'
+      es: 'Revisa los vértices etiquetados en el orden en que fueron etiquetados. Al revisar $i$, examina los demás vértices en el orden $q, 1, 2, 3, 4, s$; para cada uno, revisa el arco hacia adelante antes que el arco hacia atrás. Escribe un semicamino de $q$ a $s$ con guiones, p. ej. q-1-3-s.'
+    parts:
+      - id: a
+        prompt:
+          en: 'One row per augmentation: iteration, semi-path, $\varepsilon$, flow value after the augmentation.'
+          es: 'Una fila por aumento: iteración, semicamino, $\varepsilon$, valor del flujo después del aumento.'
+        answer:
+          kind: table
+          columns: ["iteration", "semi-path", "epsilon", "value"]
+          column_types: [number, token, number, number]
+          value:
+            - [1, "q-1-3-s", 2, 2]
+            - [2, "q-1-4-s", 1, 3]
+            - [3, "q-2-3-1-4-s", 2, 5]
+        hints:
+          - { en: 'In iteration 3, arc $[3,s]$ is full; from 3 you can go back along $[1,3]$.', es: 'En la iteración 3, el arco $[3,s]$ está lleno; desde 3 se puede volver por $[1,3]$.' }
+        solution:
+          key: { en: 'Three augmentations, the third uses the backward arc $[1,3]$; maximum flow 5.', es: 'Tres aumentos, el tercero usa el arco hacia atrás $[1,3]$; flujo máximo 5.' }
+          full:
+            en: |-
+              1. $1: (q^+, 3)$, $2: (q^+, 9)$; from 1: $3: (1^+, 3)$, $4: (1^+, 3)$; from 3: $s: (3^+, 2)$. Augment by 2.
+              2. $1: (q^+, 1)$, $2: (q^+, 9)$; from 1: $3: (1^+, 1)$, $4: (1^+, 1)$; $[3,s]$ full; from 4: $s: (4^+, 1)$. Augment by 1; $[q,1]$ is now full.
+              3. $2: (q^+, 9)$; from 2: $3: (2^+, 8)$; from 3: $1: (3^-, \min\{8, 2\} = 2)$ via the backward arc $[1,3]$ ($x_{13} = 2 > 0$); from 1: $4: (1^+, 2)$; from 4: $s: (4^+, 2)$. Augment by 2: $x_{q2} = x_{23} = 2$, $x_{13} = 0$, $x_{14} = 3$, $x_{4s} = 3$.
+              4. $2: (q^+, 7)$, $3: (2^+, 6)$; $[3,s]$ full, $[1,3]$ empty, $[1,2]$ empty: $s$ cannot be labelled. Stop.
+            es: |-
+              1. $1: (q^+, 3)$, $2: (q^+, 9)$; desde 1: $3: (1^+, 3)$, $4: (1^+, 3)$; desde 3: $s: (3^+, 2)$. Aumentar en 2.
+              2. $1: (q^+, 1)$, $2: (q^+, 9)$; desde 1: $3: (1^+, 1)$, $4: (1^+, 1)$; $[3,s]$ lleno; desde 4: $s: (4^+, 1)$. Aumentar en 1; $[q,1]$ queda lleno.
+              3. $2: (q^+, 9)$; desde 2: $3: (2^+, 8)$; desde 3: $1: (3^-, \min\{8, 2\} = 2)$ por el arco hacia atrás $[1,3]$ ($x_{13} = 2 > 0$); desde 1: $4: (1^+, 2)$; desde 4: $s: (4^+, 2)$. Aumentar en 2: $x_{q2} = x_{23} = 2$, $x_{13} = 0$, $x_{14} = 3$, $x_{4s} = 3$.
+              4. $2: (q^+, 7)$, $3: (2^+, 6)$; $[3,s]$ lleno, $[1,3]$ vacío, $[1,2]$ vacío: $s$ no puede etiquetarse. Parar.
+      - id: b
+        prompt: { en: 'Labelled set $S$ when the algorithm stops (a minimum cut).', es: 'Conjunto etiquetado $S$ cuando el algoritmo se detiene (un corte mínimo).' }
+        answer: { kind: set, value: ["q", "2", "3"] }
+        solution:
+          key: { en: '$S = \{q, 2, 3\}$; capacity $u_{q1} + u_{3s} = 3 + 2 = 5$.', es: '$S = \{q, 2, 3\}$; capacidad $u_{q1} + u_{3s} = 3 + 2 = 5$.' }
+          full: { en: 'Arcs from $S$ to $\bar S$: $[q,1]$ and $[3,s]$, both full; arcs from $\bar S$ to $S$: $[1,2]$ and $[1,3]$, both empty (at their lower bound 0).', es: 'Arcos de $S$ a $\bar S$: $[q,1]$ y $[3,s]$, ambos llenos; arcos de $\bar S$ a $S$: $[1,2]$ y $[1,3]$, ambos vacíos (en su cota inferior 0).' }
+      - id: c
+        prompt: { en: 'Maximum flow value.', es: 'Valor del flujo máximo.' }
+        answer: { kind: number, value: 5 }
+        solution:
+          key: { en: '5 hundred people per minute.', es: '5 cientos de personas por minuto.' }
+          full: { en: 'It equals the cut capacity in (b).', es: 'Es igual a la capacidad del corte de (b).' }
+    why:
+      prompt:
+        en: 'In iteration 3 the flow on $[1,3]$ is reduced from 2 to 0. Explain why reducing flow on an arc can increase the total flow from $q$ to $s$.'
+        es: 'En la iteración 3 el flujo en $[1,3]$ se reduce de 2 a 0. Explica por qué reducir el flujo en un arco puede aumentar el flujo total de $q$ a $s$.'
+      answer:
+        en: |-
+          The 2 units that went $1 \to 3$ are rerouted: vertex 3 now receives them from 2 instead, so $[3,s]$ stays full, while
+          vertex 1 sends them along $[1,4]$ to $s$. The backward step "undoes" an earlier choice that blocked the only free route
+          from 1. Without backward arcs the algorithm would stop at 3 and miss the optimum.
+        es: |-
+          Las 2 unidades que iban $1 \to 3$ se redirigen: el vértice 3 ahora las recibe desde 2, así que $[3,s]$ sigue lleno, mientras
+          que el vértice 1 las envía por $[1,4]$ hacia $s$. El paso hacia atrás "deshace" una elección anterior que bloqueaba la única
+          ruta libre desde 1. Sin arcos hacia atrás el algoritmo se detendría en 3 y perdería el óptimo.
+    verify:
+      solver: ford_fulkerson
+      args: { source: "q", sink: "s", order: ["q", "1", "2", "3", "4", "s"] }
+      parts: [a, b, c]
+
+  - id: ex-ferry-lower-bounds
+    type: compute
+    level: 3
+    minutes: 10
+    title:
+      en: Container flow with contractual minimums
+      es: Flujo de contenedores con mínimos contractuales
+    statement:
+      en: |-
+        Containers move from port $q$ to inland hub $s$. Each link has bounds $(l, u)$ (containers per day) and a current flow $x$:
+
+        | Arc | $[q,1]$ | $[q,2]$ | $[1,2]$ | $[1,3]$ | $[2,s]$ | $[3,s]$ |
+        |---|---|---|---|---|---|---|
+        | $(l, u)$ | (0, 4) | (1, 6) | (2, 5) | (0, 6) | (0, 6) | (0, 5) |
+        | $x$ | 4 | 2 | 4 | 0 | 6 | 0 |
+      es: |-
+        Contenedores van del puerto $q$ al centro interior $s$. Cada enlace tiene cotas $(l, u)$ (contenedores por día) y un flujo actual $x$:
+
+        | Arco | $[q,1]$ | $[q,2]$ | $[1,2]$ | $[1,3]$ | $[2,s]$ | $[3,s]$ |
+        |---|---|---|---|---|---|---|
+        | $(l, u)$ | (0, 4) | (1, 6) | (2, 5) | (0, 6) | (0, 6) | (0, 5) |
+        | $x$ | 4 | 2 | 4 | 0 | 6 | 0 |
+    instance:
+      kind: graph
+      graph:
+        directed: true
+        vertices:
+          - { id: "q", x: 0, y: 1 }
+          - { id: "1", x: 2, y: 2 }
+          - { id: "2", x: 2, y: 0 }
+          - { id: "3", x: 4, y: 2 }
+          - { id: "s", x: 6, y: 1 }
+        edges:
+          - { u: "q", v: "1", l: 0, c: 4, x: 4 }
+          - { u: "q", v: "2", l: 1, c: 6, x: 2 }
+          - { u: "1", v: "2", l: 2, c: 5, x: 4 }
+          - { u: "1", v: "3", l: 0, c: 6, x: 0 }
+          - { u: "2", v: "s", l: 0, c: 6, x: 6 }
+          - { u: "3", v: "s", l: 0, c: 5, x: 0 }
+    rules:
+      en: 'Use the labelling algorithm with the scanning rules: first labelled, first scanned; examine vertices in the order $q, 1, 2, 3, s$, forward arc before backward arc.'
+      es: 'Usa el algoritmo de etiquetado con las reglas: primero etiquetado, primero revisado; examina los vértices en el orden $q, 1, 2, 3, s$, arco hacia adelante antes que arco hacia atrás.'
+    parts:
+      - id: a
+        prompt:
+          en: 'The current flow has value 6. Is it maximal?'
+          es: 'El flujo actual tiene valor 6. ¿Es máximo?'
+        answer:
+          kind: choice
+          options:
+            - { en: 'Yes', es: 'Sí' }
+            - { en: 'No', es: 'No' }
+          value: 1
+        solution:
+          key: { en: 'No: an augmenting semi-path exists.', es: 'No: existe un semicamino de aumento.' }
+          full: { en: 'See (b).', es: 'Ver (b).' }
+      - id: b
+        prompt:
+          en: 'The augmenting semi-path found by the labelling (vertices separated by spaces).'
+          es: 'El semicamino de aumento que encuentra el etiquetado (vértices separados por espacios).'
+        answer:
+          kind: sequence
+          value: ["q", "2", "1", "3", "s"]
+        hints:
+          - { en: '$[q,1]$ and $[2,s]$ are full; look at what can go back on $[1,2]$.', es: '$[q,1]$ y $[2,s]$ están llenos; mira lo que puede volver por $[1,2]$.' }
+        solution:
+          key: { en: '$q - 2 - 1 - 3 - s$ with $\varepsilon = 2$; $[1,2]$ is used backwards.', es: '$q - 2 - 1 - 3 - s$ con $\varepsilon = 2$; $[1,2]$ se usa hacia atrás.' }
+          full:
+            en: '$2: (q^+, \min\{\infty, 6 - 2\} = 4)$; from 2: $1: (2^-, \min\{4, x_{12} - l_{12} = 4 - 2\} = 2)$; from 1: $3: (1^+, \min\{2, 6\} = 2)$; from 3: $s: (3^+, \min\{2, 5\} = 2)$.'
+            es: '$2: (q^+, \min\{\infty, 6 - 2\} = 4)$; desde 2: $1: (2^-, \min\{4, x_{12} - l_{12} = 4 - 2\} = 2)$; desde 1: $3: (1^+, \min\{2, 6\} = 2)$; desde 3: $s: (3^+, \min\{2, 5\} = 2)$.'
+      - id: c
+        prompt: { en: 'Flow value after the augmentation.', es: 'Valor del flujo después del aumento.' }
+        answer: { kind: number, value: 8 }
+        solution:
+          key: { en: '$6 + 2 = 8$.', es: '$6 + 2 = 8$.' }
+          full: { en: 'New flow: $x_{q2} = 4$, $x_{12} = 2$ (its lower bound), $x_{13} = 2$, $x_{3s} = 2$.', es: 'Nuevo flujo: $x_{q2} = 4$, $x_{12} = 2$ (su cota inferior), $x_{13} = 2$, $x_{3s} = 2$.' }
+      - id: d
+        prompt: { en: 'Labelled set $S$ in the next labelling round (the algorithm stops).', es: 'Conjunto etiquetado $S$ en la siguiente ronda de etiquetado (el algoritmo se detiene).' }
+        answer: { kind: set, value: ["q", "2"] }
+        solution:
+          key: { en: '$S = \{q, 2\}$.', es: '$S = \{q, 2\}$.' }
+          full: { en: '$[q,1]$ full, $[2,s]$ full, $x_{12} = l_{12}$: from $q$ only 2 can be labelled, and from 2 nothing.', es: '$[q,1]$ lleno, $[2,s]$ lleno, $x_{12} = l_{12}$: desde $q$ solo se puede etiquetar 2, y desde 2 nada.' }
+      - id: e
+        prompt: { en: 'Capacity of this cut.', es: 'Capacidad de este corte.' }
+        answer: { kind: number, value: 8 }
+        solution:
+          key: { en: '$u_{q1} + u_{2s} - l_{12} = 4 + 6 - 2 = 8$ = flow value: optimal.', es: '$u_{q1} + u_{2s} - l_{12} = 4 + 6 - 2 = 8$ = valor del flujo: óptimo.' }
+          full: { en: '$[1,2]$ goes from $\bar S$ back into $S$, so its lower bound is subtracted.', es: '$[1,2]$ va de $\bar S$ de vuelta a $S$, así que se resta su cota inferior.' }
+    why:
+      prompt:
+        en: 'Why is the lower bound $l_{12}$ subtracted in the cut capacity, and why could the backward step on $[1,2]$ remove only 2 containers?'
+        es: '¿Por qué se resta la cota inferior $l_{12}$ en la capacidad del corte, y por qué el paso hacia atrás en $[1,2]$ solo pudo quitar 2 contenedores?'
+      answer:
+        en: |-
+          At least $l_{12} = 2$ containers must flow from $\bar S$ back into $S$; they leave $S$ once and come back, so they cannot
+          count towards the net flow across the cut, which is therefore at most $\sum u - \sum l$. The backward step reduces
+          $x_{12}$, but the contract forbids going below 2, so only $x_{12} - l_{12} = 2$ units can be cancelled.
+        es: |-
+          Al menos $l_{12} = 2$ contenedores deben fluir de $\bar S$ de vuelta a $S$; salen de $S$ una vez y regresan, así que no
+          pueden contar para el flujo neto a través del corte, que por eso es a lo sumo $\sum u - \sum l$. El paso hacia atrás reduce
+          $x_{12}$, pero el contrato prohíbe bajar de 2, así que solo se pueden cancelar $x_{12} - l_{12} = 2$ unidades.
+    verify:
+      solver: ford_fulkerson
+      args: { source: "q", sink: "s", order: ["q", "1", "2", "3", "s"], start_flow: true }
+      parts: [b, c, d, e]
+
+generators:
+  - id: gen-ford-fulkerson
+    generator: ford_fulkerson_trace
+    type: trace
+    level: 2
+    minutes: 10
+    title:
+      en: Ford-Fulkerson from the zero flow (random network)
+      es: Ford-Fulkerson desde el flujo cero (red aleatoria)
+    params: { vertices: [5, 6], arcs: [7, 10], capacities: [1, 9], iterations: [2, 4] }
+    statement:
+      en: 'Determine a maximum flow from $q$ to $s$ in the network shown with the labelling algorithm, starting from the zero flow.'
+      es: 'Determina un flujo máximo de $q$ a $s$ en la red mostrada con el algoritmo de etiquetado, empezando con el flujo cero.'
+    rules:
+      en: 'First labelled, first scanned; examine vertices in their listed order, forward arc before backward arc.'
+      es: 'Primero etiquetado, primero revisado; examina los vértices en el orden listado, arco hacia adelante antes que arco hacia atrás.'
+    parts:
+      - id: a
+        prompt: { en: 'Augmentations (iteration, semi-path, epsilon, value).', es: 'Aumentos (iteración, semicamino, épsilon, valor).' }
+        answer_from: trace
+        kind: table
+      - id: b
+        prompt: { en: 'Minimum cut $S$.', es: 'Corte mínimo $S$.' }
+        answer_from: cut
+        kind: set
+      - id: c
+        prompt: { en: 'Maximum flow value.', es: 'Valor del flujo máximo.' }
+        answer_from: value
+        kind: number
+
+flashcards:
+  - id: fc-maxflow-model
+    front: { en: 'Maximum flow model', es: 'Modelo de flujo máximo' }
+    back: { en: '$\max x_{sq}$ s.t. flow conservation at every vertex, $l_{ij} \le x_{ij} \le u_{ij}$.', es: '$\max x_{sq}$ s.t. conservación de flujo en cada vértice, $l_{ij} \le x_{ij} \le u_{ij}$.' }
+  - id: fc-semi-path
+    front: { en: 'Augmentation along a semi-path', es: 'Aumento a lo largo de un semicamino' }
+    back: { en: '$\varepsilon = \min$ of $u_{ij} - x_{ij}$ (forward) and $x_{ji} - l_{ji}$ (backward); add on forward, subtract on backward arcs.', es: '$\varepsilon = \min$ de $u_{ij} - x_{ij}$ (adelante) y $x_{ji} - l_{ji}$ (atrás); sumar en arcos hacia adelante, restar en arcos hacia atrás.' }
+  - id: fc-optimality
+    front: { en: 'When is a flow maximal?', es: '¿Cuándo es máximo un flujo?' }
+    back: { en: 'Exactly when no flow-augmenting semi-path from $q$ to $s$ exists.', es: 'Exactamente cuando no existe un semicamino de aumento de $q$ a $s$.' }
+  - id: fc-maxflow-mincut
+    front: { en: 'Max-flow min-cut theorem', es: 'Teorema de flujo máximo y corte mínimo' }
+    back: { en: 'Maximum flow value = minimum cut capacity $\sum u - \sum l$.', es: 'Valor del flujo máximo = capacidad del corte mínimo $\sum u - \sum l$.' }
+  - id: fc-final-cut
+    front: { en: 'Where is the minimum cut when Ford-Fulkerson stops?', es: '¿Dónde está el corte mínimo cuando Ford-Fulkerson se detiene?' }
+    back: { en: '$S$ = labelled vertices; arcs out of $S$ are full, arcs into $S$ are at their lower bound.', es: '$S$ = vértices etiquetados; los arcos que salen de $S$ están llenos, los que entran en $S$ están en su cota inferior.' }
+
+mistakes:
+  - en: Ignoring backward arcs in the labelling.
+    es: Ignorar los arcos hacia atrás en el etiquetado.
+  - en: Reducing a backward arc below its lower bound.
+    es: Reducir un arco hacia atrás por debajo de su cota inferior.
+  - en: Adding the capacities of arcs from $\bar S$ to $S$ instead of subtracting their lower bounds.
+    es: Sumar las capacidades de los arcos de $\bar S$ a $S$ en lugar de restar sus cotas inferiores.
+  - en: Forgetting the return arc in the model, so that conservation fails at $q$ and $s$.
+    es: Olvidar el arco de retorno en el modelo, de modo que la conservación falla en $q$ y $s$.
+  - en: Not erasing the labels after an augmentation.
+    es: No borrar las etiquetas después de un aumento.

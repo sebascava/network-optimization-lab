@@ -1,0 +1,69 @@
+id: transportation-lp
+topic: transportation-problem
+order: 1
+level: use
+minutes: 30
+title:
+  en: The transportation problem as an LP
+  es: El problema de transporte como LP
+goal:
+  en: Build the supply and demand equations of the transportation model, handle excess supply with a dummy demander and solve the LP.
+  es: Construir las ecuaciones de oferta y demanda del modelo de transporte, manejar el exceso de oferta con un demandante ficticio y resolver el LP.
+packages: [numpy, scipy]
+worked_example:
+  explanation:
+    en: |-
+      Variables $x_{ki}$ are numbered row by row: $x_{ki}$ is column `k * m + i` for $m$ demanders. A supply equation has ones in
+      the $m$ columns of its row, a demand equation ones in one column of every row. `linprog` takes equality constraints as
+      `A_eq`, `b_eq`. Because the constraint matrix is totally unimodular, the LP optimum is integer when supplies and demands are.
+    es: |-
+      Las variables $x_{ki}$ se numeran fila por fila: $x_{ki}$ es la columna `k * m + i` para $m$ demandantes. Una ecuación de
+      oferta tiene unos en las $m$ columnas de su fila, una ecuación de demanda tiene unos en una columna de cada fila. `linprog`
+      recibe las restricciones de igualdad como `A_eq`, `b_eq`. Como la matriz de restricciones es totalmente unimodular, el óptimo
+      del LP es entero cuando las ofertas y demandas lo son.
+  code: |-
+    import numpy as np
+    from scipy.optimize import linprog
+
+    a, b = [30, 20], [10, 25, 15]
+    c = [[2, 6, 5], [4, 3, 8]]
+    n, m = len(a), len(b)
+    A_eq, b_eq = [], []
+    for k in range(n):
+        A_eq.append([1 if kk == k else 0 for kk in range(n) for i in range(m)]); b_eq.append(a[k])
+    for i in range(m):
+        A_eq.append([1 if ii == i else 0 for k in range(n) for ii in range(m)]); b_eq.append(b[i])
+    res = linprog(np.ravel(c), A_eq=A_eq, b_eq=b_eq, bounds=(0, None), method="highs")
+    print(np.round(res.x).astype(int).reshape(n, m).tolist())
+    print("cost:", round(res.fun))
+  expected_output: |-
+    [[10, 5, 15], [0, 20, 0]]
+    cost: 185
+task:
+  en: |-
+    Write `solve_transportation(a, b, c)`.
+
+    - `a`: supplies, `b`: demands, `c[k][i]`: unit cost from supplier `k` to demander `i`.
+    - If total supply exceeds total demand, add a dummy demander with the difference as demand and cost 0; the returned plan
+      must **not** contain the dummy column. If total demand exceeds supply, raise `ValueError`.
+    - Return `(plan, cost)`: `plan` a list of rows of Python `int`s (shape `len(a)` × `len(b)`), `cost` the total cost.
+  es: |-
+    Escribe `solve_transportation(a, b, c)`.
+
+    - `a`: ofertas, `b`: demandas, `c[k][i]`: costo unitario del proveedor `k` al demandante `i`.
+    - Si la oferta total supera la demanda total, añade un demandante ficticio con la diferencia como demanda y costo 0; el plan
+      devuelto **no** debe contener la columna ficticia. Si la demanda total supera la oferta, lanza `ValueError`.
+    - Devuelve `(plan, cost)`: `plan` una lista de filas de `int` de Python (forma `len(a)` × `len(b)`), `cost` el costo total.
+function:
+  name: solve_transportation
+  signature: 'def solve_transportation(a: list, b: list, c: list) -> tuple[list, float]'
+hints:
+  - en: 'Append the dummy column to `c` (zeros) and its demand to `b` before building the equations.'
+    es: 'Añade la columna ficticia a `c` (ceros) y su demanda a `b` antes de construir las ecuaciones.'
+  - en: 'Drop the last column of the plan if you added a dummy.'
+    es: 'Quita la última columna del plan si añadiste una ficticia.'
+explore:
+  en: 'Compare the LP optimum with the plans of increasing costs and Vogel on 100 random 5 × 5 instances. How large is the average gap?'
+  es: 'Compara el óptimo del LP con los planes de costos crecientes y de Vogel en 100 instancias aleatorias 5 × 5. ¿Qué tan grande es la brecha media?'
+notebook:
+  gurobi_variant: true

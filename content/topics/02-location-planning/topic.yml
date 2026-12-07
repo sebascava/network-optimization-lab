@@ -1,0 +1,509 @@
+slug: location-planning
+order: 2
+status: ready
+title:
+  en: Location planning and set covering
+  es: Localización y cubrimiento de conjuntos
+summary:
+  en: |-
+    Where to place facilities such as stores, depots or emergency stations: the single-facility model with
+    demand-weighted distances, facility location with fixed costs, and the set covering problem with its
+    matrix reduction techniques.
+  es: |-
+    Dónde ubicar instalaciones como tiendas, depósitos o estaciones de emergencia: el modelo de una sola
+    instalación con distancias ponderadas por demanda, la localización con costos fijos y el problema de
+    cubrimiento de conjuntos con sus técnicas de reducción de la matriz.
+prerequisites: [modelling-fundamentals]
+
+essentials:
+  - en: |-
+      **Single facility, continuous plane.** Customers $i \in I$ with demand $d_i$ at $(x_i, y_i)$; decide the location $(x, y)$:
+      $\min \sum_{i \in I} d_i \sqrt{(x_i - x)^2 + (y_i - y)^2}$. The demand multiplies the distance, so large customers pull the facility.
+    es: |-
+      **Una instalación, plano continuo.** Clientes $i \in I$ con demanda $d_i$ en $(x_i, y_i)$; se decide la ubicación $(x, y)$:
+      $\min \sum_{i \in I} d_i \sqrt{(x_i - x)^2 + (y_i - y)^2}$. La demanda multiplica la distancia, así que los clientes grandes atraen la instalación.
+  - en: |-
+      **Facility location with fixed costs.** Candidate sites $j \in J$ with fixed cost $f_j$, cost $c_{ij}$ to serve customer $i$ from $j$;
+      $y_j \in \{0,1\}$ open site, $x_{ij} \in \{0,1\}$ assignment. Assignment $\sum_{j} x_{ij} = 1$, linking $x_{ij} \le y_j$, optionally $\sum_j y_j \le p$.
+    es: |-
+      **Localización con costos fijos.** Sitios candidatos $j \in J$ con costo fijo $f_j$, costo $c_{ij}$ de atender al cliente $i$ desde $j$;
+      $y_j \in \{0,1\}$ sitio abierto, $x_{ij} \in \{0,1\}$ asignación. Asignación $\sum_{j} x_{ij} = 1$, enlace $x_{ij} \le y_j$, opcionalmente $\sum_j y_j \le p$.
+  - en: |-
+      **Set covering problem (SCP).** $a_{ij} = 1$ if location $j$ covers customer $i$ (within the threshold).
+      $\min \sum_{j \in J} x_j$ s.t. $\sum_{j \in J} a_{ij} x_j \ge 1\ \forall i \in I$, $x_j \in \{0,1\}$. The SCP is NP-hard.
+    es: |-
+      **Problema de cubrimiento de conjuntos (SCP).** $a_{ij} = 1$ si la ubicación $j$ cubre al cliente $i$ (dentro del umbral).
+      $\min \sum_{j \in J} x_j$ s.t. $\sum_{j \in J} a_{ij} x_j \ge 1\ \forall i \in I$, $x_j \in \{0,1\}$. El SCP es NP-difícil.
+  - en: |-
+      **Covering sets.** Row view $U_i = \{ j : a_{ij} = 1 \}$ (who can cover $i$); column view $L_j = \{ i : a_{ij} = 1 \}$ (whom $j$ covers).
+    es: |-
+      **Conjuntos de cubrimiento.** Vista por filas $U_i = \{ j : a_{ij} = 1 \}$ (quién puede cubrir a $i$); vista por columnas $L_j = \{ i : a_{ij} = 1 \}$ (a quién cubre $j$).
+  - en: |-
+      **Reduction tests**, repeated while something changes: (1) $U_s = \emptyset$ → infeasible; (2) $U_s = \{t\}$ → $x_t = 1$ (essential);
+      (3) $U_s \subseteq U_t$ → delete row $t$ (dominating row); (4) $L_t \subseteq L_s$ → delete column $t$, $x_t = 0$ (dominated column). Rows before columns.
+    es: |-
+      **Pruebas de reducción**, repetidas mientras algo cambie: (1) $U_s = \emptyset$ → infactible; (2) $U_s = \{t\}$ → $x_t = 1$ (esencial);
+      (3) $U_s \subseteq U_t$ → eliminar la fila $t$ (fila dominante); (4) $L_t \subseteq L_s$ → eliminar la columna $t$, $x_t = 0$ (columna dominada). Filas antes que columnas.
+
+notation:
+  - id: weighted-distance
+    symbol: '\sum_{i \in I} d_i \sqrt{(x_i - x)^2 + (y_i - y)^2}'
+    read: { en: "sum over i of d i times the Euclidean distance from customer i to the point (x, y)", es: "suma sobre i de d i por la distancia euclidiana del cliente i al punto (x, y)" }
+    meaning:
+      en: Demand-weighted Euclidean distance; $(x, y)$ are the decision variables, $(x_i, y_i)$ and $d_i$ are data.
+      es: Distancia euclidiana ponderada por la demanda; $(x, y)$ son las variables de decisión, $(x_i, y_i)$ y $d_i$ son datos.
+    distractors: ['\sum_{i \in I} \frac{1}{d_i} \sqrt{(x_i - x)^2 + (y_i - y)^2}', '\sum_{i \in I} d_i \left((x_i - x) + (y_i - y)\right)', '\max_{i \in I} d_i \sqrt{(x_i - x)^2 + (y_i - y)^2}']
+  - id: coverage-parameter
+    symbol: 'a_{ij}'
+    read: { en: "a i j", es: "a i j" }
+    meaning:
+      en: Parameter, 1 if location $j$ can cover customer $i$ within the threshold, 0 otherwise.
+      es: Parámetro, 1 si la ubicación $j$ puede cubrir al cliente $i$ dentro del umbral, 0 en caso contrario.
+    distractors: ['x_{ij}', 'a_{ji}', 'd_{ij}']
+  - id: covering-constraint
+    symbol: '\sum_{j \in J} a_{ij}\, x_j \ge 1 \quad \forall i \in I'
+    read: { en: "for every customer i, the sum over j of a i j times x j is at least one", es: "para todo cliente i, la suma sobre j de a i j por x j es al menos uno" }
+    meaning:
+      en: Every customer is covered by at least one opened location.
+      es: Cada cliente queda cubierto por al menos una ubicación abierta.
+    distractors: ['\sum_{j \in J} a_{ij}\, x_j = 1 \quad \forall i \in I', '\sum_{i \in I} a_{ij}\, x_j \ge 1 \quad \forall j \in J', '\sum_{j \in J} a_{ij}\, x_j \le 1 \quad \forall i \in I']
+  - id: covering-sets
+    symbol: 'U_i = \{\, j \in J : a_{ij} = 1 \,\},\quad L_j = \{\, i \in I : a_{ij} = 1 \,\}'
+    read: { en: "U i is the set of locations covering i; L j is the set of customers covered by j", es: "U i es el conjunto de ubicaciones que cubren a i; L j es el conjunto de clientes cubiertos por j" }
+    meaning:
+      en: Row and column view of the 0-1 matrix, used by the reduction tests.
+      es: Vista por filas y por columnas de la matriz 0-1, usada por las pruebas de reducción.
+    distractors: ['U_i = \{\, i \in I : a_{ij} = 1 \,\}', 'L_j = \{\, j \in J : a_{ij} = 0 \,\}']
+  - id: linking
+    symbol: 'x_{ij} \le y_j \quad \forall i \in I,\ j \in J'
+    read: { en: "x i j is at most y j for all i and j", es: "x i j es a lo sumo y j para todo i y j" }
+    meaning:
+      en: A customer can only be assigned to an opened site.
+      es: Un cliente solo puede asignarse a un sitio abierto.
+    distractors: ['y_j \le x_{ij}', 'x_{ij} \le y_i', '\sum_{j \in J} y_j \le x_{ij}']
+  - id: assignment
+    symbol: '\sum_{j \in J} x_{ij} = 1 \quad \forall i \in I'
+    read: { en: "for every customer i, the assignments over all sites add up to one", es: "para todo cliente i, las asignaciones sobre todos los sitios suman uno" }
+    meaning:
+      en: Every customer is served by exactly one site.
+      es: Cada cliente es atendido por exactamente un sitio.
+    distractors: ['\sum_{i \in I} x_{ij} = 1 \quad \forall j \in J', '\sum_{j \in J} x_{ij} \le 1 \quad \forall i \in I']
+
+algorithms:
+  - id: scp-reduction
+    name: { en: Matrix reduction for the set covering problem, es: Reducción de la matriz del problema de cubrimiento }
+    input:
+      en: The 0-1 matrix $A = (a_{ij})$ with rows $i \in I$ (customers) and columns $j \in J$ (locations).
+      es: La matriz 0-1 $A = (a_{ij})$ con filas $i \in I$ (clientes) y columnas $j \in J$ (ubicaciones).
+    steps:
+      - en: 'Infeasible row: if some $U_s = \emptyset$, stop, no solution exists.'
+        es: 'Fila infactible: si algún $U_s = \emptyset$, parar, no existe solución.'
+      - en: 'Essential location: if $U_s = \{t\}$, set $x_t = 1$, delete column $t$ and every row that $t$ covers.'
+        es: 'Ubicación esencial: si $U_s = \{t\}$, hacer $x_t = 1$, eliminar la columna $t$ y todas las filas que $t$ cubre.'
+      - en: 'Dominating rows: if $U_s \subseteq U_t$, delete row $t$ (covering $s$ also covers $t$).'
+        es: 'Filas dominantes: si $U_s \subseteq U_t$, eliminar la fila $t$ (cubrir $s$ también cubre $t$).'
+      - en: 'Dominated columns: if $L_t \subseteq L_s$, delete column $t$ and set $x_t = 0$ ($s$ covers everything $t$ covers at the same cost).'
+        es: 'Columnas dominadas: si $L_t \subseteq L_s$, eliminar la columna $t$ y hacer $x_t = 0$ ($s$ cubre todo lo que cubre $t$ al mismo costo).'
+      - en: 'Repeat from the top while the matrix changes; solve what remains (by inspection or branch and bound).'
+        es: 'Repetir desde el principio mientras la matriz cambie; resolver lo que quede (por inspección o ramificación y acotamiento).'
+    stop:
+      en: No test changes the matrix any more.
+      es: Ninguna prueba cambia ya la matriz.
+    pitfalls:
+      - en: Setting $x_j = 0$ for the columns of a deleted row; a deleted row only means its constraint is redundant.
+        es: Hacer $x_j = 0$ para las columnas de una fila eliminada; eliminar una fila solo significa que su restricción es redundante.
+      - en: Mixing up the directions of the two dominance tests (the larger row is deleted, the smaller column is deleted).
+        es: Confundir las direcciones de las dos pruebas de dominancia (se elimina la fila más grande y la columna más pequeña).
+
+worked_examples:
+  - id: we-scp-ambulances
+    title:
+      en: Reducing a small covering matrix
+      es: Reducir una matriz de cubrimiento pequeña
+    intro:
+      en: |-
+        Five districts must each be reachable by an ambulance from at least one station; four candidate stations.
+        Covering sets: $U_1 = \{1, 3\}$, $U_2 = \{2\}$, $U_3 = \{1, 3, 4\}$, $U_4 = \{3, 4\}$, $U_5 = \{2, 4\}$.
+      es: |-
+        Cinco distritos deben ser alcanzables por una ambulancia desde al menos una estación; cuatro estaciones candidatas.
+        Conjuntos de cubrimiento: $U_1 = \{1, 3\}$, $U_2 = \{2\}$, $U_3 = \{1, 3, 4\}$, $U_4 = \{3, 4\}$, $U_5 = \{2, 4\}$.
+    steps:
+      - title: { en: Essential location, es: Ubicación esencial }
+        text:
+          en: '$U_2 = \{2\}$: station 2 is the only one for district 2, so $x_2 = 1$. It also covers district 5; delete rows 2 and 5 and column 2.'
+          es: '$U_2 = \{2\}$: la estación 2 es la única para el distrito 2, así que $x_2 = 1$. También cubre el distrito 5; eliminar las filas 2 y 5 y la columna 2.'
+      - title: { en: Dominating rows, es: Filas dominantes }
+        text:
+          en: 'Remaining $U_1 = \{1, 3\}$, $U_3 = \{1, 3, 4\}$, $U_4 = \{3, 4\}$. $U_1 \subseteq U_3$: delete row 3. (Also $U_4 \subseteq U_3$.)'
+          es: 'Quedan $U_1 = \{1, 3\}$, $U_3 = \{1, 3, 4\}$, $U_4 = \{3, 4\}$. $U_1 \subseteq U_3$: eliminar la fila 3. (También $U_4 \subseteq U_3$.)'
+      - title: { en: Dominated columns, es: Columnas dominadas }
+        text:
+          en: 'Rows 1 and 4 remain. $L_1 = \{1\}$, $L_3 = \{1, 4\}$, $L_4 = \{4\}$. $L_1 \subseteq L_3$ and $L_4 \subseteq L_3$: delete columns 1 and 4, $x_1 = x_4 = 0$.'
+          es: 'Quedan las filas 1 y 4. $L_1 = \{1\}$, $L_3 = \{1, 4\}$, $L_4 = \{4\}$. $L_1 \subseteq L_3$ y $L_4 \subseteq L_3$: eliminar las columnas 1 y 4, $x_1 = x_4 = 0$.'
+      - title: { en: Finish, es: Final }
+        text:
+          en: 'Now $U_1 = U_4 = \{3\}$: station 3 is essential, $x_3 = 1$. Nothing remains.'
+          es: 'Ahora $U_1 = U_4 = \{3\}$: la estación 3 es esencial, $x_3 = 1$. No queda nada.'
+    result:
+      en: 'Open stations 2 and 3 (two stations). The reduction solved the problem completely.'
+      es: 'Abrir las estaciones 2 y 3 (dos estaciones). La reducción resolvió el problema por completo.'
+
+exercises:
+  - id: ex-drone-hub
+    type: formulation
+    level: 1
+    minutes: 7
+    title:
+      en: One drone hub for four towns
+      es: Un centro de drones para cuatro pueblos
+    statement:
+      en: |-
+        A medical delivery service wants one drone hub anywhere in the plane, minimising the demand-weighted
+        Euclidean distance to four towns (coordinates in km, demand in deliveries per day):
+
+        | Town | A | B | C | D |
+        |---|---|---|---|---|
+        | $x_i$ | 0 | 8 | 6 | 2 |
+        | $y_i$ | 0 | 0 | 6 | 7 |
+        | $d_i$ | 10 | 20 | 15 | 5 |
+      es: |-
+        Un servicio de entregas médicas quiere un centro de drones en cualquier punto del plano, minimizando la
+        distancia euclidiana ponderada por la demanda a cuatro pueblos (coordenadas en km, demanda en entregas por día):
+
+        | Pueblo | A | B | C | D |
+        |---|---|---|---|---|
+        | $x_i$ | 0 | 8 | 6 | 2 |
+        | $y_i$ | 0 | 0 | 6 | 7 |
+        | $d_i$ | 10 | 20 | 15 | 5 |
+    parts:
+      - id: a
+        prompt:
+          en: Define sets, parameters and variables and write the model implicitly.
+          es: Define conjuntos, parámetros y variables y escribe el modelo de forma implícita.
+        answer:
+          kind: self_check
+          rubric:
+            - { en: 'Set $I$ of towns; parameters $x_i, y_i$ (coordinates) and $d_i$ (demand).', es: 'Conjunto $I$ de pueblos; parámetros $x_i, y_i$ (coordenadas) y $d_i$ (demanda).' }
+            - { en: 'Variables $x, y \in \mathbb{R}$: coordinates of the hub (different letters from the data or clearly distinguished).', es: 'Variables $x, y \in \mathbb{R}$: coordenadas del centro (letras distintas de los datos o claramente diferenciadas).' }
+            - { en: 'Objective $\min \sum_{i \in I} d_i \sqrt{(x_i - x)^2 + (y_i - y)^2}$.', es: 'Objetivo $\min \sum_{i \in I} d_i \sqrt{(x_i - x)^2 + (y_i - y)^2}$.' }
+            - { en: 'No other constraints except the domain (any point is allowed).', es: 'Ninguna otra restricción salvo el dominio (cualquier punto está permitido).' }
+        solution:
+          key:
+            en: '$\min_{x, y \in \mathbb{R}} \sum_{i \in I} d_i \sqrt{(x_i - x)^2 + (y_i - y)^2}$.'
+            es: '$\min_{x, y \in \mathbb{R}} \sum_{i \in I} d_i \sqrt{(x_i - x)^2 + (y_i - y)^2}$.'
+          full:
+            en: 'An unconstrained, nonlinear model in two continuous variables; it is solved numerically (for example with an iterative heuristic).'
+            es: 'Un modelo no lineal sin restricciones en dos variables continuas; se resuelve numéricamente (por ejemplo con una heurística iterativa).'
+      - id: b
+        prompt:
+          en: 'Evaluate the objective for the candidate location $(5, 3)$, rounded to one decimal.'
+          es: 'Evalúa el objetivo para la ubicación candidata $(5, 3)$, redondeado a un decimal.'
+        answer:
+          kind: number
+          value: 215.6
+          tolerance: 0.1
+        solution:
+          key: { en: '$\approx 215.6$ km·deliveries per day.', es: '$\approx 215.6$ km·entregas por día.' }
+          full:
+            en: 'Distances: A $\sqrt{34} \approx 5.831$, B $\sqrt{18} \approx 4.243$, C $\sqrt{10} \approx 3.162$, D $\sqrt{25} = 5$. Weighted: $58.31 + 84.85 + 47.43 + 25.00 = 215.6$.'
+            es: 'Distancias: A $\sqrt{34} \approx 5.831$, B $\sqrt{18} \approx 4.243$, C $\sqrt{10} \approx 3.162$, D $\sqrt{25} = 5$. Ponderadas: $58.31 + 84.85 + 47.43 + 25.00 = 215.6$.'
+      - id: c
+        prompt:
+          en: 'Which candidate is better: $(5, 3)$ or $(6, 2)$?'
+          es: '¿Qué candidata es mejor: $(5, 3)$ o $(6, 2)$?'
+        answer:
+          kind: choice
+          options:
+            - { en: '$(5, 3)$', es: '$(5, 3)$' }
+            - { en: '$(6, 2)$', es: '$(6, 2)$' }
+          value: 1
+        solution:
+          key: { en: '$(6, 2)$ with $\approx 211.8$ < 215.6.', es: '$(6, 2)$ con $\approx 211.8$ < 215.6.' }
+          full: { en: 'Moving towards B, the town with the largest demand, lowers the objective.', es: 'Acercarse a B, el pueblo con la mayor demanda, reduce el objetivo.' }
+    why:
+      prompt:
+        en: '(i) Why does the demand multiply the distance instead of dividing it? (ii) Name two reasons why the optimal point may be useless in practice.'
+        es: '(i) ¿Por qué la demanda multiplica la distancia en lugar de dividirla? (ii) Da dos razones por las que el punto óptimo puede ser inútil en la práctica.'
+      answer:
+        en: |-
+          (i) Each delivery travels the distance, so a town with 20 deliveries counts the distance 20 times; large
+          demand must pull the hub closer. Dividing would make large towns matter less, the opposite of the goal.
+          (ii) The point may lie where no hub can be built (a lake, a protected area, a motorway); the model ignores
+          real road or airspace geography, costs of land, capacities and changes in demand.
+        es: |-
+          (i) Cada entrega recorre la distancia, así que un pueblo con 20 entregas cuenta la distancia 20 veces; una
+          demanda grande debe acercar el centro. Dividir haría que los pueblos grandes importaran menos, lo contrario
+          del objetivo. (ii) El punto puede estar donde no se puede construir (un lago, una zona protegida, una
+          autopista); el modelo ignora la geografía real de vías o del espacio aéreo, el costo del terreno, las
+          capacidades y los cambios de la demanda.
+
+  - id: ex-fire-stations-cover
+    type: trace
+    level: 2
+    minutes: 10
+    title:
+      en: Fire stations for seven villages
+      es: Estaciones de bomberos para siete pueblos
+    statement:
+      en: |-
+        Seven villages (rows) must each be reachable within the legal response time from at least one fire station.
+        Six candidate sites (columns) are available. The sites that can reach each village are:
+
+        $U_1 = \{1, 2\}$, $U_2 = \{2, 3, 5\}$, $U_3 = \{4\}$, $U_4 = \{3, 5, 6\}$, $U_5 = \{1, 2, 6\}$, $U_6 = \{5, 6\}$, $U_7 = \{2, 3, 4, 5\}$.
+
+        The county wants the minimum number of stations.
+      es: |-
+        Siete pueblos (filas) deben ser alcanzables dentro del tiempo legal de respuesta desde al menos una estación
+        de bomberos. Hay seis sitios candidatos (columnas). Los sitios que alcanzan cada pueblo son:
+
+        $U_1 = \{1, 2\}$, $U_2 = \{2, 3, 5\}$, $U_3 = \{4\}$, $U_4 = \{3, 5, 6\}$, $U_5 = \{1, 2, 6\}$, $U_6 = \{5, 6\}$, $U_7 = \{2, 3, 4, 5\}$.
+
+        El condado quiere el número mínimo de estaciones.
+    rules:
+      en: 'Apply the tests in the order: essential locations, dominating rows, dominated columns; after any change start again from the top.'
+      es: 'Aplica las pruebas en el orden: ubicaciones esenciales, filas dominantes, columnas dominadas; tras cualquier cambio vuelve a empezar desde arriba.'
+    parts:
+      - id: a
+        prompt:
+          en: 'Write the 0-1 matrix $A$ (rows: villages 1 to 7, columns: sites 1 to 6).'
+          es: 'Escribe la matriz 0-1 $A$ (filas: pueblos 1 a 7, columnas: sitios 1 a 6).'
+        answer:
+          kind: matrix
+          value:
+            - [1, 1, 0, 0, 0, 0]
+            - [0, 1, 1, 0, 1, 0]
+            - [0, 0, 0, 1, 0, 0]
+            - [0, 0, 1, 0, 1, 1]
+            - [1, 1, 0, 0, 0, 1]
+            - [0, 0, 0, 0, 1, 1]
+            - [0, 1, 1, 1, 1, 0]
+        solution:
+          key: { en: '$a_{ij} = 1$ exactly when $j \in U_i$.', es: '$a_{ij} = 1$ exactamente cuando $j \in U_i$.' }
+          full: { en: 'Row $i$ has ones in the columns listed in $U_i$.', es: 'La fila $i$ tiene unos en las columnas listadas en $U_i$.' }
+      - id: b
+        prompt:
+          en: 'Reduce the matrix completely. Which sites are fixed to 1 (opened)?'
+          es: 'Reduce la matriz por completo. ¿Qué sitios quedan fijados en 1 (abiertos)?'
+        answer:
+          kind: set
+          value: ["2", "4", "5"]
+        hints:
+          - { en: 'Village 3 can be reached by one site only.', es: 'El pueblo 3 solo puede ser alcanzado por un sitio.' }
+          - { en: 'After the first step, compare $U_1$ with $U_5$ and $U_6$ with $U_4$.', es: 'Después del primer paso, compara $U_1$ con $U_5$ y $U_6$ con $U_4$.' }
+        solution:
+          key: { en: 'Sites 2, 4 and 5 are opened; 1, 3 and 6 are fixed to 0.', es: 'Se abren los sitios 2, 4 y 5; 1, 3 y 6 quedan fijados en 0.' }
+          full:
+            en: |-
+              1. $U_3 = \{4\}$: site 4 essential, $x_4 = 1$; it covers villages 3 and 7: delete rows 3, 7 and column 4.
+              2. Dominating rows: $U_1 \subseteq U_5$ → delete row 5; $U_6 \subseteq U_4$ → delete row 4. Rows 1, 2, 6 remain.
+              3. Dominated columns on rows $\{1, 2, 6\}$: $L_1 = \{1\} \subseteq L_2 = \{1, 2\}$, $L_3 = \{2\} \subseteq L_2$, $L_6 = \{6\} \subseteq L_5 = \{2, 6\}$: delete columns 1, 3, 6 ($x = 0$).
+              4. Now $U_1 = \{2\}$ and $U_6 = \{5\}$: sites 2 and 5 essential. Nothing remains.
+            es: |-
+              1. $U_3 = \{4\}$: el sitio 4 es esencial, $x_4 = 1$; cubre los pueblos 3 y 7: eliminar las filas 3, 7 y la columna 4.
+              2. Filas dominantes: $U_1 \subseteq U_5$ → eliminar la fila 5; $U_6 \subseteq U_4$ → eliminar la fila 4. Quedan las filas 1, 2, 6.
+              3. Columnas dominadas sobre las filas $\{1, 2, 6\}$: $L_1 = \{1\} \subseteq L_2 = \{1, 2\}$, $L_3 = \{2\} \subseteq L_2$, $L_6 = \{6\} \subseteq L_5 = \{2, 6\}$: eliminar las columnas 1, 3, 6 ($x = 0$).
+              4. Ahora $U_1 = \{2\}$ y $U_6 = \{5\}$: los sitios 2 y 5 son esenciales. No queda nada.
+      - id: c
+        prompt:
+          en: Minimum number of fire stations.
+          es: Número mínimo de estaciones de bomberos.
+        answer:
+          kind: number
+          value: 3
+        solution:
+          key: { en: '3 stations.', es: '3 estaciones.' }
+          full: { en: 'Two stations cannot work: villages 3, 1 and 6 have pairwise disjoint covering sets $\{4\}$, $\{1, 2\}$, $\{5, 6\}$.', es: 'Dos estaciones no bastan: los pueblos 3, 1 y 6 tienen conjuntos de cubrimiento disjuntos dos a dos $\{4\}$, $\{1, 2\}$, $\{5, 6\}$.' }
+    why:
+      prompt:
+        en: '(i) Is the optimal set of sites unique? Give another optimal set if not. (ii) Why can deleting a dominated column remove an optimal solution but never change the optimal number of stations?'
+        es: '(i) ¿Es único el conjunto óptimo de sitios? Si no, da otro conjunto óptimo. (ii) ¿Por qué eliminar una columna dominada puede eliminar una solución óptima pero nunca cambia el número óptimo de estaciones?'
+      answer:
+        en: |-
+          (i) No: $\{1, 4, 5\}$ and $\{2, 4, 6\}$ also cover every village with three stations. (ii) If $L_t \subseteq L_s$,
+          any solution using $t$ can replace $t$ by $s$: every customer covered by $t$ stays covered and the number of
+          stations does not grow. So at least one optimal solution survives the deletion, although optimal solutions that
+          used $t$ (like $\{1, 4, 5\}$) disappear.
+        es: |-
+          (i) No: $\{1, 4, 5\}$ y $\{2, 4, 6\}$ también cubren todos los pueblos con tres estaciones. (ii) Si $L_t \subseteq L_s$,
+          cualquier solución que use $t$ puede reemplazar $t$ por $s$: todo cliente cubierto por $t$ sigue cubierto y el
+          número de estaciones no crece. Por eso al menos una solución óptima sobrevive a la eliminación, aunque desaparezcan
+          soluciones óptimas que usaban $t$ (como $\{1, 4, 5\}$).
+    verify:
+      solver: set_cover_reduction
+      args: { U: { "1": ["1","2"], "2": ["2","3","5"], "3": ["4"], "4": ["3","5","6"], "5": ["1","2","6"], "6": ["5","6"], "7": ["2","3","4","5"] } }
+      parts: [b, c]
+
+  - id: ex-recycling-depots
+    type: formulation
+    level: 3
+    minutes: 10
+    title:
+      en: Recycling depots with fixed costs
+      es: Depósitos de reciclaje con costos fijos
+    statement:
+      en: |-
+        A waste authority may open up to two recycling depots at the candidate sites A, B, C (annual fixed costs
+        2, 6 and 5, in 10,000 EUR). Four towns must each be served by exactly one open depot. The annual transport
+        cost $c_{ij}$ (10,000 EUR) of serving town $i$ from site $j$:
+
+        | Town \ Site | A | B | C |
+        |---|---|---|---|
+        | 1 | 4 | 9 | 7 |
+        | 2 | 8 | 3 | 6 |
+        | 3 | 10 | 5 | 4 |
+        | 4 | 6 | 8 | 3 |
+
+        The authority minimises fixed plus transport cost.
+      es: |-
+        Una autoridad de residuos puede abrir hasta dos depósitos de reciclaje en los sitios candidatos A, B, C
+        (costos fijos anuales 2, 6 y 5, en 10.000 EUR). Cuatro pueblos deben ser atendidos cada uno por exactamente un
+        depósito abierto. El costo anual de transporte $c_{ij}$ (10.000 EUR) de atender al pueblo $i$ desde el sitio $j$:
+
+        | Pueblo \ Sitio | A | B | C |
+        |---|---|---|---|
+        | 1 | 4 | 9 | 7 |
+        | 2 | 8 | 3 | 6 |
+        | 3 | 10 | 5 | 4 |
+        | 4 | 6 | 8 | 3 |
+
+        La autoridad minimiza el costo fijo más el costo de transporte.
+    parts:
+      - id: a
+        prompt:
+          en: Formulate the model implicitly, with a one-line meaning for each constraint.
+          es: Formula el modelo de forma implícita, con un significado en una línea para cada restricción.
+        answer:
+          kind: self_check
+          rubric:
+            - { en: 'Sets $I$ (towns), $J$ (sites); parameters $f_j$, $c_{ij}$, $p = 2$.', es: 'Conjuntos $I$ (pueblos), $J$ (sitios); parámetros $f_j$, $c_{ij}$, $p = 2$.' }
+            - { en: 'Variables $y_j \in \{0,1\}$ (open $j$) and $x_{ij} \in \{0,1\}$ (town $i$ served by $j$).', es: 'Variables $y_j \in \{0,1\}$ (abrir $j$) y $x_{ij} \in \{0,1\}$ (pueblo $i$ atendido por $j$).' }
+            - { en: 'Objective $\min \sum_{j} f_j y_j + \sum_{i} \sum_{j} c_{ij} x_{ij}$.', es: 'Objetivo $\min \sum_{j} f_j y_j + \sum_{i} \sum_{j} c_{ij} x_{ij}$.' }
+            - { en: 'Assignment $\sum_{j \in J} x_{ij} = 1 \ \forall i \in I$.', es: 'Asignación $\sum_{j \in J} x_{ij} = 1 \ \forall i \in I$.' }
+            - { en: 'Linking $x_{ij} \le y_j \ \forall i, j$.', es: 'Enlace $x_{ij} \le y_j \ \forall i, j$.' }
+            - { en: 'At most two depots $\sum_{j \in J} y_j \le p$.', es: 'A lo sumo dos depósitos $\sum_{j \in J} y_j \le p$.' }
+        solution:
+          key:
+            en: |-
+              $$
+              \begin{aligned}
+              \min\ & \sum_{j \in J} f_j\, y_j + \sum_{i \in I} \sum_{j \in J} c_{ij}\, x_{ij} \\
+              \text{s.t.}\ & \sum_{j \in J} x_{ij} = 1 && \forall i \in I \\
+              & x_{ij} \le y_j && \forall i \in I,\ j \in J \\
+              & \sum_{j \in J} y_j \le p \\
+              & x_{ij}, y_j \in \{0,1\} && \forall i \in I,\ j \in J
+              \end{aligned}
+              $$
+            es: |-
+              $$
+              \begin{aligned}
+              \min\ & \sum_{j \in J} f_j\, y_j + \sum_{i \in I} \sum_{j \in J} c_{ij}\, x_{ij} \\
+              \text{s.t.}\ & \sum_{j \in J} x_{ij} = 1 && \forall i \in I \\
+              & x_{ij} \le y_j && \forall i \in I,\ j \in J \\
+              & \sum_{j \in J} y_j \le p \\
+              & x_{ij}, y_j \in \{0,1\} && \forall i \in I,\ j \in J
+              \end{aligned}
+              $$
+          full:
+            en: 'Assignment: every town is served exactly once. Linking: only from an open depot. Limit: at most $p$ depots.'
+            es: 'Asignación: cada pueblo se atiende exactamente una vez. Enlace: solo desde un depósito abierto. Límite: a lo sumo $p$ depósitos.'
+      - id: b
+        prompt:
+          en: 'Find the minimum total cost by checking all allowed sets of open depots.'
+          es: 'Encuentra el costo total mínimo revisando todos los conjuntos permitidos de depósitos abiertos.'
+        answer:
+          kind: number
+          value: 24
+        solution:
+          key: { en: '24 with depots A and C.', es: '24 con los depósitos A y C.' }
+          full:
+            en: 'Each town goes to its cheapest open depot. A: $2 + 28 = 30$; B: $6 + 25 = 31$; C: $5 + 20 = 25$; A,B: $8 + 18 = 26$; A,C: $7 + (4 + 6 + 4 + 3) = 24$; B,C: $11 + 17 = 28$.'
+            es: 'Cada pueblo va a su depósito abierto más barato. A: $2 + 28 = 30$; B: $6 + 25 = 31$; C: $5 + 20 = 25$; A,B: $8 + 18 = 26$; A,C: $7 + (4 + 6 + 4 + 3) = 24$; B,C: $11 + 17 = 28$.'
+      - id: c
+        prompt:
+          en: Which depots are opened?
+          es: ¿Qué depósitos se abren?
+        answer:
+          kind: set
+          value: ["A", "C"]
+        solution:
+          key: { en: 'A and C; town 1 is served by A, towns 2, 3, 4 by C.', es: 'A y C; el pueblo 1 se atiende desde A, los pueblos 2, 3, 4 desde C.' }
+          full: { en: 'Opening all three would cost $13 + 14 = 27$, so the limit $p = 2$ is not binding here.', es: 'Abrir los tres costaría $13 + 14 = 27$, así que el límite $p = 2$ no es activo aquí.' }
+    why:
+      prompt:
+        en: '(i) What would the optimal solution be without the assignment constraints, and why? (ii) Why is the linking constraint $x_{ij} \le y_j$ needed even though $y_j$ appears in the objective?'
+        es: '(i) ¿Cuál sería la solución óptima sin las restricciones de asignación, y por qué? (ii) ¿Por qué se necesita la restricción de enlace $x_{ij} \le y_j$ aunque $y_j$ aparezca en el objetivo?'
+      answer:
+        en: |-
+          (i) All variables 0 with cost 0: serving nobody is cheapest, since every term of a minimisation is non-negative.
+          (ii) Without linking, towns could be "served" by closed depots: the model would keep every $y_j = 0$, pay no fixed
+          cost and assign each town to its cheapest site. The objective alone never forces a depot to open.
+        es: |-
+          (i) Todas las variables en 0 con costo 0: no atender a nadie es lo más barato, porque cada término de una
+          minimización es no negativo. (ii) Sin enlace, los pueblos podrían ser "atendidos" por depósitos cerrados: el modelo
+          dejaría todo $y_j = 0$, no pagaría costos fijos y asignaría cada pueblo a su sitio más barato. El objetivo por sí solo
+          nunca obliga a abrir un depósito.
+
+generators:
+  - id: gen-set-cover-reduction
+    generator: set_cover_reduction
+    type: trace
+    level: 2
+    minutes: 10
+    title:
+      en: Set covering reduction (random matrix)
+      es: Reducción de cubrimiento de conjuntos (matriz aleatoria)
+    params: { rows: [6, 8], cols: [5, 7], density: 0.35, solvable_by_reduction: true }
+    statement:
+      en: 'Reduce the covering matrix shown (rows: customers, columns: candidate locations) and solve the set covering problem.'
+      es: 'Reduce la matriz de cubrimiento mostrada (filas: clientes, columnas: ubicaciones candidatas) y resuelve el problema de cubrimiento.'
+    rules:
+      en: 'Order of the tests: essential locations, dominating rows, dominated columns; after any change start again.'
+      es: 'Orden de las pruebas: ubicaciones esenciales, filas dominantes, columnas dominadas; tras cualquier cambio volver a empezar.'
+    parts:
+      - id: a
+        prompt: { en: 'Locations fixed to 1 by the reduction.', es: 'Ubicaciones fijadas en 1 por la reducción.' }
+        answer_from: fixed_one
+        kind: set
+      - id: b
+        prompt: { en: 'Minimum number of locations.', es: 'Número mínimo de ubicaciones.' }
+        answer_from: optimum
+        kind: number
+    why:
+      prompt:
+        en: Why is a row that contains another row redundant?
+        es: ¿Por qué es redundante una fila que contiene a otra?
+      answer:
+        en: Any selection that covers the smaller row already contains a location of the larger row, so the constraint of the larger row is automatically satisfied.
+        es: Cualquier selección que cubre la fila más pequeña ya contiene una ubicación de la fila más grande, así que la restricción de la fila más grande se cumple automáticamente.
+
+flashcards:
+  - id: fc-scp-model
+    front: { en: 'Set covering model', es: 'Modelo de cubrimiento de conjuntos' }
+    back: { en: '$\min \sum_{j} x_j$ s.t. $\sum_{j} a_{ij} x_j \ge 1\ \forall i$, $x_j \in \{0,1\}$.', es: '$\min \sum_{j} x_j$ s.t. $\sum_{j} a_{ij} x_j \ge 1\ \forall i$, $x_j \in \{0,1\}$.' }
+  - id: fc-dominating-row
+    front: { en: 'Dominating row test', es: 'Prueba de fila dominante' }
+    back: { en: 'If $U_s \subseteq U_t$, delete row $t$: covering $s$ also covers $t$.', es: 'Si $U_s \subseteq U_t$, eliminar la fila $t$: cubrir $s$ también cubre $t$.' }
+  - id: fc-dominated-column
+    front: { en: 'Dominated column test', es: 'Prueba de columna dominada' }
+    back: { en: 'If $L_t \subseteq L_s$, delete column $t$ and set $x_t = 0$.', es: 'Si $L_t \subseteq L_s$, eliminar la columna $t$ y hacer $x_t = 0$.' }
+  - id: fc-essential
+    front: { en: 'Essential location', es: 'Ubicación esencial' }
+    back: { en: 'A row with a single 1, $U_s = \{t\}$: $t$ must be opened.', es: 'Una fila con un solo 1, $U_s = \{t\}$: hay que abrir $t$.' }
+  - id: fc-threshold
+    front: { en: 'Effect of a smaller coverage threshold', es: 'Efecto de un umbral de cobertura menor' }
+    back: { en: 'Fewer ones in the matrix; usually more facilities are needed.', es: 'Menos unos en la matriz; normalmente se necesitan más instalaciones.' }
+  - id: fc-assignment-missing
+    front: { en: 'Facility location without assignment constraints', es: 'Localización sin restricciones de asignación' }
+    back: { en: 'The minimisation sets everything to 0: serving nobody is cheapest.', es: 'La minimización pone todo en 0: no atender a nadie es lo más barato.' }
+
+mistakes:
+  - en: Deleting the smaller row instead of the larger one in the row test.
+    es: Eliminar la fila más pequeña en lugar de la más grande en la prueba de filas.
+  - en: Setting $x_j = 0$ for the columns of a deleted row.
+    es: Hacer $x_j = 0$ para las columnas de una fila eliminada.
+  - en: Writing the covering constraint with $= 1$ (that is a partitioning model).
+    es: Escribir la restricción de cubrimiento con $= 1$ (eso es un modelo de partición).
+  - en: Dividing by the demand in the weighted-distance objective.
+    es: Dividir por la demanda en el objetivo de distancia ponderada.
+  - en: Forgetting the linking constraint in facility location.
+    es: Olvidar la restricción de enlace en la localización de instalaciones.

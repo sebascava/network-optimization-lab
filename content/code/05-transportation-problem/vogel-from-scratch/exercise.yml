@@ -1,0 +1,68 @@
+id: vogel-from-scratch
+topic: transportation-problem
+order: 2
+level: complete
+minutes: 45
+title:
+  en: "Vogel's approximation method"
+  es: Método de aproximación de Vogel
+goal:
+  en: Implement Vogel's approximation method with explicit tie rules and compare it with the method of increasing costs.
+  es: Implementar el método de aproximación de Vogel con reglas de desempate explícitas y compararlo con el método de costos crecientes.
+packages: []
+worked_example:
+  explanation:
+    en: |-
+      The regret of a row is the difference between its two smallest **open** costs. With sets of open rows and columns this is
+      a short function: collect the costs of the open cells, sort them, subtract. A row or column with fewer than two open cells
+      has no regret (`None`). The example computes the regrets of the first step of a 3 × 3 instance.
+    es: |-
+      El arrepentimiento de una fila es la diferencia entre sus dos menores costos **abiertos**. Con conjuntos de filas y columnas
+      abiertas esto es una función corta: reunir los costos de las celdas abiertas, ordenarlos, restar. Una fila o columna con menos
+      de dos celdas abiertas no tiene arrepentimiento (`None`). El ejemplo calcula los arrepentimientos del primer paso de una
+      instancia 3 × 3.
+  code: |-
+    c = [[26, 5, 11], [21, 16, 14], [8, 28, 19]]
+    open_rows, open_cols = {0, 1, 2}, {0, 1, 2}
+
+    def regret(costs):
+        s = sorted(costs)
+        return s[1] - s[0] if len(s) >= 2 else None
+
+    row_reg = {k: regret([c[k][i] for i in open_cols]) for k in sorted(open_rows)}
+    col_reg = {i: regret([c[k][i] for k in open_rows]) for i in sorted(open_cols)}
+    print("row regrets:", row_reg)
+    print("column regrets:", col_reg)
+  expected_output: |-
+    row regrets: {0: 6, 1: 2, 2: 11}
+    column regrets: {0: 13, 1: 11, 2: 3}
+task:
+  en: |-
+    Write `vogel(a, b, c)` for a balanced instance and return `(plan, cost)`.
+
+    Rules, so that the result is unique:
+
+    - compute the regrets of all open rows and columns; take the largest; ties: rows before columns, then the smaller index;
+    - in the chosen row or column take the cheapest open cell; ties: the smaller index;
+    - allocate $\min\{a_k, b_i\}$ of the remaining quantities and close every row or column that reaches 0;
+    - if no regret is defined (only one open row or one open column remains), fill the open cells in index order.
+  es: |-
+    Escribe `vogel(a, b, c)` para una instancia balanceada y devuelve `(plan, cost)`.
+
+    Reglas, para que el resultado sea único:
+
+    - calcula los arrepentimientos de todas las filas y columnas abiertas; toma el mayor; empates: filas antes que columnas, luego el menor índice;
+    - en la fila o columna elegida toma la celda abierta más barata; empates: el menor índice;
+    - asigna $\min\{a_k, b_i\}$ de las cantidades restantes y cierra toda fila o columna que llegue a 0;
+    - si no hay ningún arrepentimiento definido (solo queda una fila o una columna abierta), llena las celdas abiertas en orden de índice.
+function:
+  name: vogel
+  signature: 'def vogel(a: list, b: list, c: list) -> tuple[list, float]'
+hints:
+  - en: 'Work on copies of `a` and `b` (remaining quantities) and keep `open_rows`, `open_cols` as sets.'
+    es: 'Trabaja con copias de `a` y `b` (cantidades restantes) y guarda `open_rows`, `open_cols` como conjuntos.'
+  - en: 'Build candidate tuples `(-regret, 0, k)` for rows and `(-regret, 1, i)` for columns; `min` then applies all tie rules at once.'
+    es: 'Construye tuplas candidatas `(-regret, 0, k)` para filas y `(-regret, 1, i)` para columnas; `min` aplica entonces todas las reglas de desempate a la vez.'
+explore:
+  en: 'Implement the method of increasing costs as well and count on 200 random instances how often each method gives the cheaper plan.'
+  es: 'Implementa también el método de costos crecientes y cuenta en 200 instancias aleatorias con qué frecuencia cada método da el plan más barato.'

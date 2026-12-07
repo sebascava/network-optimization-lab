@@ -1,0 +1,71 @@
+id: chinese-postman
+topic: eulerian-circuits
+order: 2
+level: complete
+minutes: 45
+title:
+  en: The Chinese postman problem
+  es: El problema del cartero chino
+goal:
+  en: Combine shortest paths and an enumeration of perfect matchings to compute the length of an optimal postman tour.
+  es: Combinar caminos más cortos y una enumeración de emparejamientos perfectos para calcular la longitud de un recorrido óptimo del cartero.
+packages: [networkx]
+worked_example:
+  explanation:
+    en: |-
+      All perfect matchings of a list of vertices can be generated recursively: pair the first vertex with each of the others
+      and match the rest in the same way. A **generator** (`yield`) produces them one by one without storing them all. For four
+      vertices there are exactly three matchings, for six there are fifteen.
+    es: |-
+      Todos los emparejamientos perfectos de una lista de vértices se pueden generar recursivamente: emparejar el primer vértice
+      con cada uno de los demás y emparejar el resto de la misma manera. Un **generador** (`yield`) los produce uno por uno sin
+      guardarlos todos. Para cuatro vértices hay exactamente tres emparejamientos, para seis hay quince.
+  code: |-
+    def matchings(vertices):
+        if not vertices:
+            yield []
+            return
+        first, rest = vertices[0], vertices[1:]
+        for k in range(len(rest)):
+            pair = (first, rest[k])
+            for m in matchings(rest[:k] + rest[k + 1:]):
+                yield [pair] + m
+
+    for m in matchings(["A", "B", "C", "D"]):
+        print(m)
+    print("six vertices:", sum(1 for _ in matchings(list("ABCDEF"))))
+  expected_output: |-
+    [('A', 'B'), ('C', 'D')]
+    [('A', 'C'), ('B', 'D')]
+    [('A', 'D'), ('B', 'C')]
+    six vertices: 15
+task:
+  en: |-
+    Write `postman(edges)` for a connected undirected network given as a list of `(u, v, w)`.
+
+    1. Find the odd vertices.
+    2. Compute shortest-path distances between them (`nx.single_source_dijkstra_path_length`).
+    3. Enumerate all perfect matchings and take one with minimum total distance.
+
+    Return `(length, matching)`: the length of the optimal tour (sum of all weights plus the matching cost) and the matching as a
+    list of pairs (empty if the network is already Eulerian).
+  es: |-
+    Escribe `postman(edges)` para una red no dirigida conexa dada como lista de `(u, v, w)`.
+
+    1. Encuentra los vértices impares.
+    2. Calcula las distancias de caminos más cortos entre ellos (`nx.single_source_dijkstra_path_length`).
+    3. Enumera todos los emparejamientos perfectos y toma uno de distancia total mínima.
+
+    Devuelve `(length, matching)`: la longitud del recorrido óptimo (suma de todos los pesos más el costo del emparejamiento) y el
+    emparejamiento como lista de pares (vacía si la red ya es euleriana).
+function:
+  name: postman
+  signature: 'def postman(edges: list) -> tuple[float, list]'
+hints:
+  - en: 'Build `G = nx.Graph()` with `add_weighted_edges_from(edges)`; the odd vertices are `[v for v in G if G.degree(v) % 2]`.'
+    es: 'Construye `G = nx.Graph()` con `add_weighted_edges_from(edges)`; los vértices impares son `[v for v in G if G.degree(v) % 2]`.'
+  - en: 'Reuse the generator of the worked example and `min(..., key=cost)`.'
+    es: 'Reutiliza el generador del ejemplo resuelto y `min(..., key=cost)`.'
+explore:
+  en: 'With 12 odd vertices there are 10,395 matchings. Time the enumeration for 8, 10, 12 odd vertices and compare with `nx.min_weight_matching`.'
+  es: 'Con 12 vértices impares hay 10.395 emparejamientos. Mide el tiempo de la enumeración para 8, 10, 12 vértices impares y compáralo con `nx.min_weight_matching`.'

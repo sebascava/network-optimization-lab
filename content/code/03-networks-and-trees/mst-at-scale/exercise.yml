@@ -1,0 +1,65 @@
+id: mst-at-scale
+topic: networks-and-trees
+order: 3
+level: scale
+minutes: 30
+title:
+  en: Prim's algorithm on large networks
+  es: El algoritmo de Prim en redes grandes
+goal:
+  en: Implement Prim's algorithm with a priority queue and run it on complete networks far too large for pen and paper.
+  es: Implementar el algoritmo de Prim con una cola de prioridad y ejecutarlo en redes completas demasiado grandes para lápiz y papel.
+packages: [networkx]
+worked_example:
+  explanation:
+    en: |-
+      Large random instances are easy to create: `nx.complete_graph(n)` plus a random weight on every edge. With a fixed
+      `seed` the instance is reproducible. `time.perf_counter()` measures run time. Here NetworkX computes an MST of a complete
+      network with 300 vertices (44,850 edges) in a fraction of a second; by hand this would take days.
+    es: |-
+      Las instancias aleatorias grandes son fáciles de crear: `nx.complete_graph(n)` más un peso aleatorio en cada arista. Con
+      una `seed` fija la instancia es reproducible. `time.perf_counter()` mide el tiempo de ejecución. Aquí NetworkX calcula un
+      MST de una red completa con 300 vértices (44.850 aristas) en una fracción de segundo; a mano llevaría días.
+  code: |-
+    import random
+    import time
+    import networkx as nx
+
+    rng = random.Random(1)
+    G = nx.complete_graph(300)
+    for u, v in G.edges:
+        G[u][v]["weight"] = rng.randint(1, 1000)
+    t0 = time.perf_counter()
+    T = nx.minimum_spanning_tree(G)
+    elapsed = time.perf_counter() - t0
+    print("edges in G:", G.number_of_edges())
+    print("edges in the MST:", T.number_of_edges())
+    print("fast enough:", elapsed < 5)
+  expected_output: |-
+    edges in G: 44850
+    edges in the MST: 299
+    fast enough: True
+task:
+  en: |-
+    Write `prim(adj, start)` that returns the total weight of a minimum spanning tree.
+
+    - `adj` is a dictionary of dictionaries of a connected undirected network: `adj[u][v] = adj[v][u]` = weight.
+    - Use `heapq` with "lazy deletion": push `(w, v)` candidates and skip entries whose vertex is already in the tree.
+    - The function must handle a complete network with 200 vertices in well under a second.
+  es: |-
+    Escribe `prim(adj, start)` que devuelva el peso total de un árbol de expansión mínima.
+
+    - `adj` es un diccionario de diccionarios de una red no dirigida conexa: `adj[u][v] = adj[v][u]` = peso.
+    - Usa `heapq` con "borrado perezoso": inserta candidatos `(w, v)` y descarta las entradas cuyo vértice ya está en el árbol.
+    - La función debe manejar una red completa con 200 vértices en mucho menos de un segundo.
+function:
+  name: prim
+  signature: 'def prim(adj: dict, start) -> float'
+hints:
+  - en: 'Start with `heap = [(0, start)]` and an empty set `in_tree`.'
+    es: 'Empieza con `heap = [(0, start)]` y un conjunto vacío `in_tree`.'
+  - en: 'When a vertex enters the tree, push all its edges to vertices outside the tree.'
+    es: 'Cuando un vértice entra al árbol, inserta todas sus aristas hacia vértices fuera del árbol.'
+explore:
+  en: 'Time your function and Kruskal for $n = 100, 200, 400, 800$ on complete networks. Which grows faster, and why?'
+  es: 'Mide el tiempo de tu función y de Kruskal para $n = 100, 200, 400, 800$ en redes completas. ¿Cuál crece más rápido, y por qué?'

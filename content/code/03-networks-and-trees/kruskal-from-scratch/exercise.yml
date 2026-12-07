@@ -1,0 +1,73 @@
+id: kruskal-from-scratch
+topic: networks-and-trees
+order: 2
+level: complete
+minutes: 35
+title:
+  en: Kruskal's algorithm with union-find
+  es: El algoritmo de Kruskal con union-find
+goal:
+  en: Implement Kruskal's algorithm with a union-find structure that detects cycles in almost constant time.
+  es: Implementar el algoritmo de Kruskal con una estructura union-find que detecta ciclos en tiempo casi constante.
+packages: [networkx]
+worked_example:
+  explanation:
+    en: |-
+      Kruskal must decide quickly whether an edge closes a cycle, i.e. whether its two ends are already in the same
+      component of the forest. **Union-find** stores for each vertex a `parent`; following parents leads to the
+      **representative** of the component (`find`). Two vertices are in the same component exactly when their representatives
+      coincide; `union` hangs one representative below the other. Below, four vertices are merged step by step.
+    es: |-
+      Kruskal debe decidir rápidamente si una arista cierra un ciclo, es decir, si sus dos extremos ya están en la misma
+      componente del bosque. **Union-find** guarda para cada vértice un `parent`; seguir los padres lleva al **representante**
+      de la componente (`find`). Dos vértices están en la misma componente exactamente cuando sus representantes coinciden;
+      `union` cuelga un representante debajo del otro. Abajo se unen cuatro vértices paso a paso.
+  code: |-
+    parent = {v: v for v in "abcd"}
+
+    def find(v):
+        while parent[v] != v:
+            parent[v] = parent[parent[v]]   # path halving: shortcut to the grandparent
+            v = parent[v]
+        return v
+
+    def union(u, v):
+        ru, rv = find(u), find(v)
+        if ru == rv:
+            return False                    # same component: the edge would close a cycle
+        parent[ru] = rv
+        return True
+
+    for u, v in [("a", "b"), ("c", "d"), ("b", "d"), ("a", "c")]:
+        print((u, v), "joined" if union(u, v) else "closes a cycle")
+  expected_output: |-
+    ('a', 'b') joined
+    ('c', 'd') joined
+    ('b', 'd') joined
+    ('a', 'c') closes a cycle
+task:
+  en: |-
+    Write `kruskal(vertices, edges)`.
+
+    - `vertices`: list of vertices; `edges`: list of `(u, v, w)` for an undirected network.
+    - Sort the edges by `(w, min(u, v), max(u, v))` and add every edge that does not close a cycle, until $n - 1$ edges are chosen.
+    - Return `(tree, total)`: the list of chosen edges `(u, v, w)` in the order they were taken, and their total weight.
+    - Raise `ValueError` if the network is not connected.
+  es: |-
+    Escribe `kruskal(vertices, edges)`.
+
+    - `vertices`: lista de vértices; `edges`: lista de `(u, v, w)` de una red no dirigida.
+    - Ordena las aristas por `(w, min(u, v), max(u, v))` y añade cada arista que no cierre un ciclo, hasta elegir $n - 1$ aristas.
+    - Devuelve `(tree, total)`: la lista de aristas elegidas `(u, v, w)` en el orden en que se tomaron, y su peso total.
+    - Lanza `ValueError` si la red no es conexa.
+function:
+  name: kruskal
+  signature: 'def kruskal(vertices: list, edges: list) -> tuple[list, float]'
+hints:
+  - en: '`sorted(edges, key=lambda e: (e[2], min(e[0], e[1]), max(e[0], e[1])))`.'
+    es: '`sorted(edges, key=lambda e: (e[2], min(e[0], e[1]), max(e[0], e[1])))`.'
+  - en: 'After the loop, fewer than $n - 1$ chosen edges means the network is disconnected.'
+    es: 'Después del bucle, menos de $n - 1$ aristas elegidas significa que la red no es conexa.'
+explore:
+  en: 'Count how many edges Kruskal examines before it stops on random complete graphs with 50, 100 and 200 vertices.'
+  es: 'Cuenta cuántas aristas examina Kruskal antes de parar en grafos completos aleatorios con 50, 100 y 200 vértices.'

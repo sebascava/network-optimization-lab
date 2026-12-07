@@ -11,7 +11,7 @@ Status: ✅ content ready · 🟡 partial · ⏳ coming soon
 
 ---
 
-## 1. Modelling fundamentals ⏳
+## 1. Modelling fundamentals ✅
 
 | Problem type | Answer kind | Generator / solver |
 |---|---|---|
@@ -22,10 +22,9 @@ Status: ✅ content ready · 🟡 partial · ⏳ coming soon
 
 Why-questions: what breaks without a constraint, why integer, explicit vs implicit form.
 
-Code Lab: `python-basics` (variables, lists, dictionaries, loops, functions; worked example
-with a small cost table), `lp-with-scipy` (the production mix with `scipy.optimize.linprog`).
+Code Lab ✅: `python-basics` (use), `lp-with-scipy` (use, `scipy.optimize.milp`).
 
-## 2. Location planning ⏳
+## 2. Location planning ✅
 
 | Problem type | Answer kind | Generator / solver |
 |---|---|---|
@@ -40,10 +39,10 @@ with a small cost table), `lp-with-scipy` (the production mix with `scipy.optimi
 Why-questions: why the assignment constraint, why reduce rows before columns, why a reduced
 model can still have several optima, model limitations (geography, soft factors).
 
-Code Lab: `weiszfeld-iteration` (iterative single-facility heuristic), `set-cover-reduction`
-(implement the four reduction tests), `facility-location-milp` (`scipy.optimize.milp`).
+Code Lab ✅: `set-cover-reduction` (complete), `facility-location-milp` (use).
+Planned: `weiszfeld-iteration` (iterative single-facility heuristic).
 
-## 3. Networks and trees ⏳
+## 3. Networks and trees ✅
 
 | Problem type | Answer kind | Generator / solver |
 |---|---|---|
@@ -59,11 +58,10 @@ Code Lab: `weiszfeld-iteration` (iterative single-facility heuristic), `set-cove
 Why-questions: why the MST need not be unique but is still optimal, why Kruskal skips a
 cycle-closing edge, cut property.
 
-Code Lab: `graphs-with-networkx` (build, draw, degrees, attributes), `kruskal-from-scratch`
-(union-find fragment), `prim-from-scratch`, `mst-at-scale` (random complete graph with 50 to 500
-vertices, compare with `networkx.minimum_spanning_tree`, timing).
+Code Lab ✅: `graphs-with-networkx` (use), `kruskal-from-scratch` (complete, union-find),
+`mst-at-scale` (scale, Prim with a heap on complete networks with 200+ vertices).
 
-## 4. Shortest paths ✅ (pilot topic)
+## 4. Shortest paths ✅
 
 | Problem type | Answer kind | Generator / solver |
 |---|---|---|
@@ -78,11 +76,10 @@ Answer format conventions (stated in each exercise's `rules`): iteration 1 is th
 fixes the source; ties are broken by the smallest label, then the vertex order of the instance;
 in the bidirectional search, forward and backward steps alternate starting forward.
 
-Code Lab: `shortest-paths-networkx` (use `nx.dijkstra_path`, `nx.bellman_ford_path`, compare),
-`dijkstra-from-scratch` (✅ pilot), `shortest-path-benchmark` (Dijkstra vs bidirectional vs A* on
-random graphs with 1,000 vertices, count fixed vertices and time).
+Code Lab ✅: `dijkstra-from-scratch` (complete). Planned: `shortest-paths-networkx` (use),
+`shortest-path-benchmark` (scale: Dijkstra vs bidirectional vs A* on 1,000 vertices).
 
-## 5. Transportation problem ⏳
+## 5. Transportation problem ✅
 
 | Problem type | Answer kind | Generator / solver |
 |---|---|---|
@@ -95,10 +92,10 @@ random graphs with 1,000 vertices, count fixed vertices and time).
 
 Note: tableau orientation (suppliers as rows or columns) must be stated in the exercise.
 
-Code Lab: `transportation-milp` (SciPy `milp`; notebook export with an optional Gurobi cell),
-`vogel-from-scratch`, `heuristics-vs-optimum` (random instances, gap statistics).
+Code Lab ✅: `transportation-lp` (use; notebook with an optional Gurobi cell), `vogel-from-scratch`
+(complete). Planned: `heuristics-vs-optimum` (scale, gap statistics).
 
-## 6. Maximum flows ⏳
+## 6. Maximum flows ✅
 
 | Problem type | Answer kind | Generator / solver |
 |---|---|---|
@@ -111,9 +108,9 @@ Code Lab: `transportation-milp` (SciPy `milp`; notebook export with an optional 
 Rules to state: scanning order (first labelled, first scanned; then vertex order), start flow
 given as matrix `X`.
 
-Code Lab: `max-flow-networkx`, `ford-fulkerson-from-scratch` (labelling fragment), `max-flow-at-scale`.
+Code Lab ✅: `max-flow-networkx` (use), `ford-fulkerson-from-scratch` (complete). Planned: `max-flow-at-scale`.
 
-## 7. Eulerian circuits and the Chinese postman problem ⏳
+## 7. Eulerian circuits and the Chinese postman problem ✅
 
 | Problem type | Answer kind | Generator / solver |
 |---|---|---|
@@ -123,20 +120,26 @@ Code Lab: `max-flow-networkx`, `ford-fulkerson-from-scratch` (labelling fragment
 | Postman with given distance and predecessor matrices | same | same |
 | Matching MIP formulation | `self_check` | — |
 
-Code Lab: `euler-hierholzer`, `chinese-postman` (shortest paths + matching by enumeration +
-circuit), `matching-count` (growth of `(2k−1)!!`).
+Code Lab ✅: `euler-circuit` (complete, Hierholzer), `chinese-postman` (complete). Planned: `matching-count`.
 
-## 8. Travelling salesman problem I: bounds and construction 🟡
+## 8. Travelling salesman problem I: bounds and construction ✅
 
 | Problem type | Answer kind | Generator / solver |
 |---|---|---|
 | Minimum 1-tree for a given vertex (MST on the rest + two cheapest edges) | `set` + `number` | `one_tree` / `Tsp.one_tree/2` |
 | Best 1-tree bound over all vertices | `table` (vertex, bound) + `number` | same |
 | Nearest neighbour tour from a given start | `sequence` + `number` | `nearest_neighbor` / `Tsp.nearest_neighbor/2` |
-| Interval for the optimum from lower and upper bounds | `number` × 2 + `self_check` | — |
-| Why a 1-tree bound is usually better than an MST bound | `self_check` | — |
+| Interval for the optimum from lower and upper bounds | `number` × 2 | — |
+| Subtour elimination constraints: count, effect on a given cycle | `number` | — |
+| Branch & Bound: which subproblems are pruned, remaining interval | `set` + `number` | — |
+| Why a 1-tree bound is usually better than an MST bound | why-question | — |
 
-Code Lab: `tsp-nearest-neighbor`, `one-tree-bound`, `tsp-brute-force-vs-heuristic`.
+Generators `one_tree` (fields `edges`, `bound`) and `nearest_neighbor` (fields `tour`, `length`) need
+implementation. Answer conventions: nearest-neighbour ties go to the smallest index; generated
+instances have a unique minimum 1-tree.
+
+Code Lab ✅: `tsp-nearest-neighbor` (use, NumPy), `one-tree-bound` (complete, NetworkX),
+`tsp-brute-force-vs-heuristic` (scale).
 
 ## 9. Travelling salesman problem II ⏳
 
@@ -159,3 +162,22 @@ Probably no exercises; theory only.
 
 Driven by the roadmap (F2): shortest paths (pilot) → MST → transportation → max flow →
 Euler/postman → set covering → TSP bounds → later topics.
+
+## Solver ids used in `verify`
+
+Static exercises reference these solver ids; each must exist in `NetLab.Solvers` and be covered by the
+`verify` test (F2):
+
+| id | Module function | Arguments in `verify.args` |
+|---|---|---|
+| `dijkstra` | `ShortestPath.dijkstra/3` | `source`, optional `target` |
+| `bidirectional_dijkstra` | `ShortestPath.bidirectional/4` | `source`, `target` |
+| `astar` | `ShortestPath.astar/4` | `source`, `target`, `h` |
+| `set_cover_reduction` | `SetCover.reduce/1` + `SetCover.solve/1` | `U` (row → covering set) |
+| `kruskal` | `Mst.kruskal/2` | — (instance graph) |
+| `prim` | `Mst.prim/3` | `start` (instance matrix) |
+| `transport_increasing_costs` | `Transportation.increasing_costs/1` | `a`, `b` (costs from the instance matrix) |
+| `transport_vogel` | `Transportation.vogel/1` | `a`, `b` |
+| `ford_fulkerson` | `MaxFlow.ford_fulkerson/3` | `source`, `sink`, `order`, optional `start_flow` (use the `x` of the instance edges) |
+| `euler_circuit` | `Euler.circuit/2` | `start` |
+| `chinese_postman` | `Postman.solve/2` | — |

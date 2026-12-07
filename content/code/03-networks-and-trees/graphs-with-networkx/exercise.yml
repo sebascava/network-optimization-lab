@@ -1,0 +1,68 @@
+id: graphs-with-networkx
+topic: networks-and-trees
+order: 1
+level: use
+minutes: 20
+title:
+  en: Working with graphs in NetworkX
+  es: Trabajar con grafos en NetworkX
+goal:
+  en: Create networks with NetworkX and read off vertices, edges, degrees and components.
+  es: Crear redes con NetworkX y obtener vértices, aristas, grados y componentes.
+packages: [networkx]
+worked_example:
+  explanation:
+    en: |-
+      `nx.Graph()` creates an undirected network (`nx.DiGraph()` a directed one). `add_edge(u, v, weight=w)` adds both
+      vertices if needed and stores attributes on the edge. `G.degree(v)` is $\deg(v)$, `G.number_of_edges()` is $m$, and
+      `nx.connected_components(G)` yields one set of vertices per component. The handshake lemma can be checked directly.
+    es: |-
+      `nx.Graph()` crea una red no dirigida (`nx.DiGraph()` una dirigida). `add_edge(u, v, weight=w)` añade ambos vértices si
+      hace falta y guarda atributos en la arista. `G.degree(v)` es $\deg(v)$, `G.number_of_edges()` es $m$, y
+      `nx.connected_components(G)` produce un conjunto de vértices por componente. El lema del apretón de manos se puede
+      comprobar directamente.
+  code: |-
+    import networkx as nx
+
+    G = nx.Graph()
+    G.add_edge("a", "b", weight=4)
+    G.add_edge("b", "c", weight=2)
+    G.add_edge("a", "c", weight=5)
+    G.add_edge("d", "e", weight=1)
+    print("vertices:", sorted(G.nodes))
+    print("degrees:", dict(sorted(G.degree())))
+    print("sum of degrees = 2m:", sum(d for _, d in G.degree()) == 2 * G.number_of_edges())
+    print("components:", sorted(sorted(c) for c in nx.connected_components(G)))
+    print("weight of (a, b):", G["a"]["b"]["weight"])
+  expected_output: |-
+    vertices: ['a', 'b', 'c', 'd', 'e']
+    degrees: {'a': 2, 'b': 2, 'c': 2, 'd': 1, 'e': 1}
+    sum of degrees = 2m: True
+    components: [['a', 'b', 'c'], ['d', 'e']]
+    weight of (a, b): 4
+task:
+  en: |-
+    Write `graph_summary(edges)` for an undirected network given as a list of pairs `(u, v)`. Return a dictionary with the keys
+
+    - `"n"`: number of vertices, `"m"`: number of edges,
+    - `"degrees"`: dictionary vertex → degree,
+    - `"components"`: number of components,
+    - `"odd"`: sorted list of the vertices with odd degree.
+  es: |-
+    Escribe `graph_summary(edges)` para una red no dirigida dada como lista de pares `(u, v)`. Devuelve un diccionario con las claves
+
+    - `"n"`: número de vértices, `"m"`: número de aristas,
+    - `"degrees"`: diccionario vértice → grado,
+    - `"components"`: número de componentes,
+    - `"odd"`: lista ordenada de los vértices de grado impar.
+function:
+  name: graph_summary
+  signature: 'def graph_summary(edges: list) -> dict'
+hints:
+  - en: '`G.add_edges_from(edges)` adds all edges at once.'
+    es: '`G.add_edges_from(edges)` añade todas las aristas a la vez.'
+  - en: '`nx.number_connected_components(G)` counts the components.'
+    es: '`nx.number_connected_components(G)` cuenta las componentes.'
+explore:
+  en: 'Draw the network with `nx.draw(G, with_labels=True)` and Matplotlib.'
+  es: 'Dibuja la red con `nx.draw(G, with_labels=True)` y Matplotlib.'

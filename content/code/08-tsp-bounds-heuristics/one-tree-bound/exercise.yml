@@ -1,0 +1,43 @@
+id: one-tree-bound
+topic: tsp-bounds-heuristics
+order: 2
+level: complete
+minutes: 30
+title:
+  en: 1-tree lower bounds with NetworkX
+  es: Cotas de 1-árbol con NetworkX
+goal:
+  en: Complete the minimum 1-tree and take the best bound over all vertices.
+  es: Completar el 1-árbol mínimo y tomar la mejor cota sobre todos los vértices.
+packages:
+- networkx
+worked_example:
+  explanation:
+    en: '`nx.minimum_spanning_tree` returns the tree as a graph; `size(weight=...)` adds its weights. `subgraph`
+      keeps only the listed vertices.'
+    es: '`nx.minimum_spanning_tree` devuelve el árbol como grafo; `size(weight=...)` suma sus pesos. `subgraph`
+      conserva solo los vértices indicados.'
+  code: |
+    import networkx as nx
+
+    G = nx.Graph()
+    G.add_weighted_edges_from([(1, 2, 4), (1, 3, 6), (2, 3, 5), (3, 4, 2), (2, 4, 9)])
+    tree = nx.minimum_spanning_tree(G.subgraph([2, 3, 4]))
+    print(tree.size(weight="weight"))
+  expected_output: '7.0'
+task:
+  en: 'Write `best_one_tree(G)` returning `(s, value)`: the vertex with the largest minimum 1-tree value (smallest
+    vertex on ties) and that value.'
+  es: 'Escribe `best_one_tree(G)` que devuelva `(s, value)`: el vértice con el mayor valor de 1-árbol mínimo (el
+    menor vértice en caso de empate) y ese valor.'
+function:
+  name: best_one_tree
+  signature: def best_one_tree(G) -> tuple
+hints:
+- en: The tree is built on all vertices except s.
+  es: El árbol se construye con todos los vértices excepto s.
+- en: Sort the weights of the edges at s and take the first two.
+  es: Ordena los pesos de las aristas en s y toma los dos primeros.
+explore:
+  en: How far is the best bound from the optimum on random points in the plane?
+  es: ¿Qué tan lejos está la mejor cota del óptimo con puntos aleatorios en el plano?

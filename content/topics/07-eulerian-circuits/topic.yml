@@ -1,0 +1,490 @@
+slug: eulerian-circuits
+order: 7
+status: ready
+title:
+  en: Eulerian circuits and the Chinese postman problem
+  es: Circuitos eulerianos y el problema del cartero chino
+summary:
+  en: |-
+    Arc routing: when can every street be traversed exactly once in a closed tour, how to construct such a tour,
+    and how to find the shortest closed tour that traverses every street at least once (Chinese postman problem)
+    with shortest paths and a minimum-cost perfect matching.
+  es: |-
+    Ruteo por arcos: cuándo se puede recorrer cada calle exactamente una vez en un recorrido cerrado, cómo construir
+    ese recorrido, y cómo encontrar el recorrido cerrado más corto que pasa por cada calle al menos una vez (problema
+    del cartero chino) con caminos más cortos y un emparejamiento perfecto de costo mínimo.
+prerequisites: [networks-and-trees, shortest-paths]
+
+essentials:
+  - en: |-
+      **Euler graph**: connected and every vertex has even degree. **Eulerian circuit**: closed walk using every edge exactly once.
+      A connected graph has one $\Leftrightarrow$ all degrees are even; all such circuits cost $\sum_{(i,j) \in E} c_{ij}$.
+    es: |-
+      **Grafo euleriano**: conexo y con todos los vértices de grado par. **Circuito euleriano**: recorrido cerrado que usa cada
+      arista exactamente una vez. Un grafo conexo tiene uno $\Leftrightarrow$ todos los grados son pares; todos esos circuitos cuestan $\sum_{(i,j) \in E} c_{ij}$.
+  - en: |-
+      **Euler path** (open, every edge once): exists in a connected graph with exactly two odd vertices; it starts at one and ends
+      at the other.
+    es: |-
+      **Camino euleriano** (abierto, cada arista una vez): existe en un grafo conexo con exactamente dos vértices impares; empieza
+      en uno y termina en el otro.
+  - en: |-
+      **Construction.** $Z := (s)$. While an edge is unvisited: $v$ := vertex of smallest index in $Z$ with an unvisited edge;
+      from $v$ walk always over the unvisited edge to the smallest-index end vertex until stuck (back at $v$), giving the
+      sub-circuit $K$; replace the first occurrence of $v$ in $Z$ by $K$.
+    es: |-
+      **Construcción.** $Z := (s)$. Mientras haya una arista no visitada: $v$ := vértice de menor índice en $Z$ con una arista no
+      visitada; desde $v$ caminar siempre por la arista no visitada hacia el extremo de menor índice hasta quedar bloqueado (de
+      vuelta en $v$), obteniendo el subcircuito $K$; reemplazar la primera aparición de $v$ en $Z$ por $K$.
+  - en: |-
+      **Chinese postman.** (1) $V_u$ = odd vertices; (2) shortest distances $d_{ij}$ between them; (3) minimum-cost perfect matching
+      $M$ on $V_u$; (4) duplicate the shortest path of every matched pair; (5) Euler circuit in the extended graph.
+      Cost $= \sum_{(i,j) \in E} c_{ij} + \sum_{(i,j) \in M} d_{ij}$.
+    es: |-
+      **Cartero chino.** (1) $V_u$ = vértices impares; (2) distancias más cortas $d_{ij}$ entre ellos; (3) emparejamiento perfecto
+      de costo mínimo $M$ en $V_u$; (4) duplicar el camino más corto de cada par emparejado; (5) circuito euleriano en el grafo
+      ampliado. Costo $= \sum_{(i,j) \in E} c_{ij} + \sum_{(i,j) \in M} d_{ij}$.
+  - en: |-
+      **Counting matchings.** $2k$ odd vertices have $(2k - 1)(2k - 3) \cdots 3 \cdot 1$ perfect matchings: 3 for 4 vertices,
+      15 for 6, 945 for 10. For larger cases the matching is found with a MIP.
+    es: |-
+      **Contar emparejamientos.** $2k$ vértices impares tienen $(2k - 1)(2k - 3) \cdots 3 \cdot 1$ emparejamientos perfectos: 3 para
+      4 vértices, 15 para 6, 945 para 10. Para casos mayores el emparejamiento se busca con un MIP.
+
+notation:
+  - id: euler-condition
+    symbol: '\deg(i)\ \text{even}\ \ \forall i \in V'
+    read: { en: "every vertex has even degree", es: "todos los vértices tienen grado par" }
+    meaning:
+      en: Together with connectivity, the condition for an Eulerian circuit.
+      es: Junto con la conexidad, la condición para un circuito euleriano.
+    distractors: ['\deg(i)\ \text{odd}\ \ \forall i \in V', '\deg(i) \ge 2\ \ \forall i \in V']
+  - id: odd-vertices
+    symbol: 'V_u = \{\, i \in V : \deg(i)\ \text{odd} \,\}'
+    read: { en: "V u is the set of vertices with odd degree", es: "V u es el conjunto de vértices de grado impar" }
+    meaning:
+      en: The vertices that must be matched in the Chinese postman problem; $|V_u|$ is always even.
+      es: Los vértices que hay que emparejar en el problema del cartero chino; $|V_u|$ siempre es par.
+    distractors: ['V_u = \{\, i \in V : \deg(i)\ \text{even} \,\}', 'V_u = \{\, (i, j) \in E : c_{ij}\ \text{odd} \,\}']
+  - id: postman-cost
+    symbol: '\sum_{(i,j) \in E} c_{ij} + \sum_{(i,j) \in M} d_{ij}'
+    read: { en: "sum of all edge costs plus the shortest distances of the matched pairs", es: "suma de todos los costos de las aristas más las distancias más cortas de los pares emparejados" }
+    meaning:
+      en: Length of the optimal Chinese postman tour.
+      es: Longitud del recorrido óptimo del cartero chino.
+    distractors: ['\sum_{(i,j) \in M} d_{ij}', '\sum_{(i,j) \in E} c_{ij} + \sum_{(i,j) \in M} c_{ij}']
+  - id: matching-mip
+    symbol: '\min \sum_{(i,j) \in E_u} d_{ij} x_{ij}\ \ \text{s.t.}\ \sum_{(i,j) \in \delta(k)} x_{ij} = 1\ \forall k \in V_u,\ x_{ij} \in \{0,1\}'
+    read: { en: "minimise the total distance of the chosen pairs; every odd vertex is in exactly one chosen pair", es: "minimizar la distancia total de los pares elegidos; cada vértice impar está en exactamente un par elegido" }
+    meaning:
+      en: 'Minimum-cost perfect matching; $\delta(k)$ are the pairs that contain $k$.'
+      es: 'Emparejamiento perfecto de costo mínimo; $\delta(k)$ son los pares que contienen a $k$.'
+    distractors: ['\min \sum_{(i,j) \in E_u} d_{ij} x_{ij}\ \ \text{s.t.}\ \sum_{(i,j) \in \delta(k)} x_{ij} \ge 1\ \forall k \in V_u', '\max \sum_{(i,j) \in E_u} d_{ij} x_{ij}\ \ \text{s.t.}\ \sum_{(i,j) \in \delta(k)} x_{ij} = 1\ \forall k \in V_u']
+  - id: double-factorial
+    symbol: '(2k - 1)(2k - 3) \cdots 3 \cdot 1'
+    read: { en: "product of the odd numbers up to 2k minus 1", es: "producto de los números impares hasta 2k menos 1" }
+    meaning:
+      en: Number of perfect matchings of $2k$ vertices in a complete graph; grows faster than exponentially.
+      es: Número de emparejamientos perfectos de $2k$ vértices en un grafo completo; crece más rápido que exponencialmente.
+    distractors: ['2^k', '(2k)!', 'k(k - 1)']
+
+algorithms:
+  - id: euler-construction
+    name: { en: Constructing an Eulerian circuit, es: Construir un circuito euleriano }
+    input:
+      en: An Euler graph and a start vertex $s$.
+      es: Un grafo euleriano y un vértice inicial $s$.
+    steps:
+      - en: '$Z := (s)$.'
+        es: '$Z := (s)$.'
+      - en: 'Choose $v$, the vertex of smallest index in $Z$ that still has an unvisited edge.'
+        es: 'Elegir $v$, el vértice de menor índice en $Z$ que aún tiene una arista no visitada.'
+      - en: 'From $v$ walk over unvisited edges, always to the end vertex of smallest index, until no unvisited edge is left at the current vertex (you are back at $v$). This is the sub-circuit $K$.'
+        es: 'Desde $v$ caminar por aristas no visitadas, siempre hacia el extremo de menor índice, hasta que no quede arista no visitada en el vértice actual (se está de vuelta en $v$). Este es el subcircuito $K$.'
+      - en: 'Replace the first occurrence of $v$ in $Z$ by $K$; repeat while unvisited edges exist.'
+        es: 'Reemplazar la primera aparición de $v$ en $Z$ por $K$; repetir mientras haya aristas no visitadas.'
+    stop:
+      en: All edges visited; $Z$ is an Eulerian circuit.
+      es: Todas las aristas visitadas; $Z$ es un circuito euleriano.
+    pitfalls:
+      - en: Getting stuck before all edges are used and concluding that no circuit exists; in an Euler graph you only need another sub-circuit.
+        es: Quedarse bloqueado antes de usar todas las aristas y concluir que no hay circuito; en un grafo euleriano solo hace falta otro subcircuito.
+  - id: chinese-postman
+    name: { en: Chinese postman procedure, es: Procedimiento del cartero chino }
+    input:
+      en: Connected, weighted, undirected graph.
+      es: Grafo conexo, ponderado y no dirigido.
+    steps:
+      - en: 'Determine the odd vertices $V_u$.'
+        es: 'Determinar los vértices impares $V_u$.'
+      - en: 'Compute the shortest distances $d_{ij}$ between all pairs in $V_u$.'
+        es: 'Calcular las distancias más cortas $d_{ij}$ entre todos los pares de $V_u$.'
+      - en: 'Find a minimum-cost perfect matching $M$ on $V_u$ (enumerate for 4 or 6 odd vertices).'
+        es: 'Encontrar un emparejamiento perfecto de costo mínimo $M$ en $V_u$ (enumerar con 4 o 6 vértices impares).'
+      - en: 'For every pair in $M$ add the edges of its shortest path a second time.'
+        es: 'Para cada par de $M$ añadir por segunda vez las aristas de su camino más corto.'
+      - en: 'Construct an Eulerian circuit in the extended graph.'
+        es: 'Construir un circuito euleriano en el grafo ampliado.'
+    stop:
+      en: The circuit traverses every street at least once.
+      es: El circuito recorre cada calle al menos una vez.
+    pitfalls:
+      - en: Matching odd vertices by their direct edge when a shorter path exists.
+        es: Emparejar vértices impares por su arista directa cuando existe un camino más corto.
+      - en: Forgetting to add the base cost of all edges.
+        es: Olvidar sumar el costo base de todas las aristas.
+
+worked_examples:
+  - id: we-postman-square
+    title:
+      en: Chinese postman on a square with a diagonal
+      es: Cartero chino en un cuadrado con una diagonal
+    intro:
+      en: 'Edges: $(1,2)$ 2, $(2,3)$ 3, $(3,4)$ 2, $(4,1)$ 3, $(1,3)$ 4.'
+      es: 'Aristas: $(1,2)$ 2, $(2,3)$ 3, $(3,4)$ 2, $(4,1)$ 3, $(1,3)$ 4.'
+    instance:
+      kind: graph
+      graph:
+        directed: false
+        vertices:
+          - { id: "1", x: 0, y: 2 }
+          - { id: "2", x: 2, y: 2 }
+          - { id: "3", x: 2, y: 0 }
+          - { id: "4", x: 0, y: 0 }
+        edges:
+          - { u: "1", v: "2", w: 2 }
+          - { u: "2", v: "3", w: 3 }
+          - { u: "3", v: "4", w: 2 }
+          - { u: "4", v: "1", w: 3 }
+          - { u: "1", v: "3", w: 4 }
+    steps:
+      - title: { en: Odd vertices, es: Vértices impares }
+        text:
+          en: 'Degrees: 1 and 3 have degree 3, vertices 2 and 4 degree 2. $V_u = \{1, 3\}$: no Eulerian circuit.'
+          es: 'Grados: 1 y 3 tienen grado 3, los vértices 2 y 4 grado 2. $V_u = \{1, 3\}$: no hay circuito euleriano.'
+        highlight: { vertices: ["1", "3"] }
+      - title: { en: Shortest distance and matching, es: Distancia más corta y emparejamiento }
+        text:
+          en: '$d_{13} = \min\{4, 2 + 3, 3 + 2\} = 4$: the direct edge. Only one perfect matching: $\{(1, 3)\}$.'
+          es: '$d_{13} = \min\{4, 2 + 3, 3 + 2\} = 4$: la arista directa. Solo hay un emparejamiento perfecto: $\{(1, 3)\}$.'
+        highlight: { edges: [["1", "3"]] }
+      - title: { en: Extend and tour, es: Ampliar y recorrer }
+        text:
+          en: 'Add $(1,3)$ a second time; now all degrees are even. A circuit: $1 - 2 - 3 - 1 - 3 - 4 - 1$.'
+          es: 'Añadir $(1,3)$ por segunda vez; ahora todos los grados son pares. Un circuito: $1 - 2 - 3 - 1 - 3 - 4 - 1$.'
+    result:
+      en: 'Tour length $14 + 4 = 18$: the diagonal is traversed twice.'
+      es: 'Longitud del recorrido $14 + 4 = 18$: la diagonal se recorre dos veces.'
+
+exercises:
+  - id: ex-euler-classify
+    type: concept
+    level: 1
+    minutes: 6
+    title:
+      en: Which drawings can be traced in one stroke?
+      es: ¿Qué dibujos se pueden trazar de un solo trazo?
+    statement:
+      en: |-
+        Three connected graphs are given by their edges:
+
+        - $G_1$: $(1,2), (2,3), (3,4), (4,1), (1,3)$
+        - $G_2$: $(1,2), (2,3), (3,1), (3,4), (4,5), (5,3)$
+        - $G_3$: $(1,2), (1,3), (1,4)$
+      es: |-
+        Se dan tres grafos conexos por sus aristas:
+
+        - $G_1$: $(1,2), (2,3), (3,4), (4,1), (1,3)$
+        - $G_2$: $(1,2), (2,3), (3,1), (3,4), (4,5), (5,3)$
+        - $G_3$: $(1,2), (1,3), (1,4)$
+    parts:
+      - id: a
+        prompt: { en: '$G_1$ has:', es: '$G_1$ tiene:' }
+        answer:
+          kind: choice
+          options:
+            - { en: 'an Eulerian circuit', es: 'un circuito euleriano' }
+            - { en: 'an Euler path but no circuit', es: 'un camino euleriano pero no un circuito' }
+            - { en: 'neither', es: 'ninguno' }
+          value: 1
+        solution:
+          key: { en: 'Degrees $3, 2, 3, 2$: two odd vertices → Euler path from 1 to 3.', es: 'Grados $3, 2, 3, 2$: dos vértices impares → camino euleriano de 1 a 3.' }
+          full: { en: 'For example $1 - 2 - 3 - 4 - 1 - 3$.', es: 'Por ejemplo $1 - 2 - 3 - 4 - 1 - 3$.' }
+      - id: b
+        prompt: { en: '$G_2$ has:', es: '$G_2$ tiene:' }
+        answer:
+          kind: choice
+          options:
+            - { en: 'an Eulerian circuit', es: 'un circuito euleriano' }
+            - { en: 'an Euler path but no circuit', es: 'un camino euleriano pero no un circuito' }
+            - { en: 'neither', es: 'ninguno' }
+          value: 0
+        solution:
+          key: { en: 'Degrees $2, 2, 4, 2, 2$: all even → Eulerian circuit.', es: 'Grados $2, 2, 4, 2, 2$: todos pares → circuito euleriano.' }
+          full: { en: 'For example $1 - 2 - 3 - 4 - 5 - 3 - 1$.', es: 'Por ejemplo $1 - 2 - 3 - 4 - 5 - 3 - 1$.' }
+      - id: c
+        prompt: { en: '$G_3$ has:', es: '$G_3$ tiene:' }
+        answer:
+          kind: choice
+          options:
+            - { en: 'an Eulerian circuit', es: 'un circuito euleriano' }
+            - { en: 'an Euler path but no circuit', es: 'un camino euleriano pero no un circuito' }
+            - { en: 'neither', es: 'ninguno' }
+          value: 2
+        solution:
+          key: { en: 'Degrees $3, 1, 1, 1$: four odd vertices → neither.', es: 'Grados $3, 1, 1, 1$: cuatro vértices impares → ninguno.' }
+          full: { en: 'A path could start and end at only two of them.', es: 'Un camino solo podría empezar y terminar en dos de ellos.' }
+    why:
+      prompt:
+        en: 'Why must every vertex of a graph with an Eulerian circuit have even degree?'
+        es: '¿Por qué todo vértice de un grafo con un circuito euleriano debe tener grado par?'
+      answer:
+        en: |-
+          Each time the closed walk passes through a vertex it uses one edge to arrive and another to leave, and the start vertex is
+          left once at the beginning and entered once at the end. Every edge is used exactly once, so the edges at each vertex come in
+          pairs: the degree is even. In an Euler path only the two end vertices break this pairing, so they are the odd ones.
+        es: |-
+          Cada vez que el recorrido cerrado pasa por un vértice usa una arista para llegar y otra para salir, y del vértice inicial se
+          sale una vez al principio y se entra una vez al final. Cada arista se usa exactamente una vez, así que las aristas de cada
+          vértice van en pares: el grado es par. En un camino euleriano solo los dos vértices extremos rompen ese emparejamiento, por eso
+          son los impares.
+
+  - id: ex-line-painting-euler
+    type: trace
+    level: 2
+    minutes: 8
+    title:
+      en: A road-marking crew
+      es: Una cuadrilla de señalización vial
+    statement:
+      en: |-
+        A crew repaints the centre line of every street of a district exactly once and returns to its depot at crossing 1.
+        Streets: $(1,2), (1,3), (2,3), (2,4), (2,5), (3,4), (3,6), (4,5), (4,6)$.
+      es: |-
+        Una cuadrilla repinta la línea central de cada calle de un distrito exactamente una vez y vuelve a su depósito en el cruce 1.
+        Calles: $(1,2), (1,3), (2,3), (2,4), (2,5), (3,4), (3,6), (4,5), (4,6)$.
+    instance:
+      kind: graph
+      graph:
+        directed: false
+        vertices:
+          - { id: "1", x: 0, y: 1 }
+          - { id: "2", x: 2, y: 2 }
+          - { id: "3", x: 2, y: 0 }
+          - { id: "4", x: 4, y: 1 }
+          - { id: "5", x: 4, y: 3 }
+          - { id: "6", x: 4, y: -1 }
+        edges:
+          - { u: "1", v: "2" }
+          - { u: "1", v: "3" }
+          - { u: "2", v: "3" }
+          - { u: "2", v: "4" }
+          - { u: "2", v: "5" }
+          - { u: "3", v: "4" }
+          - { u: "3", v: "6" }
+          - { u: "4", v: "5" }
+          - { u: "4", v: "6" }
+    rules:
+      en: 'Use the construction procedure with start $s = 1$: always continue to the end vertex of smallest index; insert a sub-circuit at the first occurrence of its start vertex.'
+      es: 'Usa el procedimiento de construcción con inicio $s = 1$: continúa siempre hacia el extremo de menor índice; inserta un subcircuito en la primera aparición de su vértice inicial.'
+    parts:
+      - id: a
+        prompt: { en: 'The first sub-circuit from vertex 1.', es: 'El primer subcircuito desde el vértice 1.' }
+        answer: { kind: sequence, value: ["1", "2", "3", "1"] }
+        solution:
+          key: { en: '$1 - 2 - 3 - 1$.', es: '$1 - 2 - 3 - 1$.' }
+          full: { en: 'From 1 the smallest neighbour is 2; from 2 (unvisited to 3, 4, 5) go to 3; from 3 (to 1, 4, 6) go to 1; vertex 1 has no unvisited edge left.', es: 'Desde 1 el menor vecino es 2; desde 2 (no visitadas hacia 3, 4, 5) ir a 3; desde 3 (hacia 1, 4, 6) ir a 1; al vértice 1 no le quedan aristas no visitadas.' }
+      - id: b
+        prompt: { en: 'The complete Eulerian circuit $Z$.', es: 'El circuito euleriano completo $Z$.' }
+        answer: { kind: sequence, value: ["1", "2", "4", "3", "6", "4", "5", "2", "3", "1"] }
+        hints:
+          - { en: 'After the first sub-circuit, the smallest vertex in $Z$ with unvisited edges is 2.', es: 'Después del primer subcircuito, el menor vértice de $Z$ con aristas no visitadas es 2.' }
+        solution:
+          key: { en: '$1 - 2 - 4 - 3 - 6 - 4 - 5 - 2 - 3 - 1$ (9 edges).', es: '$1 - 2 - 4 - 3 - 6 - 4 - 5 - 2 - 3 - 1$ (9 aristas).' }
+          full:
+            en: 'Second sub-circuit from 2: $2 - 4 - 3 - 6 - 4 - 5 - 2$ (from 4 the smallest unvisited neighbour is 3, from 3 it is 6, from 6 it is 4, from 4 it is 5, from 5 it is 2). Replace the first 2 in $Z = (1, 2, 3, 1)$.'
+            es: 'Segundo subcircuito desde 2: $2 - 4 - 3 - 6 - 4 - 5 - 2$ (desde 4 el menor vecino no visitado es 3, desde 3 es 6, desde 6 es 4, desde 4 es 5, desde 5 es 2). Reemplazar el primer 2 en $Z = (1, 2, 3, 1)$.'
+    why:
+      prompt:
+        en: 'The first walk got stuck at vertex 1 with six streets still unpainted. Why does this never mean that no circuit exists in an Euler graph, and why does the walk always get stuck at its start vertex?'
+        es: 'El primer recorrido quedó bloqueado en el vértice 1 con seis calles aún sin pintar. ¿Por qué esto nunca significa que no existe un circuito en un grafo euleriano, y por qué el recorrido siempre queda bloqueado en su vértice inicial?'
+      answer:
+        en: |-
+          Entering any other vertex uses one of its edges; since its degree is even, an unvisited edge to leave remains, so the walk can
+          only get stuck at the start vertex. Removing a closed sub-circuit lowers every degree by an even number, so the remaining edges
+          still form vertices of even degree, and because the graph is connected, some vertex of $Z$ still touches them: a new sub-circuit
+          can always be started there and inserted.
+        es: |-
+          Entrar en cualquier otro vértice usa una de sus aristas; como su grado es par, queda una arista no visitada para salir, así que
+          el recorrido solo puede bloquearse en el vértice inicial. Quitar un subcircuito cerrado reduce cada grado en un número par, así
+          que las aristas restantes siguen formando vértices de grado par, y como el grafo es conexo, algún vértice de $Z$ todavía las toca:
+          siempre se puede empezar allí un nuevo subcircuito e insertarlo.
+    verify:
+      solver: euler_circuit
+      args: { start: "1" }
+      parts: [a, b]
+
+  - id: ex-meter-reader-postman
+    type: compute
+    level: 3
+    minutes: 10
+    title:
+      en: A meter reader's shortest tour
+      es: El recorrido más corto de un lector de medidores
+    statement:
+      en: |-
+        A meter reader must walk along every street of a village at least once and return to the start. Street lengths (in 100 m):
+        $(1,2)$ 6, $(1,3)$ 8, $(1,4)$ 6, $(2,3)$ 3, $(2,4)$ 4, $(3,5)$ 2, $(3,6)$ 3, $(4,6)$ 9, $(5,6)$ 8.
+      es: |-
+        Un lector de medidores debe recorrer cada calle de un pueblo al menos una vez y volver al inicio. Longitudes de las calles
+        (en 100 m): $(1,2)$ 6, $(1,3)$ 8, $(1,4)$ 6, $(2,3)$ 3, $(2,4)$ 4, $(3,5)$ 2, $(3,6)$ 3, $(4,6)$ 9, $(5,6)$ 8.
+    instance:
+      kind: graph
+      graph:
+        directed: false
+        vertices:
+          - { id: "1", x: 0, y: 1 }
+          - { id: "2", x: 2, y: 2 }
+          - { id: "4", x: 2, y: 0 }
+          - { id: "3", x: 4, y: 2 }
+          - { id: "6", x: 5, y: 0 }
+          - { id: "5", x: 6, y: 2.5 }
+        edges:
+          - { u: "1", v: "2", w: 6 }
+          - { u: "1", v: "3", w: 8 }
+          - { u: "1", v: "4", w: 6 }
+          - { u: "2", v: "3", w: 3 }
+          - { u: "2", v: "4", w: 4 }
+          - { u: "3", v: "5", w: 2 }
+          - { u: "3", v: "6", w: 3 }
+          - { u: "4", v: "6", w: 9 }
+          - { u: "5", v: "6", w: 8 }
+    parts:
+      - id: a
+        prompt: { en: 'The set $V_u$ of odd vertices.', es: 'El conjunto $V_u$ de vértices impares.' }
+        answer: { kind: set, value: ["1", "2", "4", "6"] }
+        solution:
+          key: { en: '$V_u = \{1, 2, 4, 6\}$ (degree 3 each).', es: '$V_u = \{1, 2, 4, 6\}$ (grado 3 cada uno).' }
+          full: { en: 'Vertex 3 has degree 4 and vertex 5 degree 2.', es: 'El vértice 3 tiene grado 4 y el vértice 5 grado 2.' }
+      - id: b
+        prompt:
+          en: 'Cost of each perfect matching of $V_u$ (shortest distances): columns matching, cost. Write a matching as {(1,2),(4,6)}.'
+          es: 'Costo de cada emparejamiento perfecto de $V_u$ (distancias más cortas): columnas emparejamiento, costo. Escribe un emparejamiento como {(1,2),(4,6)}.'
+        answer:
+          kind: table
+          columns: ["matching", "cost"]
+          column_types: [token, number]
+          value:
+            - ["{(1,2),(4,6)}", 15]
+            - ["{(1,4),(2,6)}", 12]
+            - ["{(1,6),(2,4)}", 15]
+        hints:
+          - { en: 'There is no street $(2,6)$: use the shortest path.', es: 'No hay calle $(2,6)$: usa el camino más corto.' }
+        solution:
+          key: { en: 'Best: $\{(1,4), (2,6)\}$ with $6 + 6 = 12$.', es: 'Mejor: $\{(1,4), (2,6)\}$ con $6 + 6 = 12$.' }
+          full:
+            en: '$d_{12} = 6$, $d_{46} = 9$ (direct; via $4 - 2 - 3 - 6$ it is 10); $d_{14} = 6$, $d_{26} = 6$ via $2 - 3 - 6$; $d_{16} = 11$ via $1 - 3 - 6$, $d_{24} = 4$.'
+            es: '$d_{12} = 6$, $d_{46} = 9$ (directa; por $4 - 2 - 3 - 6$ es 10); $d_{14} = 6$, $d_{26} = 6$ por $2 - 3 - 6$; $d_{16} = 11$ por $1 - 3 - 6$, $d_{24} = 4$.'
+      - id: c
+        prompt: { en: 'Streets walked twice in the optimal tour (as pairs, e.g. (1,4)).', es: 'Calles recorridas dos veces en el recorrido óptimo (como pares, p. ej. (1,4)).' }
+        answer: { kind: set, value: ["(1,4)", "(2,3)", "(3,6)"], undirected_pairs: true }
+        solution:
+          key: { en: '$(1,4)$ and the path $2 - 3 - 6$, i.e. $(2,3)$ and $(3,6)$.', es: '$(1,4)$ y el camino $2 - 3 - 6$, es decir $(2,3)$ y $(3,6)$.' }
+          full: { en: 'After duplicating these, every vertex has even degree.', es: 'Tras duplicarlas, todos los vértices tienen grado par.' }
+      - id: d
+        prompt: { en: 'Length of the optimal tour (in 100 m).', es: 'Longitud del recorrido óptimo (en 100 m).' }
+        answer: { kind: number, value: 61 }
+        solution:
+          key: { en: '$49 + 12 = 61$.', es: '$49 + 12 = 61$.' }
+          full: { en: 'Sum of all streets $6 + 8 + 6 + 3 + 4 + 2 + 3 + 9 + 8 = 49$, plus the matching cost 12.', es: 'Suma de todas las calles $6 + 8 + 6 + 3 + 4 + 2 + 3 + 9 + 8 = 49$, más el costo del emparejamiento 12.' }
+    why:
+      prompt:
+        en: '(i) Why are only the odd vertices matched? (ii) Why must the pairs be joined by shortest paths and not by direct streets?'
+        es: '(i) ¿Por qué solo se emparejan los vértices impares? (ii) ¿Por qué los pares deben unirse por caminos más cortos y no por calles directas?'
+      answer:
+        en: |-
+          (i) A closed tour needs even degrees; repeating a path between two odd vertices adds 1 to the degree of its ends and 2 to every
+          inner vertex, so it fixes exactly those two odd vertices and keeps all others even. (ii) The repeated walk only has to connect the
+          two odd vertices; any connection works, so the cheapest one is the shortest path. Vertices 2 and 6 have no direct street at all,
+          and even where one exists (4 and 6) a detour could be cheaper.
+        es: |-
+          (i) Un recorrido cerrado necesita grados pares; repetir un camino entre dos vértices impares suma 1 al grado de sus extremos y 2 a
+          cada vértice interior, así que corrige exactamente esos dos vértices impares y mantiene pares todos los demás. (ii) El recorrido
+          repetido solo tiene que conectar los dos vértices impares; cualquier conexión sirve, así que la más barata es el camino más corto.
+          Los vértices 2 y 6 no tienen calle directa, e incluso donde existe una (4 y 6) un desvío podría ser más barato.
+    verify:
+      solver: chinese_postman
+      args: {}
+      parts: [a, b, d]
+
+generators:
+  - id: gen-euler-circuit
+    generator: euler_trace
+    type: trace
+    level: 2
+    minutes: 8
+    title:
+      en: Eulerian circuit construction (random Euler graph)
+      es: Construcción de un circuito euleriano (grafo euleriano aleatorio)
+    params: { vertices: [5, 7], edges: [8, 11], min_subcircuits: 2 }
+    statement:
+      en: 'Construct an Eulerian circuit from vertex 1 in the graph shown.'
+      es: 'Construye un circuito euleriano desde el vértice 1 en el grafo mostrado.'
+    rules:
+      en: 'Always continue to the end vertex of smallest index; insert a sub-circuit at the first occurrence of its start vertex.'
+      es: 'Continúa siempre hacia el extremo de menor índice; inserta un subcircuito en la primera aparición de su vértice inicial.'
+    parts:
+      - id: a
+        prompt: { en: 'The Eulerian circuit.', es: 'El circuito euleriano.' }
+        answer_from: circuit
+        kind: sequence
+  - id: gen-chinese-postman
+    generator: postman_trace
+    type: compute
+    level: 3
+    minutes: 10
+    title:
+      en: Chinese postman with four odd vertices (random)
+      es: Cartero chino con cuatro vértices impares (aleatorio)
+    params: { vertices: [5, 7], edges: [7, 10], weights: [2, 9], odd_vertices: 4, unique_matching: true }
+    statement:
+      en: 'Find the shortest closed tour that traverses every edge of the graph shown at least once.'
+      es: 'Encuentra el recorrido cerrado más corto que recorre cada arista del grafo mostrado al menos una vez.'
+    parts:
+      - id: a
+        prompt: { en: 'Odd vertices.', es: 'Vértices impares.' }
+        answer_from: odd
+        kind: set
+      - id: b
+        prompt: { en: 'Optimal tour length.', es: 'Longitud del recorrido óptimo.' }
+        answer_from: cost
+        kind: number
+
+flashcards:
+  - id: fc-euler-theorem
+    front: { en: 'Condition for an Eulerian circuit', es: 'Condición para un circuito euleriano' }
+    back: { en: 'Connected and every vertex of even degree.', es: 'Conexo y todos los vértices de grado par.' }
+  - id: fc-euler-path
+    front: { en: 'Condition for an Euler path (open)', es: 'Condición para un camino euleriano (abierto)' }
+    back: { en: 'Connected with exactly two odd vertices; start at one, end at the other.', es: 'Conexo con exactamente dos vértices impares; empezar en uno y terminar en el otro.' }
+  - id: fc-postman-steps
+    front: { en: 'Chinese postman in five steps', es: 'Cartero chino en cinco pasos' }
+    back: { en: 'Odd vertices; shortest distances; minimum perfect matching; duplicate the paths; Euler circuit.', es: 'Vértices impares; distancias más cortas; emparejamiento perfecto mínimo; duplicar los caminos; circuito euleriano.' }
+  - id: fc-matchings-count
+    front: { en: 'Number of perfect matchings of $2k$ vertices', es: 'Número de emparejamientos perfectos de $2k$ vértices' }
+    back: { en: '$(2k-1)(2k-3)\cdots 1$: 3 for 4 vertices, 15 for 6, 945 for 10.', es: '$(2k-1)(2k-3)\cdots 1$: 3 para 4 vértices, 15 para 6, 945 para 10.' }
+  - id: fc-euler-cost
+    front: { en: 'Cost of an Eulerian circuit', es: 'Costo de un circuito euleriano' }
+    back: { en: 'Always the sum of all edge costs; every circuit uses every edge once.', es: 'Siempre la suma de todos los costos de las aristas; todo circuito usa cada arista una vez.' }
+
+mistakes:
+  - en: Checking only the degrees and forgetting connectivity.
+    es: Revisar solo los grados y olvidar la conexidad.
+  - en: Matching odd vertices by their direct edge although a shorter path exists.
+    es: Emparejar vértices impares por su arista directa aunque exista un camino más corto.
+  - en: Enumerating only some of the perfect matchings.
+    es: Enumerar solo algunos de los emparejamientos perfectos.
+  - en: Forgetting the base cost $\sum c_{ij}$ in the postman tour length.
+    es: Olvidar el costo base $\sum c_{ij}$ en la longitud del recorrido del cartero.
+  - en: Concluding "no circuit" when the first walk gets stuck in an Euler graph.
+    es: Concluir "no hay circuito" cuando el primer recorrido se bloquea en un grafo euleriano.

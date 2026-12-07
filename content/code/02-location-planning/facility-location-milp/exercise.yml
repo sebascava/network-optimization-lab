@@ -1,0 +1,63 @@
+id: facility-location-milp
+topic: location-planning
+order: 2
+level: use
+minutes: 30
+title:
+  en: Facility location with fixed costs as a MIP
+  es: Localización con costos fijos como MIP
+goal:
+  en: Build the binary facility location model with index bookkeeping and solve it with `scipy.optimize.milp`.
+  es: Construir el modelo binario de localización con manejo de índices y resolverlo con `scipy.optimize.milp`.
+packages: [numpy, scipy]
+worked_example:
+  explanation:
+    en: |-
+      `milp` minimises $c^T x$ subject to `LinearConstraint(A, lb, ub)` ($lb \le A x \le ub$), variable `bounds` and an
+      `integrality` vector. Binary variables are integer variables with bounds $[0, 1]$. With many indexed variables, map each
+      variable to a column number first; here a small selection problem: choose items with maximum value and total weight at most 5.
+    es: |-
+      `milp` minimiza $c^T x$ sujeto a `LinearConstraint(A, lb, ub)` ($lb \le A x \le ub$), las `bounds` de las variables y un
+      vector `integrality`. Las variables binarias son variables enteras con cotas $[0, 1]$. Con muchas variables indexadas,
+      primero se asigna a cada variable un número de columna; aquí un pequeño problema de selección: elegir objetos con valor
+      máximo y peso total a lo sumo 5.
+  code: |-
+    import numpy as np
+    from scipy.optimize import Bounds, LinearConstraint, milp
+
+    value = np.array([5, 4, 3])
+    weight = np.array([[4, 3, 2]])
+    res = milp(c=-value, constraints=LinearConstraint(weight, -np.inf, 5),
+               integrality=np.ones(3), bounds=Bounds(0, 1))
+    chosen = [i for i, v in enumerate(res.x) if v > 0.5]
+    print("chosen items:", chosen)
+    print("total value:", int(round(-res.fun)))
+  expected_output: |-
+    chosen items: [1, 2]
+    total value: 7
+task:
+  en: |-
+    Write `solve_ufl(f, c, p=None)` for the model
+    $\min \sum_j f_j y_j + \sum_i \sum_j c_{ij} x_{ij}$ s.t. $\sum_j x_{ij} = 1\ \forall i$, $x_{ij} \le y_j\ \forall i, j$,
+    $\sum_j y_j \le p$ (only if `p` is given), all variables binary.
+
+    - `f`: list of fixed costs of the sites $j = 0, \dots, n - 1$; `c`: list of rows, `c[i][j]` = cost of serving customer $i$ from site $j$.
+    - Return `(open_sites, assignment, cost)`: sorted list of open site indices, list with the site of every customer, total cost.
+  es: |-
+    Escribe `solve_ufl(f, c, p=None)` para el modelo
+    $\min \sum_j f_j y_j + \sum_i \sum_j c_{ij} x_{ij}$ s.t. $\sum_j x_{ij} = 1\ \forall i$, $x_{ij} \le y_j\ \forall i, j$,
+    $\sum_j y_j \le p$ (solo si se da `p`), todas las variables binarias.
+
+    - `f`: lista de costos fijos de los sitios $j = 0, \dots, n - 1$; `c`: lista de filas, `c[i][j]` = costo de atender al cliente $i$ desde el sitio $j$.
+    - Devuelve `(open_sites, assignment, cost)`: lista ordenada de índices de sitios abiertos, lista con el sitio de cada cliente, costo total.
+function:
+  name: solve_ufl
+  signature: 'def solve_ufl(f: list, c: list, p: int | None = None) -> tuple[list, list, float]'
+hints:
+  - en: 'Order the variables as $y_0, \dots, y_{n-1}$ followed by $x_{00}, x_{01}, \dots$; column of $x_{ij}$ = `n + i * n + j`.'
+    es: 'Ordena las variables como $y_0, \dots, y_{n-1}$ seguidas de $x_{00}, x_{01}, \dots$; columna de $x_{ij}$ = `n + i * n + j`.'
+  - en: 'Each linking constraint $x_{ij} - y_j \le 0$ is one row with a 1 and a -1.'
+    es: 'Cada restricción de enlace $x_{ij} - y_j \le 0$ es una fila con un 1 y un -1.'
+explore:
+  en: 'Generate random instances with 30 customers and 10 sites and plot the optimal number of open sites against a scaling factor of the fixed costs.'
+  es: 'Genera instancias aleatorias con 30 clientes y 10 sitios y grafica el número óptimo de sitios abiertos frente a un factor de escala de los costos fijos.'

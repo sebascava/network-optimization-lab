@@ -1,0 +1,62 @@
+id: euler-circuit
+topic: eulerian-circuits
+order: 1
+level: complete
+minutes: 35
+title:
+  en: Constructing Eulerian circuits
+  es: Construir circuitos eulerianos
+goal:
+  en: Check the Euler condition and construct an Eulerian circuit by joining sub-circuits (Hierholzer's idea), also with parallel edges.
+  es: Comprobar la condición de Euler y construir un circuito euleriano uniendo subcircuitos (la idea de Hierholzer), también con aristas paralelas.
+packages: [networkx]
+worked_example:
+  explanation:
+    en: |-
+      Streets can appear twice (parallel edges), so each edge gets an **id** and an adjacency list stores `(neighbour, id)`
+      pairs. `collections.Counter` counts the degrees in one line. A set `used` of edge ids marks visited edges. The example builds
+      these structures and checks the degree condition.
+    es: |-
+      Las calles pueden aparecer dos veces (aristas paralelas), así que cada arista recibe un **id** y una lista de adyacencia
+      guarda pares `(vecino, id)`. `collections.Counter` cuenta los grados en una línea. Un conjunto `used` de ids marca las aristas
+      visitadas. El ejemplo construye estas estructuras y comprueba la condición de grados.
+  code: |-
+    from collections import Counter, defaultdict
+
+    edges = [(1, 2), (2, 3), (3, 1), (1, 3)]          # (1, 3) appears twice
+    deg = Counter(v for e in edges for v in e)
+    adj = defaultdict(list)
+    for eid, (u, v) in enumerate(edges):
+        adj[u].append((v, eid))
+        adj[v].append((u, eid))
+    print("degrees:", dict(sorted(deg.items())))
+    print("all even:", all(d % 2 == 0 for d in deg.values()))
+    print("neighbours of 1:", adj[1])
+  expected_output: |-
+    degrees: {1: 3, 2: 2, 3: 3}
+    all even: False
+    neighbours of 1: [(2, 0), (3, 2), (3, 3)]
+task:
+  en: |-
+    Write `euler_circuit(edges, start)` for an undirected multigraph given as a list of pairs.
+
+    - Raise `ValueError` if some vertex has odd degree or the edges do not form one connected component.
+    - Otherwise return a list of vertices $v_0 = \mathrm{start}, v_1, \dots, v_m = \mathrm{start}$ that traverses every edge exactly once.
+    - Any valid circuit is accepted.
+  es: |-
+    Escribe `euler_circuit(edges, start)` para un multigrafo no dirigido dado como lista de pares.
+
+    - Lanza `ValueError` si algún vértice tiene grado impar o si las aristas no forman una sola componente conexa.
+    - Si no, devuelve una lista de vértices $v_0 = \mathrm{start}, v_1, \dots, v_m = \mathrm{start}$ que recorre cada arista exactamente una vez.
+    - Se acepta cualquier circuito válido.
+function:
+  name: euler_circuit
+  signature: 'def euler_circuit(edges: list, start) -> list'
+hints:
+  - en: 'Hierholzer with a stack: push `start`; while the stack is not empty, if the top vertex has an unused edge, follow it and push the neighbour, otherwise pop it into the circuit.'
+    es: 'Hierholzer con una pila: apila `start`; mientras la pila no esté vacía, si el vértice de arriba tiene una arista sin usar, síguela y apila el vecino; si no, sácalo y ponlo en el circuito.'
+  - en: 'The popped vertices form the circuit in reverse order.'
+    es: 'Los vértices sacados forman el circuito en orden inverso.'
+explore:
+  en: 'Time your function on a random Euler graph with 100,000 edges. Is the run time linear in the number of edges?'
+  es: 'Mide el tiempo de tu función en un grafo euleriano aleatorio con 100.000 aristas. ¿Es el tiempo lineal en el número de aristas?'

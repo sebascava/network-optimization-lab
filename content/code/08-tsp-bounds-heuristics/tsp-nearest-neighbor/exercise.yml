@@ -1,0 +1,43 @@
+id: tsp-nearest-neighbor
+topic: tsp-bounds-heuristics
+order: 1
+level: use
+minutes: 20
+title:
+  en: Nearest-neighbour tours with NumPy
+  es: Recorridos del vecino más cercano con NumPy
+goal:
+  en: Build a heuristic tour from a distance matrix.
+  es: Construir un recorrido heurístico a partir de una matriz de distancias.
+packages:
+- numpy
+worked_example:
+  explanation:
+    en: '`np.where` replaces forbidden entries by infinity, and `np.argmin` returns the position of the smallest
+      value (the first one on ties).'
+    es: '`np.where` reemplaza entradas prohibidas por infinito, y `np.argmin` devuelve la posición del menor valor
+      (la primera en caso de empate).'
+  code: |
+    import numpy as np
+
+    row = np.array([0.0, 7.0, 3.0, 9.0])
+    allowed = np.array([False, True, True, True])
+    masked = np.where(allowed, row, np.inf)
+    print(int(np.argmin(masked)), masked.min())
+  expected_output: 2 3.0
+task:
+  en: 'Write `nearest_neighbor(D, start)` returning `(tour, length)`. The tour is a list of vertex indices starting
+    and ending at `start`. Ties: smallest index.'
+  es: 'Escribe `nearest_neighbor(D, start)` que devuelva `(tour, length)`. El recorrido es una lista de índices
+    que empieza y termina en `start`. Empates: menor índice.'
+function:
+  name: nearest_neighbor
+  signature: 'def nearest_neighbor(D, start: int) -> tuple'
+hints:
+- en: Keep a boolean array of unvisited vertices.
+  es: Mantén un arreglo booleano de vértices no visitados.
+- en: Add the return edge after the loop.
+  es: Añade la arista de regreso después del ciclo.
+explore:
+  en: Compare the lengths obtained from every start vertex.
+  es: Compara las longitudes desde cada vértice inicial.

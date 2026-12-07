@@ -1,0 +1,70 @@
+id: lp-with-scipy
+topic: modelling-fundamentals
+order: 2
+level: use
+minutes: 25
+title:
+  en: Solving a production model with SciPy
+  es: Resolver un modelo de producción con SciPy
+goal:
+  en: Translate an explicit LP/IP into matrices and solve it with `scipy.optimize.milp`, including integer variables.
+  es: Traducir un LP/IP explícito a matrices y resolverlo con `scipy.optimize.milp`, incluyendo variables enteras.
+packages: [numpy, scipy]
+worked_example:
+  explanation:
+    en: |-
+      SciPy solvers **minimise**, so a maximisation $\max\ p^T x$ is solved as $\min\ (-p)^T x$ and the sign of the optimal
+      value is flipped back. The constraints $A x \le b$ are passed as matrix `A_ub` and vector `b_ub`; each row of `A_ub` is one
+      constraint, each column one variable. `linprog` solves the continuous LP; `milp` additionally accepts `integrality`
+      (1 = integer) and is used in the task.
+
+      Example: $\max\ 3x + 2y$ s.t. $x + y \le 4$, $x + 3y \le 6$, $x, y \ge 0$.
+    es: |-
+      Los solvers de SciPy **minimizan**, así que una maximización $\max\ p^T x$ se resuelve como $\min\ (-p)^T x$ y luego se
+      cambia el signo del valor óptimo. Las restricciones $A x \le b$ se pasan como la matriz `A_ub` y el vector `b_ub`; cada fila
+      de `A_ub` es una restricción, cada columna una variable. `linprog` resuelve el LP continuo; `milp` acepta además
+      `integrality` (1 = entera) y se usa en la tarea.
+
+      Ejemplo: $\max\ 3x + 2y$ s.t. $x + y \le 4$, $x + 3y \le 6$, $x, y \ge 0$.
+  code: |-
+    from scipy.optimize import linprog
+
+    c = [-3, -2]                 # maximise 3x + 2y  ->  minimise -3x - 2y
+    A_ub = [[1, 1], [1, 3]]      # x + y <= 4,  x + 3y <= 6
+    b_ub = [4, 6]
+    res = linprog(c, A_ub=A_ub, b_ub=b_ub, bounds=[(0, None), (0, None)], method="highs")
+    print("x =", [float(round(v, 3)) for v in res.x])
+    print("optimal value =", round(-res.fun, 3))
+  expected_output: |-
+    x = [4.0, 0.0]
+    optimal value = 12.0
+task:
+  en: |-
+    Write `solve_production(profit, usage, capacity)` for the integer production model
+    $\max \sum_i p_i x_i$ s.t. $\sum_i t_{ji} x_i \le c_j$ for every resource $j$, $x_i \in \mathbb{N}$.
+
+    - `profit`: list of $n$ profits; `usage`: list of $m$ rows, `usage[j][i]` = use of resource $j$ by product $i$;
+      `capacity`: list of $m$ capacities.
+    - Use `scipy.optimize.milp` with integer variables.
+    - Return `(x, value)`: `x` a list of $n$ Python `int`s, `value` the optimal profit as a number.
+  es: |-
+    Escribe `solve_production(profit, usage, capacity)` para el modelo de producción entero
+    $\max \sum_i p_i x_i$ s.t. $\sum_i t_{ji} x_i \le c_j$ para cada recurso $j$, $x_i \in \mathbb{N}$.
+
+    - `profit`: lista de $n$ beneficios; `usage`: lista de $m$ filas, `usage[j][i]` = uso del recurso $j$ por el producto $i$;
+      `capacity`: lista de $m$ capacidades.
+    - Usa `scipy.optimize.milp` con variables enteras.
+    - Devuelve `(x, value)`: `x` una lista de $n$ `int` de Python, `value` el beneficio óptimo como número.
+function:
+  name: solve_production
+  signature: 'def solve_production(profit: list, usage: list, capacity: list) -> tuple[list, float]'
+hints:
+  - en: '`from scipy.optimize import milp, LinearConstraint, Bounds`.'
+    es: '`from scipy.optimize import milp, LinearConstraint, Bounds`.'
+  - en: '`milp(c=-profit, constraints=LinearConstraint(usage, -inf, capacity), integrality=[1]*n, bounds=Bounds(0, inf))`.'
+    es: '`milp(c=-profit, constraints=LinearConstraint(usage, -inf, capacity), integrality=[1]*n, bounds=Bounds(0, inf))`.'
+  - en: 'Round `res.x` before converting to `int`; solvers return floats like 3.9999999.'
+    es: 'Redondea `res.x` antes de convertir a `int`; los solvers devuelven decimales como 3.9999999.'
+explore:
+  en: Solve the same data with `linprog` (no integrality). When does the LP optimum differ from the integer optimum?
+  es: Resuelve los mismos datos con `linprog` (sin integralidad). ¿Cuándo difiere el óptimo del LP del óptimo entero?

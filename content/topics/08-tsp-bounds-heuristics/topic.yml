@@ -1,0 +1,807 @@
+slug: tsp-bounds-heuristics
+order: 8
+status: ready
+title:
+  en: 'Travelling salesman problem: bounds and construction heuristics'
+  es: 'Problema del viajante: cotas y heurísticas de construcción'
+summary:
+  en: 'Find the shortest closed tour through all vertices: the integer model with subtour elimination, lower bounds
+    from spanning trees and 1-trees, a first upper bound from the nearest-neighbour rule, and Branch & Bound.'
+  es: 'Encontrar el recorrido cerrado más corto por todos los vértices: el modelo entero con eliminación de subtours,
+    cotas inferiores con árboles de expansión y 1-árboles, una primera cota superior con el vecino más cercano y
+    Branch & Bound.'
+prerequisites:
+- networks-and-trees
+- eulerian-circuits
+essentials:
+- en: '**TSP**: the shortest **Hamiltonian circuit** (closed tour visiting every vertex exactly once). With symmetric
+    costs there are $\frac{(n-1)!}{2}$ tours.'
+  es: '**TSP**: el **circuito hamiltoniano** más corto (recorrido cerrado que visita cada vértice exactamente una
+    vez). Con costos simétricos hay $\frac{(n-1)!}{2}$ recorridos.'
+- en: |-
+    **Model** with subtour elimination (depot 1, $n = |V|$):
+
+    $$
+    \begin{aligned}
+    \min\ & \sum_{i \in V} \sum_{j \in V} c_{ij}\, x_{ij} \\
+    \text{s.t.}\ & \sum_{i \in V} x_{ij} = 1 && \forall j \in V \\
+    & \sum_{i \in V} x_{ji} = 1 && \forall j \in V \\
+    & u_i - u_j + n\, x_{ij} \le n - 1 && \forall i, j \in V \setminus \{1\},\ i \ne j \\
+    & 1 \le u_i \le n - 1 && \forall i \in V \setminus \{1\} \\
+    & x_{ij} \in \{0,1\} && \forall i, j \in V,\ i \ne j
+    \end{aligned}
+    $$
+  es: |-
+    **Modelo** con eliminación de subtours (depósito 1, $n = |V|$):
+
+    $$
+    \begin{aligned}
+    \min\ & \sum_{i \in V} \sum_{j \in V} c_{ij}\, x_{ij} \\
+    \text{s.t.}\ & \sum_{i \in V} x_{ij} = 1 && \forall j \in V \\
+    & \sum_{i \in V} x_{ji} = 1 && \forall j \in V \\
+    & u_i - u_j + n\, x_{ij} \le n - 1 && \forall i, j \in V \setminus \{1\},\ i \ne j \\
+    & 1 \le u_i \le n - 1 && \forall i \in V \setminus \{1\} \\
+    & x_{ij} \in \{0,1\} && \forall i, j \in V,\ i \ne j
+    \end{aligned}
+    $$
+- en: '**Minimum 1-tree for $s$**: minimum spanning tree on $V \setminus \{s\}$ plus the two cheapest edges at $s$.
+    It is a lower bound; if all $\deg(i) = 2$ it is a tour. The best bound is the maximum over all $s$.'
+  es: '**1-árbol mínimo para $s$**: árbol de expansión mínimo en $V \setminus \{s\}$ más las dos aristas más baratas
+    en $s$. Es una cota inferior; si todos los $\deg(i) = 2$ es un recorrido. La mejor cota es el máximo sobre todos
+    los $s$.'
+- en: '**Nearest neighbour**: from the start, always go to the closest unvisited vertex, then return. Its length
+    is an upper bound: $\mathrm{LB} \le z^* \le \mathrm{UB}$.'
+  es: '**Vecino más cercano**: desde el inicio, ir siempre al vértice no visitado más cercano y al final regresar.
+    Su longitud es una cota superior: $\mathrm{LB} \le z^* \le \mathrm{UB}$.'
+- en: '**Branch & Bound**: relax, bound, prune if $\mathrm{LB} \ge \mathrm{UB}$, update the incumbent if the relaxation
+    is a cheaper tour, otherwise branch on an edge at a vertex with $\deg(i) > 2$.'
+  es: '**Branch & Bound**: relajar, acotar, podar si $\mathrm{LB} \ge \mathrm{UB}$, actualizar la mejor solución
+    si la relajación es un recorrido más barato; si no, ramificar sobre una arista de un vértice con $\deg(i) >
+    2$.'
+notation:
+- id: tsp-objective
+  symbol: \min \sum_{i \in V} \sum_{j \in V} c_{ij}\, x_{ij}
+  read:
+    en: minimise the total cost of the used arcs
+    es: minimizar el costo total de los arcos usados
+  meaning:
+    en: Objective of the travelling salesman model.
+    es: Objetivo del modelo del viajante.
+  distractors:
+  - \max \sum_{i \in V} \sum_{j \in V} c_{ij}\, x_{ij}
+  - \min \sum_{i \in V} c_{ii}\, x_{ii}
+- id: enter-once
+  symbol: \sum_{i \in V} x_{ij} = 1 \quad \forall j \in V
+  read:
+    en: every city j is entered exactly once
+    es: cada ciudad j se alcanza exactamente una vez
+  meaning:
+    en: Exactly one arc enters each vertex.
+    es: Exactamente un arco entra en cada vértice.
+  distractors:
+  - \sum_{i \in V} x_{ij} = 1 \quad \forall i \in V
+  - \sum_{i \in V} x_{ij} \ge 2 \quad \forall j \in V
+- id: mtz
+  symbol: u_i - u_j + n\, x_{ij} \le n - 1
+  read:
+    en: u i minus u j plus n times x i j is at most n minus 1
+    es: u i menos u j más n por x i j es a lo sumo n menos 1
+  meaning:
+    en: Subtour elimination with positions, written for $i, j \ne 1$.
+    es: Eliminación de subtours con posiciones, escrita para $i, j \ne 1$.
+  distractors:
+  - u_j - u_i + n\, x_{ij} \le n - 1
+  - u_i - u_j + x_{ij} \le n
+- id: position
+  symbol: 1 \le u_i \le n - 1
+  read:
+    en: u i lies between 1 and n minus 1
+    es: u i está entre 1 y n menos 1
+  meaning:
+    en: Position number of a vertex other than the depot.
+    es: Número de posición de un vértice distinto del depósito.
+  distractors:
+  - 0 \le u_i \le 1
+  - u_i \in \{0,1\}
+- id: tour-count
+  symbol: \frac{(n-1)!}{2}
+  read:
+    en: n minus one factorial over two
+    es: n menos uno factorial sobre dos
+  meaning:
+    en: Number of different tours with symmetric costs.
+    es: Número de recorridos distintos con costos simétricos.
+  distractors:
+  - \frac{n!}{2}
+  - 2^{n-1}
+- id: bounds
+  symbol: \mathrm{LB} \le z^* \le \mathrm{UB}
+  read:
+    en: lower bound, optimal value, upper bound
+    es: cota inferior, valor óptimo, cota superior
+  meaning:
+    en: The optimum is enclosed by a relaxation value and a feasible tour.
+    es: El óptimo queda encerrado entre el valor de una relajación y un recorrido factible.
+  distractors:
+  - \mathrm{UB} \le z^* \le \mathrm{LB}
+  - z^* \le \mathrm{LB} \le \mathrm{UB}
+- id: best-onetree
+  symbol: \max_{s \in V} \mathrm{LB}_s
+  read:
+    en: maximum over all s of the 1-tree values
+    es: máximo sobre todos los s de los valores de los 1-árboles
+  meaning:
+    en: Tightest 1-tree bound.
+    es: Cota de 1-árbol más ajustada.
+  distractors:
+  - \min_{s \in V} \mathrm{LB}_s
+  - \sum_{s \in V} \mathrm{LB}_s
+algorithms:
+- id: minimum-one-tree
+  name:
+    en: Minimum 1-tree
+    es: 1-árbol mínimo
+  input:
+    en: Complete weighted undirected graph and a vertex $s$.
+    es: Grafo completo ponderado no dirigido y un vértice $s$.
+  steps:
+  - en: Remove $s$ and its edges.
+    es: Quitar $s$ y sus aristas.
+  - en: Compute a minimum spanning tree of the remaining vertices.
+    es: Calcular un árbol de expansión mínimo de los vértices restantes.
+  - en: Add the two cheapest edges at $s$.
+    es: Añadir las dos aristas más baratas en $s$.
+  - en: Sum all weights and check the degrees.
+    es: Sumar todos los pesos y revisar los grados.
+  stop:
+    en: The graph has $n$ edges and exactly one cycle.
+    es: El grafo tiene $n$ aristas y exactamente un ciclo.
+  pitfalls:
+  - en: Letting the spanning tree use an edge at $s$.
+    es: Permitir que el árbol de expansión use una arista de $s$.
+- id: nearest-neighbor
+  name:
+    en: Nearest-neighbour heuristic
+    es: Heurística del vecino más cercano
+  input:
+    en: Cost matrix and a start vertex.
+    es: Matriz de costos y un vértice inicial.
+  steps:
+  - en: Set the current vertex to the start.
+    es: Fijar el vértice actual en el inicio.
+  - en: Move to the cheapest unvisited vertex.
+    es: Ir al vértice no visitado más barato.
+  - en: Repeat until all vertices are visited.
+    es: Repetir hasta visitar todos los vértices.
+  - en: Return to the start and add the lengths.
+    es: Regresar al inicio y sumar las longitudes.
+  stop:
+    en: A closed tour through all vertices.
+    es: Un recorrido cerrado por todos los vértices.
+  pitfalls:
+  - en: Forgetting the return edge.
+    es: Olvidar la arista de regreso.
+- id: branch-and-bound
+  name:
+    en: Branch & Bound with 1-trees
+    es: Branch & Bound con 1-árboles
+  input:
+    en: Cost matrix and optionally a known tour.
+    es: Matriz de costos y opcionalmente un recorrido conocido.
+  steps:
+  - en: Set $\mathrm{UB}$ to the length of a known tour (or $\infty$) and open the root problem.
+    es: Fijar $\mathrm{UB}$ en la longitud de un recorrido conocido (o $\infty$) y abrir el problema raíz.
+  - en: Take an open subproblem and compute its minimum 1-tree.
+    es: Tomar un subproblema abierto y calcular su 1-árbol mínimo.
+  - en: If $\mathrm{LB} \ge \mathrm{UB}$, prune.
+    es: Si $\mathrm{LB} \ge \mathrm{UB}$, podar.
+  - en: Else if the 1-tree is a tour, set $\mathrm{UB} = \mathrm{LB}$.
+    es: Si no, si el 1-árbol es un recorrido, fijar $\mathrm{UB} = \mathrm{LB}$.
+  - en: 'Else branch on an edge at a vertex with $\deg(i) > 2$: use it or forbid it.'
+    es: 'Si no, ramificar sobre una arista de un vértice con $\deg(i) > 2$: usarla o prohibirla.'
+  - en: 'Degree rule: two fixed edges at a vertex forbid its other edges. Subtour rule: forbid an edge closing a
+      cycle with fewer than $n$ vertices.'
+    es: 'Regla de grado: dos aristas fijas en un vértice prohíben las demás. Regla de subtour: prohibir una arista
+      que cierre un ciclo con menos de $n$ vértices.'
+  stop:
+    en: No open subproblem with a bound below the incumbent.
+    es: No queda subproblema abierto con cota menor que la mejor solución.
+  pitfalls:
+  - en: Closing the whole problem when one subproblem returns a tour.
+    es: Cerrar todo el problema cuando un subproblema devuelve un recorrido.
+worked_examples:
+- id: we-tsp-five
+  title:
+    en: Bounds for five depots
+    es: Cotas para cinco depósitos
+  intro:
+    en: 'Costs: $(1,2)$ 10, $(1,3)$ 4, $(1,4)$ 6, $(1,5)$ 2, $(2,3)$ 11, $(2,4)$ 13, $(2,5)$ 12, $(3,4)$ 1, $(3,5)$
+      14, $(4,5)$ 9.'
+    es: 'Costos: $(1,2)$ 10, $(1,3)$ 4, $(1,4)$ 6, $(1,5)$ 2, $(2,3)$ 11, $(2,4)$ 13, $(2,5)$ 12, $(3,4)$ 1, $(3,5)$
+      14, $(4,5)$ 9.'
+  instance:
+    kind: graph
+    graph:
+      directed: false
+      vertices:
+      - id: '1'
+        x: 0
+        y: 1
+      - id: '2'
+        x: 1.5
+        y: 2.4
+      - id: '3'
+        x: 3.6
+        y: 2
+      - id: '4'
+        x: 3.4
+        y: 0
+      - id: '5'
+        x: 1.3
+        y: -0.4
+      edges:
+      - u: '1'
+        v: '2'
+        w: 10
+      - u: '1'
+        v: '3'
+        w: 4
+      - u: '1'
+        v: '4'
+        w: 6
+      - u: '1'
+        v: '5'
+        w: 2
+      - u: '2'
+        v: '3'
+        w: 11
+      - u: '2'
+        v: '4'
+        w: 13
+      - u: '2'
+        v: '5'
+        w: 12
+      - u: '3'
+        v: '4'
+        w: 1
+      - u: '3'
+        v: '5'
+        w: 14
+      - u: '4'
+        v: '5'
+        w: 9
+  steps:
+  - title:
+      en: Spanning tree without vertex 2
+      es: Árbol sin el vértice 2
+    text:
+      en: 'On $\{1,3,4,5\}$ take $(3,4)$ 1, $(1,5)$ 2, $(1,3)$ 4: weight 7.'
+      es: 'En $\{1,3,4,5\}$ tomar $(3,4)$ 1, $(1,5)$ 2, $(1,3)$ 4: peso 7.'
+    highlight:
+      edges:
+      - - '3'
+        - '4'
+      - - '1'
+        - '5'
+      - - '1'
+        - '3'
+  - title:
+      en: Two cheapest edges at 2
+      es: Dos aristas más baratas en 2
+    text:
+      en: '$(1,2)$ 10 and $(2,3)$ 11: 21. The 1-tree value is $7 + 21 = 28$; $\deg(1) = \deg(3) = 3$, so it is not
+        a tour.'
+      es: '$(1,2)$ 10 y $(2,3)$ 11: 21. El valor del 1-árbol es $7 + 21 = 28$; $\deg(1) = \deg(3) = 3$, así que
+        no es un recorrido.'
+    highlight:
+      edges:
+      - - '1'
+        - '2'
+      - - '2'
+        - '3'
+  - title:
+      en: Nearest neighbour from 1
+      es: Vecino más cercano desde 1
+    text:
+      en: $1 - 5 - 4 - 3 - 2 - 1$ with $2 + 9 + 1 + 11 + 10 = 33$.
+      es: $1 - 5 - 4 - 3 - 2 - 1$ con $2 + 9 + 1 + 11 + 10 = 33$.
+  result:
+    en: $28 \le z^* \le 33$. For comparison, the spanning tree of all vertices weighs only 17.
+    es: $28 \le z^* \le 33$. En comparación, el árbol de expansión de todos los vértices pesa solo 17.
+exercises:
+- id: ex-onetree-sensors
+  type: compute
+  level: 1
+  minutes: 6
+  title:
+    en: A maintenance loop for five sensors
+    es: Una ronda de mantenimiento para cinco sensores
+  statement:
+    en: 'A technician plans a closed loop through five sensor stations. Walking times in minutes: $(1,2)$ 9, $(1,3)$
+      10, $(1,4)$ 15, $(1,5)$ 13, $(2,3)$ 14, $(2,4)$ 5, $(2,5)$ 4, $(3,4)$ 8, $(3,5)$ 6, $(4,5)$ 11.'
+    es: 'Un técnico planea una ronda cerrada por cinco estaciones de sensores. Tiempos a pie en minutos: $(1,2)$
+      9, $(1,3)$ 10, $(1,4)$ 15, $(1,5)$ 13, $(2,3)$ 14, $(2,4)$ 5, $(2,5)$ 4, $(3,4)$ 8, $(3,5)$ 6, $(4,5)$ 11.'
+  instance:
+    kind: graph
+    graph:
+      directed: false
+      vertices:
+      - id: '1'
+        x: 0
+        y: 1
+      - id: '2'
+        x: 1.5
+        y: 2.4
+      - id: '3'
+        x: 3.6
+        y: 2
+      - id: '4'
+        x: 3.4
+        y: 0
+      - id: '5'
+        x: 1.3
+        y: -0.4
+      edges:
+      - u: '1'
+        v: '2'
+        w: 9
+      - u: '1'
+        v: '3'
+        w: 10
+      - u: '1'
+        v: '4'
+        w: 15
+      - u: '1'
+        v: '5'
+        w: 13
+      - u: '2'
+        v: '3'
+        w: 14
+      - u: '2'
+        v: '4'
+        w: 5
+      - u: '2'
+        v: '5'
+        w: 4
+      - u: '3'
+        v: '4'
+        w: 8
+      - u: '3'
+        v: '5'
+        w: 6
+      - u: '4'
+        v: '5'
+        w: 11
+  parts:
+  - id: a
+    prompt:
+      en: Weight of a minimum spanning tree of all five vertices.
+      es: Peso de un árbol de expansión mínimo de los cinco vértices.
+    answer:
+      kind: number
+      value: 24
+    solution:
+      key:
+        en: '24'
+        es: '24'
+      full:
+        en: '$(2,5)$ 4, $(2,4)$ 5, $(3,5)$ 6, $(1,2)$ 9: $4 + 5 + 6 + 9 = 24$.'
+        es: '$(2,5)$ 4, $(2,4)$ 5, $(3,5)$ 6, $(1,2)$ 9: $4 + 5 + 6 + 9 = 24$.'
+  - id: b
+    prompt:
+      en: Edges of the minimum 1-tree for $s = 1$ (as pairs).
+      es: Aristas del 1-árbol mínimo para $s = 1$ (como pares).
+    answer:
+      kind: set
+      value:
+      - (1,2)
+      - (1,3)
+      - (2,4)
+      - (2,5)
+      - (3,5)
+      undirected_pairs: true
+    solution:
+      key:
+        en: $(1,2), (1,3), (2,5), (2,4), (3,5)$
+        es: $(1,2), (1,3), (2,5), (2,4), (3,5)$
+      full:
+        en: 'Tree on $\{2,3,4,5\}$: $(2,5)$, $(2,4)$, $(3,5)$. Cheapest at 1: $(1,2)$, $(1,3)$.'
+        es: 'Árbol en $\{2,3,4,5\}$: $(2,5)$, $(2,4)$, $(3,5)$. Más baratas en 1: $(1,2)$, $(1,3)$.'
+  - id: c
+    prompt:
+      en: Value of this 1-tree.
+      es: Valor de este 1-árbol.
+    answer:
+      kind: number
+      value: 34
+    solution:
+      key:
+        en: '34'
+        es: '34'
+      full:
+        en: $15 + 19 = 34$.
+        es: $15 + 19 = 34$.
+  why:
+    prompt:
+      en: Why is the 1-tree value a valid lower bound for the tour, and why is it never smaller than the spanning
+        tree weight here?
+      es: ¿Por qué el valor del 1-árbol es una cota inferior válida del recorrido, y por qué aquí nunca es menor
+        que el peso del árbol de expansión?
+    answer:
+      en: Every tour consists of two edges at $s$ and a path through the other vertices, which is a spanning tree
+        of them; both parts cost at least the cheapest choice. A 1-tree contains a spanning tree of all vertices
+        (the tree on the rest plus one edge at $s$) and one more edge with non-negative cost.
+      es: Todo recorrido consta de dos aristas en $s$ y un camino por los demás vértices, que es un árbol de expansión
+        de ellos; cada parte cuesta al menos la opción más barata. Un 1-árbol contiene un árbol de expansión de
+        todos los vértices (el árbol del resto más una arista en $s$) y una arista más de costo no negativo.
+- id: ex-bounds-bakery
+  type: compute
+  level: 2
+  minutes: 10
+  title:
+    en: Bounds for a bakery delivery
+    es: Cotas para el reparto de una panadería
+  statement:
+    en: 'A van starts at the bakery (1), supplies four shops and returns. Distances in km: $(1,2)$ 16, $(1,3)$ 9,
+      $(1,4)$ 7, $(1,5)$ 15, $(2,3)$ 12, $(2,4)$ 6, $(2,5)$ 18, $(3,4)$ 13, $(3,5)$ 11, $(4,5)$ 3.'
+    es: 'Una furgoneta sale de la panadería (1), abastece cuatro tiendas y regresa. Distancias en km: $(1,2)$ 16,
+      $(1,3)$ 9, $(1,4)$ 7, $(1,5)$ 15, $(2,3)$ 12, $(2,4)$ 6, $(2,5)$ 18, $(3,4)$ 13, $(3,5)$ 11, $(4,5)$ 3.'
+  instance:
+    kind: graph
+    graph:
+      directed: false
+      vertices:
+      - id: '1'
+        x: 0
+        y: 1
+      - id: '2'
+        x: 1.5
+        y: 2.4
+      - id: '3'
+        x: 3.6
+        y: 2
+      - id: '4'
+        x: 3.4
+        y: 0
+      - id: '5'
+        x: 1.3
+        y: -0.4
+      edges:
+      - u: '1'
+        v: '2'
+        w: 16
+      - u: '1'
+        v: '3'
+        w: 9
+      - u: '1'
+        v: '4'
+        w: 7
+      - u: '1'
+        v: '5'
+        w: 15
+      - u: '2'
+        v: '3'
+        w: 12
+      - u: '2'
+        v: '4'
+        w: 6
+      - u: '2'
+        v: '5'
+        w: 18
+      - u: '3'
+        v: '4'
+        w: 13
+      - u: '3'
+        v: '5'
+        w: 11
+      - u: '4'
+        v: '5'
+        w: 3
+  rules:
+    en: The nearest-neighbour tour starts at vertex 1.
+    es: El recorrido del vecino más cercano empieza en el vértice 1.
+  parts:
+  - id: a
+    prompt:
+      en: Minimum 1-tree value for every vertex $s$.
+      es: Valor del 1-árbol mínimo para cada vértice $s$.
+    answer:
+      kind: table
+      columns:
+      - s
+      - bound
+      column_types:
+      - token
+      - number
+      value:
+      - - '1'
+        - 36
+      - - '2'
+        - 37
+      - - '3'
+        - 36
+      - - '4'
+        - 41
+      - - '5'
+        - 36
+    solution:
+      key:
+        en: 36, 37, 36, 41, 36
+        es: 36, 37, 36, 41, 36
+      full:
+        en: '$s=1$: $20 + 16$; $s=2$: $19 + 18$; $s=3$: $16 + 20$; $s=4$: $32 + 9$; $s=5$: $22 + 14$ (spanning tree
+          of the rest plus two edges at $s$).'
+        es: '$s=1$: $20 + 16$; $s=2$: $19 + 18$; $s=3$: $16 + 20$; $s=4$: $32 + 9$; $s=5$: $22 + 14$ (árbol del
+          resto más dos aristas en $s$).'
+  - id: b
+    prompt:
+      en: Best lower bound.
+      es: Mejor cota inferior.
+    answer:
+      kind: number
+      value: 41
+    solution:
+      key:
+        en: '41'
+        es: '41'
+      full:
+        en: $\max\{36, 37, 36, 41, 36\} = 41$.
+        es: $\max\{36, 37, 36, 41, 36\} = 41$.
+  - id: c
+    prompt:
+      en: Nearest-neighbour tour (list the vertices, ending at 1).
+      es: Recorrido del vecino más cercano (lista de vértices, terminando en 1).
+    answer:
+      kind: sequence
+      value:
+      - '1'
+      - '4'
+      - '5'
+      - '3'
+      - '2'
+      - '1'
+    solution:
+      key:
+        en: $1 - 4 - 5 - 3 - 2 - 1$
+        es: $1 - 4 - 5 - 3 - 2 - 1$
+      full:
+        en: From 1 to 4 (7), to 5 (3), to 3 (11), to 2 (12), back (16).
+        es: De 1 a 4 (7), a 5 (3), a 3 (11), a 2 (12), regreso (16).
+  - id: d
+    prompt:
+      en: Length of that tour.
+      es: Longitud de ese recorrido.
+    answer:
+      kind: number
+      value: 49
+    solution:
+      key:
+        en: 49, so $41 \le z^* \le 49$
+        es: 49, so $41 \le z^* \le 49$
+      full:
+        en: $7 + 3 + 11 + 12 + 16 = 49$.
+        es: $7 + 3 + 11 + 12 + 16 = 49$.
+  why:
+    prompt:
+      en: Why may we take the maximum of the five bounds, but not conclude that 49 is optimal?
+      es: ¿Por qué se puede tomar el máximo de las cinco cotas, pero no concluir que 49 es óptimo?
+    answer:
+      en: Each value is below every tour, so the largest is still below every tour. 49 is only the length of one
+        feasible tour built greedily; the gap between 41 and 49 leaves room for a shorter tour.
+      es: Cada valor está por debajo de todo recorrido, así que el mayor también. 49 es solo la longitud de un recorrido
+        factible construido de forma voraz; la brecha entre 41 y 49 deja espacio para uno más corto.
+- id: ex-subtours-search
+  type: compute
+  level: 3
+  minutes: 10
+  title:
+    en: Subtours and the search tree
+    es: Subtours y árbol de búsqueda
+  statement:
+    en: For $n = 7$ cities (depot 1) a solution without subtour elimination uses $x_{12} = x_{27} = x_{71} = x_{34}
+      = x_{43} = x_{56} = x_{65} = 1$. Separately, a Branch & Bound run has $\mathrm{UB} = 62$ and open subproblems
+      A (bound 52), B (bound 64), C (bound 57) and D (bound 55). A further subproblem returns a tour of length 55.
+    es: Para $n = 7$ ciudades (depósito 1) una solución sin eliminación de subtours usa $x_{12} = x_{27} = x_{71}
+      = x_{34} = x_{43} = x_{56} = x_{65} = 1$. Aparte, un Branch & Bound tiene $\mathrm{UB} = 62$ y subproblemas
+      abiertos A (cota 52), B (cota 64), C (cota 57) y D (cota 55). Otro subproblema devuelve un recorrido de longitud
+      55.
+  parts:
+  - id: a
+    prompt:
+      en: Number of position constraints $u_i - u_j + n x_{ij} \le n - 1$ in the model.
+      es: Número de restricciones de posición $u_i - u_j + n x_{ij} \le n - 1$ del modelo.
+    answer:
+      kind: number
+      value: 30
+    solution:
+      key:
+        en: '30'
+        es: '30'
+      full:
+        en: $(n-1)(n-2) = 6 \cdot 5 = 30$.
+        es: $(n-1)(n-2) = 6 \cdot 5 = 30$.
+  - id: b
+    prompt:
+      en: Add the two constraints of the cycle $3 - 4 - 3$. Give the left-hand side that remains.
+      es: Suma las dos restricciones del ciclo $3 - 4 - 3$. Da el lado izquierdo que queda.
+    answer:
+      kind: number
+      value: 14
+    solution:
+      key:
+        en: '$14 \le 12$: impossible'
+        es: '$14 \le 12$: impossible'
+      full:
+        en: 'The $u$ cancel: $7 + 7 = 14$, the right-hand side is $6 + 6 = 12$.'
+        es: 'Las $u$ se cancelan: $7 + 7 = 14$, el lado derecho es $6 + 6 = 12$.'
+  - id: c
+    prompt:
+      en: After the new tour, which of A, B, C, D can be pruned?
+      es: Tras el nuevo recorrido, ¿cuáles de A, B, C, D se pueden podar?
+    answer:
+      kind: set
+      value:
+      - B
+      - C
+      - D
+    solution:
+      key:
+        en: B, C, D
+        es: B, C, D
+      full:
+        en: $\mathrm{UB} = 55$; prune every bound $\ge 55$, including D with equality.
+        es: $\mathrm{UB} = 55$; podar toda cota $\ge 55$, incluida D con igualdad.
+  - id: d
+    prompt:
+      en: Lowest value the optimum can still have.
+      es: Menor valor que aún puede tener el óptimo.
+    answer:
+      kind: number
+      value: 52
+    solution:
+      key:
+        en: 52, so $52 \le z^* \le 55$
+        es: 52, so $52 \le z^* \le 55$
+      full:
+        en: Only A is open.
+        es: Solo A sigue abierto.
+  why:
+    prompt:
+      en: (i) Why may D be discarded although its bound equals the incumbent? (ii) Why are no position constraints
+        written for the depot?
+      es: (i) ¿Por qué se puede descartar D aunque su cota iguale la mejor solución? (ii) ¿Por qué no se escriben
+        restricciones de posición para el depósito?
+    answer:
+      en: '(i) No tour in D is shorter than 55 and a tour of length 55 is already known, so D cannot improve it.
+        (ii) The real tour must close somewhere: if numbers had to increase along every used arc including those
+        at the depot, no cycle at all would be possible.'
+      es: '(i) Ningún recorrido de D es más corto que 55 y ya se conoce uno de longitud 55, así que D no puede mejorarlo.
+        (ii) El recorrido real debe cerrarse en algún punto: si los números tuvieran que crecer en todos los arcos
+        usados, incluidos los del depósito, no sería posible ningún ciclo.'
+generators:
+- id: gen-one-tree
+  generator: one_tree
+  type: compute
+  level: 1
+  minutes: 6
+  title:
+    en: Minimum 1-tree (random complete graph)
+    es: 1-árbol mínimo (grafo completo aleatorio)
+  params:
+    vertices:
+    - 5
+    - 6
+    weights:
+    - 2
+    - 30
+    unique: true
+  statement:
+    en: Compute the minimum 1-tree for vertex {{s}} in the graph shown.
+    es: Calcula el 1-árbol mínimo para el vértice {{s}} en el grafo mostrado.
+  parts:
+  - id: a
+    prompt:
+      en: Edges of the 1-tree.
+      es: Aristas del 1-árbol.
+    answer_from: edges
+    kind: set
+    undirected_pairs: true
+  - id: b
+    prompt:
+      en: Its value.
+      es: Su valor.
+    answer_from: bound
+    kind: number
+- id: gen-nearest-neighbor
+  generator: nearest_neighbor
+  type: trace
+  level: 2
+  minutes: 6
+  title:
+    en: Nearest-neighbour tour (random)
+    es: Recorrido del vecino más cercano (aleatorio)
+  params:
+    vertices:
+    - 6
+    - 7
+    weights:
+    - 2
+    - 40
+    no_ties: true
+  statement:
+    en: Build the nearest-neighbour tour from vertex {{start}}.
+    es: Construye el recorrido del vecino más cercano desde el vértice {{start}}.
+  parts:
+  - id: a
+    prompt:
+      en: The tour, ending at the start.
+      es: El recorrido, terminando en el inicio.
+    answer_from: tour
+    kind: sequence
+  - id: b
+    prompt:
+      en: Its length.
+      es: Su longitud.
+    answer_from: length
+    kind: number
+flashcards:
+- id: fc-tsp-1
+  front:
+    en: Definition of a Hamiltonian circuit
+    es: Definición de circuito hamiltoniano
+  back:
+    en: A closed tour visiting every vertex exactly once.
+    es: Un recorrido cerrado que visita cada vértice exactamente una vez.
+- id: fc-tsp-2
+  front:
+    en: Minimum 1-tree for $s$
+    es: 1-árbol mínimo para $s$
+  back:
+    en: Minimum spanning tree on $V \setminus \{s\}$ plus the two cheapest edges at $s$.
+    es: Árbol de expansión mínimo en $V \setminus \{s\}$ más las dos aristas más baratas en $s$.
+- id: fc-tsp-3
+  front:
+    en: When is a 1-tree optimal for its subproblem?
+    es: ¿Cuándo un 1-árbol es óptimo para su subproblema?
+  back:
+    en: 'When every vertex has degree 2: it is a tour.'
+    es: 'Cuando todo vértice tiene grado 2: es un recorrido.'
+- id: fc-tsp-4
+  front:
+    en: Three reasons to close a subproblem
+    es: Tres razones para cerrar un subproblema
+  back:
+    en: $\mathrm{LB} \ge \mathrm{UB}$, the relaxation is a tour, or it is infeasible.
+    es: $\mathrm{LB} \ge \mathrm{UB}$, la relajación es un recorrido, o es infactible.
+- id: fc-tsp-5
+  front:
+    en: Degree rule
+    es: Regla de grado
+  back:
+    en: 'Two fixed edges at a vertex: forbid all its other edges.'
+    es: 'Dos aristas fijas en un vértice: prohibir todas las demás.'
+- id: fc-tsp-6
+  front:
+    en: Subtour rule
+    es: Regla de subtour
+  back:
+    en: Forbid an edge closing a cycle with fewer than $n$ vertices.
+    es: Prohibir una arista que cierre un ciclo con menos de $n$ vértices.
+- id: fc-tsp-7
+  front:
+    en: Why is the assignment model not enough?
+    es: ¿Por qué no basta el modelo de asignación?
+  back:
+    en: It allows several separate cycles.
+    es: Permite varios ciclos separados.
+mistakes:
+- en: Taking the smallest of the 1-tree values as the bound.
+  es: Tomar el menor de los valores de 1-árbol como cota.
+- en: Using an edge at $s$ inside the spanning tree.
+  es: Usar una arista de $s$ dentro del árbol de expansión.
+- en: Forgetting the return edge of a heuristic tour.
+  es: Olvidar la arista de regreso en un recorrido heurístico.
+- en: Writing position constraints for the depot.
+  es: Escribir restricciones de posición para el depósito.
+- en: Treating a 1-tree with a vertex of degree 3 as a feasible tour.
+  es: Tratar un 1-árbol con un vértice de grado 3 como recorrido factible.

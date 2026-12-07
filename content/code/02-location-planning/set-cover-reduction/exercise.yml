@@ -1,0 +1,72 @@
+id: set-cover-reduction
+topic: location-planning
+order: 1
+level: complete
+minutes: 40
+title:
+  en: Matrix reduction for set covering
+  es: Reducción de la matriz de cubrimiento de conjuntos
+goal:
+  en: Implement the reduction tests of the set covering problem with Python sets and check that they keep the optimal value.
+  es: Implementar las pruebas de reducción del problema de cubrimiento con conjuntos de Python y comprobar que conservan el valor óptimo.
+packages: []
+worked_example:
+  explanation:
+    en: |-
+      A covering set $U_i$ is a Python `set`. It is built from a distance table and a radius: location $j$ covers customer $i$
+      if $d_{ij} \le S$. Python sets support the subset test directly: `A <= B` is $A \subseteq B$. The column view
+      $L_j$ is obtained by "turning the table around" with a dictionary comprehension.
+    es: |-
+      Un conjunto de cubrimiento $U_i$ es un `set` de Python. Se construye a partir de una tabla de distancias y un radio: la
+      ubicación $j$ cubre al cliente $i$ si $d_{ij} \le S$. Los conjuntos de Python permiten la prueba de subconjunto
+      directamente: `A <= B` es $A \subseteq B$. La vista por columnas $L_j$ se obtiene "dando la vuelta" a la tabla con una
+      comprensión de diccionario.
+  code: |-
+    d = {1: {1: 0, 2: 4, 3: 9}, 2: {1: 4, 2: 0, 3: 6}, 3: {1: 9, 2: 6, 3: 0}, 4: {1: 7, 2: 3, 3: 5}}
+    S = 5
+    U = {i: {j for j, dij in row.items() if dij <= S} for i, row in d.items()}
+    print("U =", U)
+    cols = {j for s in U.values() for j in s}
+    L = {j: {i for i, s in U.items() if j in s} for j in sorted(cols)}
+    print("L =", L)
+    print("U[1] subset of U[2]?", U[1] <= U[2])
+  expected_output: |-
+    U = {1: {1, 2}, 2: {1, 2}, 3: {3}, 4: {2, 3}}
+    L = {1: {1, 2}, 2: {1, 2, 4}, 3: {3, 4}}
+    U[1] subset of U[2]? True
+task:
+  en: |-
+    Write `reduce_cover(U)`, where `U` maps every customer (row) to the set of locations (columns) that cover it.
+    Repeat until nothing changes, in this order, restarting from the top after any change:
+
+    1. a row with an empty set: raise `ValueError` (infeasible);
+    2. **essential location**: a row with exactly one location $t$ (take the smallest such row): fix $t$ to 1, remove column $t$ and every row it covers;
+    3. **dominating rows**: if $U_s \subseteq U_t$ for two rows, remove row $t$ (if the sets are equal, remove the row with the larger key);
+    4. **dominated columns**: if $L_t \subseteq L_s$, remove column $t$ and fix it to 0 (if equal, remove the larger column).
+
+    Return `(ones, zeros, remaining)`: the set of locations fixed to 1, the set fixed to 0, and the dictionary of rows that are
+    still uncovered with their reduced sets (empty if the reduction solved the problem). Do not modify the input.
+  es: |-
+    Escribe `reduce_cover(U)`, donde `U` asocia cada cliente (fila) con el conjunto de ubicaciones (columnas) que lo cubren.
+    Repite hasta que nada cambie, en este orden, volviendo al principio tras cualquier cambio:
+
+    1. una fila con conjunto vacío: lanza `ValueError` (infactible);
+    2. **ubicación esencial**: una fila con exactamente una ubicación $t$ (toma la menor de esas filas): fija $t$ en 1, elimina la columna $t$ y todas las filas que cubre;
+    3. **filas dominantes**: si $U_s \subseteq U_t$ para dos filas, elimina la fila $t$ (si los conjuntos son iguales, elimina la fila de clave mayor);
+    4. **columnas dominadas**: si $L_t \subseteq L_s$, elimina la columna $t$ y fíjala en 0 (si son iguales, elimina la columna mayor).
+
+    Devuelve `(ones, zeros, remaining)`: el conjunto de ubicaciones fijadas en 1, el fijado en 0, y el diccionario de filas aún
+    no cubiertas con sus conjuntos reducidos (vacío si la reducción resolvió el problema). No modifiques la entrada.
+function:
+  name: reduce_cover
+  signature: 'def reduce_cover(U: dict) -> tuple[set, set, dict]'
+hints:
+  - en: 'Copy first: `U = {i: set(s) for i, s in U.items()}`. Keep the set of active columns separately.'
+    es: 'Copia primero: `U = {i: set(s) for i, s in U.items()}`. Guarda aparte el conjunto de columnas activas.'
+  - en: 'Write one helper per test that returns True if it changed something; loop `while essential() or rows() or columns(): pass`.'
+    es: 'Escribe una función auxiliar por prueba que devuelva True si cambió algo; repite `while essential() or rows() or columns(): pass`.'
+  - en: 'When a column is removed, remove it from every remaining row set as well.'
+    es: 'Cuando se elimina una columna, elimínala también de cada conjunto de fila restante.'
+explore:
+  en: Generate random 0-1 matrices with 30 rows and 20 columns. How often does the reduction alone solve the problem?
+  es: Genera matrices 0-1 aleatorias con 30 filas y 20 columnas. ¿Con qué frecuencia la reducción sola resuelve el problema?

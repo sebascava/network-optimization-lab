@@ -1,0 +1,490 @@
+slug: transportation-problem
+order: 5
+status: ready
+title:
+  en: The transportation problem
+  es: El problema de transporte
+summary:
+  en: |-
+    Shipping a homogeneous good from suppliers to demanders at minimum cost: the LP model on a bipartite network,
+    the balance condition, and the starting heuristics of increasing costs and Vogel's approximation method.
+  es: |-
+    Enviar un bien homogéneo de proveedores a demandantes al mínimo costo: el modelo LP sobre una red bipartita, la
+    condición de balance y las heurísticas de inicio de costos crecientes y el método de aproximación de Vogel.
+prerequisites: [modelling-fundamentals, networks-and-trees]
+
+essentials:
+  - en: |-
+      **Model.** Suppliers $k \in S$ with supply $a_k$, demanders $i \in T$ with demand $b_i$, unit cost $c_{ki}$,
+      $x_{ki} \ge 0$ = units sent from $k$ to $i$:
+      $\min \sum_{k \in S} \sum_{i \in T} c_{ki} x_{ki}$ s.t. $\sum_{i \in T} x_{ki} = a_k\ \forall k \in S$, $\sum_{k \in S} x_{ki} = b_i\ \forall i \in T$.
+    es: |-
+      **Modelo.** Proveedores $k \in S$ con oferta $a_k$, demandantes $i \in T$ con demanda $b_i$, costo unitario $c_{ki}$,
+      $x_{ki} \ge 0$ = unidades enviadas de $k$ a $i$:
+      $\min \sum_{k \in S} \sum_{i \in T} c_{ki} x_{ki}$ s.t. $\sum_{i \in T} x_{ki} = a_k\ \forall k \in S$, $\sum_{k \in S} x_{ki} = b_i\ \forall i \in T$.
+  - en: |-
+      **Balance.** The equations are feasible only if $\sum_k a_k = \sum_i b_i$. With excess supply, use $\le$ for supply or add
+      a dummy demander with demand $\sum_k a_k - \sum_i b_i$ and cost 0.
+    es: |-
+      **Balance.** Las ecuaciones solo son factibles si $\sum_k a_k = \sum_i b_i$. Con exceso de oferta, usar $\le$ en la oferta o
+      añadir un demandante ficticio con demanda $\sum_k a_k - \sum_i b_i$ y costo 0.
+  - en: |-
+      **Construction step.** Choose an open cell $(k, i)$, set $x_{ki} := \min\{a_k, b_i\}$ (remaining quantities), subtract it from
+      both, block every row or column whose remaining quantity is 0. At most $|S| + |T| - 1$ cells are used.
+    es: |-
+      **Paso de construcción.** Elegir una celda abierta $(k, i)$, hacer $x_{ki} := \min\{a_k, b_i\}$ (cantidades restantes), restarla
+      de ambas, bloquear toda fila o columna cuya cantidad restante sea 0. Se usan a lo sumo $|S| + |T| - 1$ celdas.
+  - en: |-
+      **Increasing costs**: always the cheapest open cell (ties: smallest $k$, then smallest $i$).
+      **Vogel**: regret = second smallest − smallest open cost of each open row and column; take the largest regret and its
+      cheapest open cell; recompute all regrets after every step.
+    es: |-
+      **Costos crecientes**: siempre la celda abierta más barata (empates: menor $k$, luego menor $i$).
+      **Vogel**: arrepentimiento = segundo menor − menor costo abierto de cada fila y columna abierta; tomar el mayor
+      arrepentimiento y su celda abierta más barata; recalcular todos los arrepentimientos tras cada paso.
+  - en: |-
+      **Heuristics give upper bounds.** Each result is a feasible plan, so its cost is $\ge$ the optimum; neither method is
+      guaranteed to be better than the other.
+    es: |-
+      **Las heurísticas dan cotas superiores.** Cada resultado es un plan factible, así que su costo es $\ge$ el óptimo; ningún
+      método garantiza ser mejor que el otro.
+
+notation:
+  - id: supply-demand
+    symbol: 'a_k,\ b_i,\ c_{ki},\ x_{ki}'
+    read: { en: "supply of k, demand of i, unit cost from k to i, amount from k to i", es: "oferta de k, demanda de i, costo unitario de k a i, cantidad de k a i" }
+    meaning:
+      en: 'Data $a_k$, $b_i$, $c_{ki}$; decision $x_{ki} \ge 0$.'
+      es: 'Datos $a_k$, $b_i$, $c_{ki}$; decisión $x_{ki} \ge 0$.'
+    distractors: ['a_i,\ b_k,\ c_{ik},\ x_{ki}', 'a_k,\ b_i,\ x_{ki},\ c_{ki} \ge 0']
+  - id: supply-constraint
+    symbol: '\sum_{i \in T} x_{ki} = a_k \quad \forall k \in S'
+    read: { en: "for every supplier k, the amounts sent to all demanders add up to its supply", es: "para todo proveedor k, las cantidades enviadas a todos los demandantes suman su oferta" }
+    meaning:
+      en: Each supplier ships exactly its supply.
+      es: Cada proveedor envía exactamente su oferta.
+    distractors: ['\sum_{k \in S} x_{ki} = a_k \quad \forall k \in S', '\sum_{i \in T} x_{ki} = b_i \quad \forall k \in S', '\sum_{i \in T} x_{ki} = a_k \quad \forall i \in T']
+  - id: demand-constraint
+    symbol: '\sum_{k \in S} x_{ki} = b_i \quad \forall i \in T'
+    read: { en: "for every demander i, the amounts received from all suppliers add up to its demand", es: "para todo demandante i, las cantidades recibidas de todos los proveedores suman su demanda" }
+    meaning:
+      en: Each demander receives exactly its demand.
+      es: Cada demandante recibe exactamente su demanda.
+    distractors: ['\sum_{i \in T} x_{ki} = b_i \quad \forall i \in T', '\sum_{k \in S} x_{ki} \ge a_k \quad \forall i \in T']
+  - id: balance
+    symbol: '\sum_{k \in S} a_k = \sum_{i \in T} b_i'
+    read: { en: "total supply equals total demand", es: "la oferta total es igual a la demanda total" }
+    meaning:
+      en: Balance condition, needed for the equality model to be feasible.
+      es: Condición de balance, necesaria para que el modelo con igualdades sea factible.
+    distractors: ['\sum_{k \in S} a_k \le \sum_{i \in T} b_i', 'a_k = b_i \quad \forall k, i']
+  - id: regret
+    symbol: '\Delta = \mathrm{Min2} - \mathrm{Min1}'
+    read: { en: "regret equals second smallest minus smallest open cost", es: "arrepentimiento igual al segundo menor menos el menor costo abierto" }
+    meaning:
+      en: Vogel's penalty of a row or column; the extra cost if its cheapest cell cannot be used.
+      es: La penalización de Vogel de una fila o columna; el costo extra si no se puede usar su celda más barata.
+    distractors: ['\Delta = \mathrm{Max} - \mathrm{Min1}', '\Delta = \mathrm{Min1} + \mathrm{Min2}']
+  - id: max-cells
+    symbol: '|S| + |T| - 1'
+    read: { en: "number of suppliers plus number of demanders minus one", es: "número de proveedores más número de demandantes menos uno" }
+    meaning:
+      en: Maximum number of positive cells produced by the construction step.
+      es: Número máximo de celdas positivas que produce el paso de construcción.
+    distractors: ['|S| \cdot |T|', '|S| + |T|', '|S| \cdot |T| - 1']
+
+algorithms:
+  - id: increasing-costs
+    name: { en: Method of increasing costs, es: Método de costos crecientes }
+    input:
+      en: A balanced transportation problem.
+      es: Un problema de transporte balanceado.
+    steps:
+      - en: 'Among the open cells choose the one with the smallest $c_{ki}$ (ties: smallest $k$, then smallest $i$).'
+        es: 'Entre las celdas abiertas elegir la de menor $c_{ki}$ (empates: menor $k$, luego menor $i$).'
+      - en: 'Set $x_{ki} := \min\{a_k, b_i\}$ with the remaining quantities and subtract it from both.'
+        es: 'Hacer $x_{ki} := \min\{a_k, b_i\}$ con las cantidades restantes y restarla de ambas.'
+      - en: 'Block the row and/or column whose remaining quantity is 0; repeat while open cells exist.'
+        es: 'Bloquear la fila y/o columna cuya cantidad restante sea 0; repetir mientras haya celdas abiertas.'
+    stop:
+      en: All supplies and demands are 0.
+      es: Todas las ofertas y demandas son 0.
+    pitfalls:
+      - en: Choosing a cell in a blocked row or column.
+        es: Elegir una celda de una fila o columna bloqueada.
+  - id: vogel
+    name: { en: "Vogel's approximation method", es: Método de aproximación de Vogel }
+    input:
+      en: A balanced transportation problem.
+      es: Un problema de transporte balanceado.
+    steps:
+      - en: 'For every open row and column compute the regret: second smallest minus smallest open cost.'
+        es: 'Para cada fila y columna abierta calcular el arrepentimiento: segundo menor menos el menor costo abierto.'
+      - en: 'Take the row or column with the largest regret and its cheapest open cell.'
+        es: 'Tomar la fila o columna con el mayor arrepentimiento y su celda abierta más barata.'
+      - en: 'Apply the construction step, block, and recompute all regrets. With a single open cell the regret is undefined and the rest is forced.'
+        es: 'Aplicar el paso de construcción, bloquear y recalcular todos los arrepentimientos. Con una sola celda abierta el arrepentimiento no está definido y el resto es forzado.'
+    stop:
+      en: All supplies and demands are 0.
+      es: Todas las ofertas y demandas son 0.
+    pitfalls:
+      - en: Forgetting to recompute the regrets after a row or column is blocked.
+        es: Olvidar recalcular los arrepentimientos después de bloquear una fila o columna.
+      - en: Taking the cell with the largest cost in the chosen row instead of the cheapest.
+        es: Tomar la celda de mayor costo en la fila elegida en lugar de la más barata.
+
+worked_examples:
+  - id: we-increasing-costs-small
+    title:
+      en: Increasing costs on a 2 × 3 problem
+      es: Costos crecientes en un problema 2 × 3
+    intro:
+      en: 'Suppliers 1, 2 with $a = (30, 20)$; demanders 3, 4, 5 with $b = (10, 25, 15)$; costs $c_{1\cdot} = (2, 6, 5)$, $c_{2\cdot} = (4, 3, 8)$.'
+      es: 'Proveedores 1, 2 con $a = (30, 20)$; demandantes 3, 4, 5 con $b = (10, 25, 15)$; costos $c_{1\cdot} = (2, 6, 5)$, $c_{2\cdot} = (4, 3, 8)$.'
+    instance:
+      kind: matrix
+      rows: ["1", "2"]
+      cols: ["3", "4", "5"]
+      cells: [[2, 6, 5], [4, 3, 8]]
+      caption: { en: 'Unit costs $c_{ki}$', es: 'Costos unitarios $c_{ki}$' }
+    steps:
+      - title: { en: Cheapest cell, es: Celda más barata }
+        text:
+          en: '$(1,3)$ costs 2: $x_{13} = \min\{30, 10\} = 10$. Demander 3 is done; supplier 1 keeps 20.'
+          es: '$(1,3)$ cuesta 2: $x_{13} = \min\{30, 10\} = 10$. El demandante 3 queda cubierto; al proveedor 1 le quedan 20.'
+      - title: { en: Next, es: Siguiente }
+        text:
+          en: '$(2,4)$ costs 3: $x_{24} = \min\{20, 25\} = 20$. Supplier 2 is empty; demander 4 still needs 5.'
+          es: '$(2,4)$ cuesta 3: $x_{24} = \min\{20, 25\} = 20$. El proveedor 2 queda vacío; el demandante 4 aún necesita 5.'
+      - title: { en: Finish, es: Final }
+        text:
+          en: 'Open cells are in row 1 only: $(1,5)$ 5 gives $x_{15} = 15$, then $(1,4)$ 6 gives $x_{14} = 5$.'
+          es: 'Solo quedan celdas abiertas en la fila 1: $(1,5)$ 5 da $x_{15} = 15$, luego $(1,4)$ 6 da $x_{14} = 5$.'
+    result:
+      en: 'Cost $20 + 60 + 75 + 30 = 185$ with four positive cells $= |S| + |T| - 1$.'
+      es: 'Costo $20 + 60 + 75 + 30 = 185$ con cuatro celdas positivas $= |S| + |T| - 1$.'
+
+exercises:
+  - id: ex-gravel-model
+    type: formulation
+    level: 1
+    minutes: 6
+    title:
+      en: Gravel for three construction sites
+      es: Grava para tres obras
+    statement:
+      en: |-
+        Two quarries (1, 2) supply 60 and 40 tonnes of gravel; three construction sites (3, 4, 5) need 30, 45 and 25 tonnes.
+        Transport costs per tonne: quarry 1 → sites 3, 4, 5: 4, 6, 9; quarry 2 → sites 3, 4, 5: 5, 3, 7. All supply must be
+        shipped and every demand met, at minimum cost.
+      es: |-
+        Dos canteras (1, 2) ofrecen 60 y 40 toneladas de grava; tres obras (3, 4, 5) necesitan 30, 45 y 25 toneladas.
+        Costos de transporte por tonelada: cantera 1 → obras 3, 4, 5: 4, 6, 9; cantera 2 → obras 3, 4, 5: 5, 3, 7. Toda la
+        oferta debe enviarse y cada demanda cubrirse, al mínimo costo.
+    parts:
+      - id: a
+        prompt:
+          en: Formulate the model implicitly with sets $S$ and $T$.
+          es: Formula el modelo de forma implícita con los conjuntos $S$ y $T$.
+        answer:
+          kind: self_check
+          rubric:
+            - { en: '$S = \{1, 2\}$, $T = \{3, 4, 5\}$; parameters $a_k$, $b_i$, $c_{ki}$ defined.', es: '$S = \{1, 2\}$, $T = \{3, 4, 5\}$; parámetros $a_k$, $b_i$, $c_{ki}$ definidos.' }
+            - { en: '$x_{ki} \ge 0$: tonnes from quarry $k$ to site $i$.', es: '$x_{ki} \ge 0$: toneladas de la cantera $k$ a la obra $i$.' }
+            - { en: 'Objective $\min \sum_{k \in S} \sum_{i \in T} c_{ki} x_{ki}$.', es: 'Objetivo $\min \sum_{k \in S} \sum_{i \in T} c_{ki} x_{ki}$.' }
+            - { en: 'Supply $\sum_{i \in T} x_{ki} = a_k\ \forall k \in S$ and demand $\sum_{k \in S} x_{ki} = b_i\ \forall i \in T$.', es: 'Oferta $\sum_{i \in T} x_{ki} = a_k\ \forall k \in S$ y demanda $\sum_{k \in S} x_{ki} = b_i\ \forall i \in T$.' }
+        solution:
+          key:
+            en: |-
+              $$
+              \begin{aligned}
+              \min\ & \sum_{k \in S} \sum_{i \in T} c_{ki}\, x_{ki} \\
+              \text{s.t.}\ & \sum_{i \in T} x_{ki} = a_k && \forall k \in S \\
+              & \sum_{k \in S} x_{ki} = b_i && \forall i \in T \\
+              & x_{ki} \ge 0 && \forall k \in S,\ i \in T
+              \end{aligned}
+              $$
+            es: |-
+              $$
+              \begin{aligned}
+              \min\ & \sum_{k \in S} \sum_{i \in T} c_{ki}\, x_{ki} \\
+              \text{s.t.}\ & \sum_{i \in T} x_{ki} = a_k && \forall k \in S \\
+              & \sum_{k \in S} x_{ki} = b_i && \forall i \in T \\
+              & x_{ki} \ge 0 && \forall k \in S,\ i \in T
+              \end{aligned}
+              $$
+          full: { en: 'Supply rows and demand columns of the cost table each give one equation.', es: 'Las filas de oferta y las columnas de demanda de la tabla de costos dan una ecuación cada una.' }
+      - id: b
+        prompt: { en: 'Number of decision variables.', es: 'Número de variables de decisión.' }
+        answer: { kind: number, value: 6 }
+        solution:
+          key: { en: '$|S| \cdot |T| = 2 \cdot 3 = 6$.', es: '$|S| \cdot |T| = 2 \cdot 3 = 6$.' }
+          full: { en: 'One arc of the bipartite network per pair.', es: 'Un arco de la red bipartita por cada par.' }
+      - id: c
+        prompt: { en: 'Number of constraints, without the non-negativity line.', es: 'Número de restricciones, sin la línea de no negatividad.' }
+        answer: { kind: number, value: 5 }
+        solution:
+          key: { en: '$|S| + |T| = 5$.', es: '$|S| + |T| = 5$.' }
+          full: { en: 'Two supply equations and three demand equations.', es: 'Dos ecuaciones de oferta y tres de demanda.' }
+    why:
+      prompt:
+        en: '(i) Why must total supply equal total demand for this model? (ii) If quarry 1 could supply 70 tonnes, how would you change the model?'
+        es: '(i) ¿Por qué la oferta total debe ser igual a la demanda total en este modelo? (ii) Si la cantera 1 pudiera ofrecer 70 toneladas, ¿cómo cambiarías el modelo?'
+      answer:
+        en: |-
+          (i) Adding all supply equations gives $\sum x = \sum_k a_k$; adding all demand equations gives $\sum x = \sum_i b_i$. Both
+          sums count the same variables, so the equations can only hold together if $\sum_k a_k = \sum_i b_i$ (here $100 = 100$).
+          (ii) With 110 supplied and 100 demanded, either change the supply equations to $\le$, or add a dummy site with
+          demand 10 and cost 0 on its arcs; units sent to it stay at the quarry.
+        es: |-
+          (i) Sumar todas las ecuaciones de oferta da $\sum x = \sum_k a_k$; sumar todas las de demanda da $\sum x = \sum_i b_i$.
+          Ambas sumas cuentan las mismas variables, así que las ecuaciones solo pueden cumplirse a la vez si
+          $\sum_k a_k = \sum_i b_i$ (aquí $100 = 100$). (ii) Con 110 ofrecidas y 100 demandadas, cambiar las ecuaciones de
+          oferta a $\le$, o añadir una obra ficticia con demanda 10 y costo 0 en sus arcos; lo enviado a ella se queda en la cantera.
+
+  - id: ex-sand-increasing-costs
+    type: trace
+    level: 2
+    minutes: 9
+    title:
+      en: Sand for concrete plants
+      es: Arena para plantas de concreto
+    statement:
+      en: |-
+        Three sand pits (1, 2, 3) have 50, 70 and 30 tonnes; four concrete plants (4, 5, 6, 7) need 40, 35, 45 and 30 tonnes.
+        Costs per tonne are given in the table. Find a feasible plan with the method of increasing costs.
+      es: |-
+        Tres areneras (1, 2, 3) tienen 50, 70 y 30 toneladas; cuatro plantas de concreto (4, 5, 6, 7) necesitan 40, 35, 45 y
+        30 toneladas. Los costos por tonelada están en la tabla. Encuentra un plan factible con el método de costos crecientes.
+    instance:
+      kind: matrix
+      rows: ["1", "2", "3"]
+      cols: ["4", "5", "6", "7"]
+      cells: [[12, 7, 15, 10], [9, 14, 6, 13], [11, 8, 16, 5]]
+      caption: { en: 'Cost per tonne $c_{ki}$ (rows: pits, columns: plants)', es: 'Costo por tonelada $c_{ki}$ (filas: areneras, columnas: plantas)' }
+    rules:
+      en: 'All costs are different. Write cells as (pit,plant), e.g. (1,4).'
+      es: 'Todos los costos son distintos. Escribe las celdas como (arenera,planta), p. ej. (1,4).'
+    parts:
+      - id: a
+        prompt:
+          en: 'Cells chosen, in order.'
+          es: 'Celdas elegidas, en orden.'
+        answer:
+          kind: sequence
+          value: ["(3,7)", "(2,6)", "(1,5)", "(2,4)", "(1,4)"]
+        solution:
+          key: { en: '$(3,7)$ 30, $(2,6)$ 45, $(1,5)$ 35, $(2,4)$ 25, $(1,4)$ 15.', es: '$(3,7)$ 30, $(2,6)$ 45, $(1,5)$ 35, $(2,4)$ 25, $(1,4)$ 15.' }
+          full:
+            en: |-
+              Costs in increasing order: 5 $(3,7)$: $\min\{30, 30\} = 30$, pit 3 and plant 7 blocked. 6 $(2,6)$: 45, plant 6 blocked, pit 2 keeps 25.
+              7 $(1,5)$: 35, plant 5 blocked, pit 1 keeps 15. 8 $(3,5)$ blocked. 9 $(2,4)$: $\min\{25, 40\} = 25$, pit 2 blocked.
+              10, 11 blocked. 12 $(1,4)$: $\min\{15, 15\} = 15$.
+            es: |-
+              Costos en orden creciente: 5 $(3,7)$: $\min\{30, 30\} = 30$, se bloquean la arenera 3 y la planta 7. 6 $(2,6)$: 45, se bloquea la planta 6, a la arenera 2 le quedan 25.
+              7 $(1,5)$: 35, se bloquea la planta 5, a la arenera 1 le quedan 15. 8 $(3,5)$ bloqueada. 9 $(2,4)$: $\min\{25, 40\} = 25$, se bloquea la arenera 2.
+              10, 11 bloqueadas. 12 $(1,4)$: $\min\{15, 15\} = 15$.
+      - id: b
+        prompt:
+          en: 'Transport plan (rows pits 1 to 3, columns plants 4 to 7).'
+          es: 'Plan de transporte (filas areneras 1 a 3, columnas plantas 4 a 7).'
+        answer:
+          kind: matrix
+          value: [[15, 35, 0, 0], [25, 0, 45, 0], [0, 0, 0, 30]]
+        solution:
+          key: { en: 'Five positive cells.', es: 'Cinco celdas positivas.' }
+          full: { en: 'Row sums 50, 70, 30; column sums 40, 35, 45, 30.', es: 'Sumas por fila 50, 70, 30; sumas por columna 40, 35, 45, 30.' }
+      - id: c
+        prompt: { en: 'Total cost.', es: 'Costo total.' }
+        answer: { kind: number, value: 1070 }
+        solution:
+          key: { en: '$150 + 270 + 245 + 225 + 180 = 1070$.', es: '$150 + 270 + 245 + 225 + 180 = 1070$.' }
+          full: { en: '$5 \cdot 30 + 6 \cdot 45 + 7 \cdot 35 + 9 \cdot 25 + 12 \cdot 15$.', es: '$5 \cdot 30 + 6 \cdot 45 + 7 \cdot 35 + 9 \cdot 25 + 12 \cdot 15$.' }
+    why:
+      prompt:
+        en: '(i) The plan uses 5 cells, fewer than $|S| + |T| - 1 = 6$. Why? (ii) What does the value 1070 tell you about the optimal cost?'
+        es: '(i) El plan usa 5 celdas, menos que $|S| + |T| - 1 = 6$. ¿Por qué? (ii) ¿Qué te dice el valor 1070 sobre el costo óptimo?'
+      answer:
+        en: |-
+          (i) Every step blocks at least one row or column, and the last step blocks both. In the first step pit 3 and
+          plant 7 were blocked together ($30 = 30$), so one step was "saved". (ii) The plan is feasible, so the optimum is at most
+          1070; a heuristic alone does not prove optimality (here a solver confirms 1070 is optimal, which is luck).
+        es: |-
+          (i) Cada paso bloquea al menos una fila o columna, y el último bloquea ambas. En el primer paso se bloquearon juntas la
+          arenera 3 y la planta 7 ($30 = 30$), así que se "ahorró" un paso. (ii) El plan es factible, así que el óptimo es a lo sumo
+          1070; una heurística sola no demuestra optimalidad (aquí un solver confirma que 1070 es óptimo, lo cual es suerte).
+    verify:
+      solver: transport_increasing_costs
+      args: { a: [50, 70, 30], b: [40, 35, 45, 30] }
+      parts: [a, b, c]
+
+  - id: ex-solar-vogel
+    type: trace
+    level: 3
+    minutes: 10
+    title:
+      en: Solar panels to installers with Vogel
+      es: Paneles solares a instaladores con Vogel
+    statement:
+      en: |-
+        Three depots (1, 2, 3) hold 20, 50 and 40 pallets of solar panels; three installers (4, 5, 6) need 35, 40 and 35 pallets.
+        Costs per pallet are in the table.
+      es: |-
+        Tres depósitos (1, 2, 3) tienen 20, 50 y 40 palés de paneles solares; tres instaladores (4, 5, 6) necesitan 35, 40 y
+        35 palés. Los costos por palé están en la tabla.
+    instance:
+      kind: matrix
+      rows: ["1", "2", "3"]
+      cols: ["4", "5", "6"]
+      cells: [[26, 5, 11], [21, 16, 14], [8, 28, 19]]
+      caption: { en: 'Cost per pallet $c_{ki}$', es: 'Costo por palé $c_{ki}$' }
+    rules:
+      en: 'Write "-" for the regret of a blocked row or column. There are no ties in this instance.'
+      es: 'Escribe "-" para el arrepentimiento de una fila o columna bloqueada. En esta instancia no hay empates.'
+    parts:
+      - id: a
+        prompt:
+          en: 'Vogel steps 1 to 3: regrets of rows 1–3 and columns 4–6, chosen cell, amount.'
+          es: 'Pasos 1 a 3 de Vogel: arrepentimientos de las filas 1–3 y columnas 4–6, celda elegida, cantidad.'
+        answer:
+          kind: table
+          columns: ["step", "r1", "r2", "r3", "c4", "c5", "c6", "cell", "amount"]
+          column_types: [number, number, number, number, number, number, number, token, number]
+          value:
+            - [1, 6, 2, 11, 13, 11, 3, "(3,4)", 35]
+            - [2, 6, 2, 9, "-", 11, 3, "(1,5)", 20]
+            - [3, "-", 2, 9, "-", 12, 5, "(2,5)", 20]
+        hints:
+          - { en: 'Step 1: the largest regret belongs to a column.', es: 'Paso 1: el mayor arrepentimiento pertenece a una columna.' }
+        solution:
+          key: { en: 'Column 4 (13), then column 5 (11), then column 5 again (12).', es: 'Columna 4 (13), luego columna 5 (11), luego otra vez columna 5 (12).' }
+          full:
+            en: |-
+              Step 1: rows $11-5 = 6$, $16-14 = 2$, $19-8 = 11$; columns $21-8 = 13$, $16-5 = 11$, $14-11 = 3$. Column 4 → cheapest $(3,4)$ 8: 35 pallets, column 4 blocked, depot 3 keeps 5.
+              Step 2 (columns 5, 6): rows 6, 2, 9; columns 11, 3 → column 5 → $(1,5)$ 5: 20, depot 1 blocked.
+              Step 3 (rows 2, 3): rows 2, 9; columns $28-16 = 12$, $19-14 = 5$ → column 5 → $(2,5)$ 16: 20, column 5 blocked.
+              Then only column 6 is open: forced $(2,6)$ 30 and $(3,6)$ 5.
+            es: |-
+              Paso 1: filas $11-5 = 6$, $16-14 = 2$, $19-8 = 11$; columnas $21-8 = 13$, $16-5 = 11$, $14-11 = 3$. Columna 4 → la más barata $(3,4)$ 8: 35 palés, columna 4 bloqueada, al depósito 3 le quedan 5.
+              Paso 2 (columnas 5, 6): filas 6, 2, 9; columnas 11, 3 → columna 5 → $(1,5)$ 5: 20, depósito 1 bloqueado.
+              Paso 3 (filas 2, 3): filas 2, 9; columnas $28-16 = 12$, $19-14 = 5$ → columna 5 → $(2,5)$ 16: 20, columna 5 bloqueada.
+              Luego solo la columna 6 está abierta: forzado $(2,6)$ 30 y $(3,6)$ 5.
+      - id: b
+        prompt:
+          en: 'Final plan (rows depots 1 to 3, columns installers 4 to 6).'
+          es: 'Plan final (filas depósitos 1 a 3, columnas instaladores 4 a 6).'
+        answer:
+          kind: matrix
+          value: [[0, 20, 0], [0, 20, 30], [35, 0, 5]]
+        solution:
+          key: { en: 'Five positive cells $= |S| + |T| - 1$.', es: 'Cinco celdas positivas $= |S| + |T| - 1$.' }
+          full: { en: 'Row sums 20, 50, 40; column sums 35, 40, 35.', es: 'Sumas por fila 20, 50, 40; sumas por columna 35, 40, 35.' }
+      - id: c
+        prompt: { en: 'Cost of the Vogel plan.', es: 'Costo del plan de Vogel.' }
+        answer: { kind: number, value: 1215 }
+        solution:
+          key: { en: '$100 + 320 + 420 + 280 + 95 = 1215$.', es: '$100 + 320 + 420 + 280 + 95 = 1215$.' }
+          full: { en: '$5 \cdot 20 + 16 \cdot 20 + 14 \cdot 30 + 8 \cdot 35 + 19 \cdot 5$.', es: '$5 \cdot 20 + 16 \cdot 20 + 14 \cdot 30 + 8 \cdot 35 + 19 \cdot 5$.' }
+      - id: d
+        prompt: { en: 'Cost of the plan from the method of increasing costs on the same data.', es: 'Costo del plan del método de costos crecientes con los mismos datos.' }
+        answer: { kind: number, value: 1250 }
+        solution:
+          key: { en: '1250.', es: '1250.' }
+          full:
+            en: '$(1,5)$ 20, $(3,4)$ 35, $(2,6)$ 35, $(2,5)$ 15, $(3,5)$ 5: $100 + 280 + 490 + 240 + 140 = 1250$.'
+            es: '$(1,5)$ 20, $(3,4)$ 35, $(2,6)$ 35, $(2,5)$ 15, $(3,5)$ 5: $100 + 280 + 490 + 240 + 140 = 1250$.'
+    why:
+      prompt:
+        en: '(i) What do the two values 1215 and 1250 tell you about the optimal cost? (ii) Why does Vogel serve the row or column with the largest regret first?'
+        es: '(i) ¿Qué te dicen los dos valores 1215 y 1250 sobre el costo óptimo? (ii) ¿Por qué Vogel atiende primero la fila o columna con el mayor arrepentimiento?'
+      answer:
+        en: |-
+          (i) Both plans are feasible, so the optimum is at most $\min\{1215, 1250\} = 1215$; without an optimality test nothing more
+          follows (a solver confirms 1215 is optimal here). (ii) The regret is the extra cost per unit if that row or column cannot use
+          its cheapest cell later; serving the largest regret first avoids the most expensive "forced detours" at the end, which is
+          exactly what hurt increasing costs here (depot 3 had to send 5 pallets at 28).
+        es: |-
+          (i) Ambos planes son factibles, así que el óptimo es a lo sumo $\min\{1215, 1250\} = 1215$; sin una prueba de optimalidad
+          no se concluye nada más (aquí un solver confirma que 1215 es óptimo). (ii) El arrepentimiento es el costo extra por unidad si
+          esa fila o columna no puede usar luego su celda más barata; atender primero el mayor arrepentimiento evita los "desvíos
+          forzados" más caros al final, que es justo lo que perjudicó a costos crecientes aquí (el depósito 3 tuvo que enviar 5 palés a 28).
+    verify:
+      solver: transport_vogel
+      args: { a: [20, 50, 40], b: [35, 40, 35] }
+      parts: [a, b, c]
+
+generators:
+  - id: gen-increasing-costs
+    generator: transport_increasing
+    type: trace
+    level: 2
+    minutes: 8
+    title:
+      en: Method of increasing costs (random balanced instance)
+      es: Método de costos crecientes (instancia balanceada aleatoria)
+    params: { suppliers: [3, 3], demanders: [3, 4], costs: [2, 30], distinct_costs: true, quantities: [10, 60] }
+    statement:
+      en: 'Find a feasible transport plan for the balanced instance shown with the method of increasing costs.'
+      es: 'Encuentra un plan de transporte factible para la instancia balanceada mostrada con el método de costos crecientes.'
+    parts:
+      - id: a
+        prompt: { en: 'Transport plan.', es: 'Plan de transporte.' }
+        answer_from: plan
+        kind: matrix
+      - id: b
+        prompt: { en: 'Total cost.', es: 'Costo total.' }
+        answer_from: cost
+        kind: number
+  - id: gen-vogel
+    generator: transport_vogel
+    type: trace
+    level: 3
+    minutes: 10
+    title:
+      en: "Vogel's approximation method (random balanced instance)"
+      es: Método de aproximación de Vogel (instancia balanceada aleatoria)
+    params: { suppliers: [3, 3], demanders: [3, 4], costs: [2, 30], distinct_costs: true, no_regret_ties: true, quantities: [10, 60] }
+    statement:
+      en: "Apply Vogel's approximation method to the balanced instance shown."
+      es: 'Aplica el método de aproximación de Vogel a la instancia balanceada mostrada.'
+    rules:
+      en: 'Write "-" for the regret of a blocked row or column.'
+      es: 'Escribe "-" para el arrepentimiento de una fila o columna bloqueada.'
+    parts:
+      - id: a
+        prompt: { en: 'Regret table per step.', es: 'Tabla de arrepentimientos por paso.' }
+        answer_from: trace
+        kind: table
+      - id: b
+        prompt: { en: 'Total cost.', es: 'Costo total.' }
+        answer_from: cost
+        kind: number
+
+flashcards:
+  - id: fc-transport-model
+    front: { en: 'Transportation model (balanced)', es: 'Modelo de transporte (balanceado)' }
+    back: { en: '$\min \sum_k \sum_i c_{ki} x_{ki}$ s.t. $\sum_i x_{ki} = a_k$, $\sum_k x_{ki} = b_i$, $x_{ki} \ge 0$.', es: '$\min \sum_k \sum_i c_{ki} x_{ki}$ s.t. $\sum_i x_{ki} = a_k$, $\sum_k x_{ki} = b_i$, $x_{ki} \ge 0$.' }
+  - id: fc-unbalanced
+    front: { en: 'Excess supply: two remedies', es: 'Exceso de oferta: dos remedios' }
+    back: { en: 'Supply constraints as $\le$, or a dummy demander with the difference as demand and cost 0.', es: 'Restricciones de oferta como $\le$, o un demandante ficticio con la diferencia como demanda y costo 0.' }
+  - id: fc-vogel-regret
+    front: { en: "Vogel's regret", es: 'Arrepentimiento de Vogel' }
+    back: { en: 'Second smallest minus smallest open cost of a row or column; recompute after every step.', es: 'Segundo menor menos menor costo abierto de una fila o columna; recalcular tras cada paso.' }
+  - id: fc-upper-bound
+    front: { en: 'What does a heuristic transport plan prove?', es: '¿Qué demuestra un plan de transporte heurístico?' }
+    back: { en: 'Its cost is an upper bound on the optimum; optimality needs a separate test.', es: 'Su costo es una cota superior del óptimo; la optimalidad requiere una prueba aparte.' }
+  - id: fc-assignment
+    front: { en: 'Assignment problem as a transportation problem', es: 'Problema de asignación como problema de transporte' }
+    back: { en: '$a_k = b_i = 1$ and $x_{ki} \in \{0,1\}$.', es: '$a_k = b_i = 1$ y $x_{ki} \in \{0,1\}$.' }
+
+mistakes:
+  - en: Swapping the roles of $a_k$ and $b_i$, or summing over the wrong index in the constraints.
+    es: Intercambiar los papeles de $a_k$ y $b_i$, o sumar sobre el índice equivocado en las restricciones.
+  - en: Writing equality constraints for an unbalanced instance.
+    es: Escribir restricciones de igualdad para una instancia no balanceada.
+  - en: Not recomputing Vogel's regrets after a row or column is blocked.
+    es: No recalcular los arrepentimientos de Vogel después de bloquear una fila o columna.
+  - en: Using the original instead of the remaining quantities in $\min\{a_k, b_i\}$.
+    es: Usar las cantidades originales en lugar de las restantes en $\min\{a_k, b_i\}$.
+  - en: Claiming a heuristic plan is optimal without a test.
+    es: Afirmar que un plan heurístico es óptimo sin una prueba.
