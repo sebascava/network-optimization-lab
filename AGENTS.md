@@ -22,18 +22,20 @@ the code structure.
 | `docs/CODE_LAB.md` | Code Lab design (Pyodide, tests, notebook export) |
 | `docs/ROADMAP.md` | Phases F0 to F6 with acceptance criteria |
 | `docs/WEEKLY_UPDATE.md` | How new topics are added each week |
-| `docs/AUDIT_CHECKLIST.md` | What an audit checks (used by Claude Code) |
+| `docs/AUDIT_CHECKLIST.md` | What an audit checks (used by the Antigravity auditor subagents) |
 
 If code and documents disagree, stop and ask, or update the document in the same change and say so.
 
 ## Division of work
 
-- **Antigravity** builds the app, including **all visual design** (layout, colours, typography,
-  components, motion). The documents describe *what* each screen must do, never how it looks.
-  The workflows in `.agents/workflows/` describe each phase.
-- **Claude Code** audits: code review, recomputation of exercise solutions, content validation,
-  security and accessibility checks. It may fix defects it finds, but does not redesign the UI.
-  See `CLAUDE.md` and `docs/AUDIT_CHECKLIST.md`.
+- **Antigravity does everything**: it builds the app, including **all visual design** (layout,
+  colours, typography, components, motion), and it also runs every audit with its own subagents
+  (see "Antigravity subagents" below). The documents describe *what* each screen must do, never
+  how it looks. The workflows in `.agents/workflows/` describe each phase and each audit
+  (`audit-code`, `audit-content`, `audit-phase`).
+- **Claude Code is not part of the normal flow.** It audits **only when the user explicitly asks
+  for it** (an independent second opinion). Never schedule it, assume it, or tell the user to run
+  it as a routine step. See `CLAUDE.md`.
 - **New content** (topics, exercises, Code Lab) is produced outside the repo and dropped into
   `content/` as files that follow the schema. Agents validate and integrate it; they do not
   invent course content.
@@ -74,7 +76,7 @@ If code and documents disagree, stop and ask, or update the document in the same
 - Commit messages in English, imperative mood, one logical change per commit.
 - Windows is the main development machine: prefer cross-platform commands and paths.
 
-## Suggested Antigravity subagents
+## Antigravity subagents
 
 | Role | Responsibility |
 |---|---|
@@ -83,3 +85,12 @@ If code and documents disagree, stop and ask, or update the document in the same
 | JS integrator | Hooks: KaTeX, localStorage progress, graph rendering, Pyodide worker, editor |
 | Test engineer | ExUnit (solvers against brute force on small instances), LiveView tests |
 | Content integrator | Loads new `content/` files, runs the validator, reports schema problems |
+| Code auditor | Reviews code per `docs/AUDIT_CHECKLIST.md` section B (workflow `audit-code`) |
+| Content auditor | Recomputes answers and checks content per section A (workflow `audit-content`) |
+| Phase auditor | Verifies the acceptance criteria of a phase per section C (workflow `audit-phase`) |
+
+**Independence rule for auditors:** an auditor subagent must be a different subagent from the one
+that wrote the code or content under review, must start from a fresh context, and must solve
+exercises from the statement alone before reading the stored answer. Auditors fix clear defects
+with tests in small commits, report design issues instead of redesigning, and never mark their
+own work as audited.

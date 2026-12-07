@@ -21,7 +21,7 @@ material outside this repository and arrives as files that follow `docs/CONTENT_
    ```
 3. **Integrate** (Antigravity, workflow `.agents/workflows/add-topic.md`): if the topic needs a new
    solver or generator, implement it with tests; check that every `verify` entry passes.
-4. **Audit** (Claude Code): `/audit-content <slug>`, then fix and re-run.
+4. **Audit** (Antigravity content auditor subagent, workflow `audit-content <slug>`), then fix and re-run.
 5. **Commit**: `content: add <slug>` (content) and `feat: <solver/generator>` (code), separately.
 
 ## Quality bar for each new topic

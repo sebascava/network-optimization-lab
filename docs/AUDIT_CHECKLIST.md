@@ -1,10 +1,13 @@
-# Audit checklist (Claude Code)
+# Audit checklist
+
+Used by the Antigravity auditor subagents (workflows `audit-code`, `audit-content`,
+`audit-phase` in `.agents/workflows/`). Claude Code uses it only when the user asks for it.
 
 Report findings ranked: **critical** (wrong answers, security, data loss, rule violations),
 **major** (broken feature, missing translation, failing test), **minor** (style, naming, docs).
 End with "verified N of N", defects fixed, open issues.
 
-## A. Content audit (`/audit-content <slug|all>`)
+## A. Content audit (workflow `audit-content <slug|all>`)
 
 1. `python scripts/validate_content.py` passes (no errors; warnings listed).
 2. For each exercise: solve it from the statement alone **before** reading the stored answer.
@@ -25,7 +28,7 @@ End with "verified N of N", defects fixed, open issues.
     wrong algorithm, e.g. BFS instead of Dijkstra); worked example runs and its explanation
     matches the code; tests run under 2 s each.
 
-## B. Code audit (`/audit-code [path|phase]`)
+## B. Code audit (workflow `audit-code [path|phase]`)
 
 1. `mix format --check-formatted`, `mix compile --warnings-as-errors`, `mix test` green.
 2. No database dependency, no Ecto; content not hard-coded in templates or modules.
@@ -48,7 +51,7 @@ End with "verified N of N", defects fixed, open issues.
 11. Code Lab (F5): Web Worker isolation, time limit, worker restart, no network access from user
     code beyond Pyodide package loading.
 
-## C. Phase audit (`/audit-phase F<n>`)
+## C. Phase audit (workflow `audit-phase F<n>`)
 
 Check every acceptance criterion of the phase in `docs/ROADMAP.md`, run the app
 (`mix phx.server`) and exercise the feature in both languages. Report per criterion: pass/fail

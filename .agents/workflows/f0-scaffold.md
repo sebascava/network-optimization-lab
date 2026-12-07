@@ -36,4 +36,4 @@ Read first: `AGENTS.md`, `docs/ARCHITECTURE.md` (sections 2 to 7), `docs/ROADMAP
     `mix compile --warnings-as-errors`, `mix test`.
 11. Run the checks listed in `AGENTS.md` and commit: `chore: scaffold phoenix app without database`.
 
-Then ask Claude Code to run `/audit-phase F0`.
+Then run the `audit-phase F0` workflow with the phase auditor subagent.

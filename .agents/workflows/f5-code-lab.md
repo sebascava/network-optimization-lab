@@ -19,4 +19,4 @@ Read first: `docs/CODE_LAB.md`, the pilot `content/code/04-shortest-paths/dijkst
    from `priv/static/notebooks/`, download button.
 7. Code Lab hub and links from topic pages; progress in `code_lab`.
 
-Acceptance: `docs/ROADMAP.md` F5. Then `/audit-phase F5`.
+Acceptance: `docs/ROADMAP.md` F5. Then run the `audit-phase F5` workflow with the phase auditor subagent.

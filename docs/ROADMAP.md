@@ -1,6 +1,6 @@
 # Roadmap
 
-Each phase ends with an audit by Claude Code (`/audit-phase F<n>`) against the acceptance
+Each phase ends with an audit by an Antigravity auditor subagent (workflow `audit-phase F<n>`) against the acceptance
 criteria below. A phase is done only when all criteria pass. The Antigravity workflow for each
 phase is in `.agents/workflows/`.
 

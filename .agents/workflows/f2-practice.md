@@ -25,4 +25,4 @@ Read first: `docs/SPEC.md` 4.5 and 4.6, `docs/PROBLEM_CATALOG.md`, `docs/ARCHITE
 6. Test: every static exercise with `verify` equals its solver result.
 7. `PracticeHubLive` with filters (topic, level, type, status).
 
-Acceptance: `docs/ROADMAP.md` F2. Then `/audit-phase F2`.
+Acceptance: `docs/ROADMAP.md` F2. Then run the `audit-phase F2` workflow with the phase auditor subagent.

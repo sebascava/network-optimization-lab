@@ -24,4 +24,4 @@ Read first: `docs/SPEC.md` (3, 4.1 to 4.4, 4.8, 5), `docs/CONTENT_SCHEMA.md`, th
 7. Missing Spanish field: show English with an "EN" badge.
 8. LiveView tests for each tab in both languages.
 
-Acceptance: `docs/ROADMAP.md` F1. Then ask Claude Code for `/audit-phase F1`.
+Acceptance: `docs/ROADMAP.md` F1. Then run the `audit-phase F1` workflow with the phase auditor subagent.

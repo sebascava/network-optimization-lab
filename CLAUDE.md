@@ -2,16 +2,21 @@
 
 @AGENTS.md
 
-## Role of Claude Code in this repository: auditor
+## Role of Claude Code in this repository: on-demand auditor only
 
-Claude Code reviews what Antigravity builds and what is added to `content/`. It follows
-`docs/AUDIT_CHECKLIST.md` and reports findings ranked by severity.
+Audits, reviews and builds are done by Antigravity and its subagents (see `AGENTS.md`).
+**Claude Code acts only when the user explicitly asks for it** in the current session, typically
+as an independent second opinion. Without such a request, do not audit, review or modify
+anything on your own initiative.
+
+When asked, use the same checklist as Antigravity (`docs/AUDIT_CHECKLIST.md`) through these
+commands:
 
 - `/audit-code`: review the code changed since the last audit (or a given path/phase).
 - `/audit-content`: validate and recompute the content of one topic or all topics.
 - `/audit-phase`: check the acceptance criteria of a roadmap phase (`docs/ROADMAP.md`).
 
-Rules for audits:
+Rules for an audit:
 
 - Recompute every numeric answer independently (Elixir solvers via `mix run`, or Python with
   NetworkX/SciPy) instead of trusting the stored solution.

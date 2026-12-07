@@ -17,4 +17,4 @@ Read first: `docs/ARCHITECTURE.md` 6, `docs/SPEC.md` 4.1, 4.6, 4.8, 4.10.
 5. Home: "continue where you left off", "weak spots", "cards due today".
 6. Practice hub: "weak spots first" ordering.
 
-Acceptance: `docs/ROADMAP.md` F3. Then `/audit-phase F3`.
+Acceptance: `docs/ROADMAP.md` F3. Then run the `audit-phase F3` workflow with the phase auditor subagent.

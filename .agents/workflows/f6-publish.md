@@ -14,4 +14,4 @@ description: F6 - Release, Docker, README with screenshots, neutrality scan, pub
    (`phoenix`, `liveview`, `operations-research`, `graph-algorithms`, `education`).
 5. Hosting decision (container host vs local only) with the author.
 
-Then `/audit-phase F6`.
+Then run the `audit-phase F6` workflow with the phase auditor subagent.

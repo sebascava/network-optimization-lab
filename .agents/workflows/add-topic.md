@@ -18,4 +18,4 @@ Read first: `docs/WEEKLY_UPDATE.md`, `docs/PROBLEM_CATALOG.md` (section of the t
 5. Open the topic in the app in EN and ES and click through every tab and exercise.
 6. Commit code (`feat: ...`) separately from content (`content: ...`).
 
-Then ask Claude Code for `/audit-content <slug>`.
+Then run the `audit-content <slug>` workflow with the content auditor subagent.

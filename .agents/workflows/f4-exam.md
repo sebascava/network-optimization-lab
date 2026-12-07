@@ -17,4 +17,4 @@ Read first: `docs/SPEC.md` 4.7.
 6. LiveView tests: complete exam, time-up path, reload during an exam (state restored from
    localStorage).
 
-Acceptance: `docs/ROADMAP.md` F4. Then `/audit-phase F4`.
+Acceptance: `docs/ROADMAP.md` F4. Then run the `audit-phase F4` workflow with the phase auditor subagent.
