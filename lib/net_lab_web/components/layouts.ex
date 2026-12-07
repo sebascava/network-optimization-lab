@@ -52,7 +52,22 @@ defmodule NetLabWeb.Layouts do
             </span>
           </.link>
 
-          <div class="flex items-center gap-3">
+          <div class="flex items-center gap-3 sm:gap-4">
+            <nav aria-label={gettext("Main navigation")} class="flex items-center gap-1 sm:gap-2">
+              <.link
+                navigate={~p"/?lang=#{@locale}"}
+                class="rounded-md px-2.5 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 hover:text-teal-800 sm:text-sm dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-teal-300"
+              >
+                {gettext("Topics")}
+              </.link>
+              <.link
+                id="nav-practice-hub"
+                navigate={~p"/practice?lang=#{@locale}"}
+                class="rounded-md px-2.5 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 hover:text-teal-800 sm:text-sm dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-teal-300"
+              >
+                {gettext("Practice")}
+              </.link>
+            </nav>
             <.lang_switch locale={@locale} current_path={@current_path} />
             <.theme_toggle />
           </div>

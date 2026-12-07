@@ -44,6 +44,16 @@ defmodule NetLabWeb.HomeLive do
                   "Practise model formulations, step-by-step algorithm traces, notation drills, and browser-based Python exercises."
                 )}
               </p>
+              <div class="pt-1">
+                <.link
+                  id="home-practice-hub-cta"
+                  navigate={~p"/practice?lang=#{@locale}"}
+                  class="inline-flex items-center gap-2 rounded-lg bg-teal-700 px-4 py-2 text-xs font-semibold text-white shadow-2xs transition hover:bg-teal-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-2 sm:text-sm dark:bg-teal-600 dark:hover:bg-teal-500"
+                >
+                  <span>{gettext("Open Practice hub")}</span>
+                  <.icon name="hero-arrow-right-micro" class="size-4" />
+                </.link>
+              </div>
             </div>
 
             <div

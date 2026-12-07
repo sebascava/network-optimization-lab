@@ -87,6 +87,7 @@ defmodule NetLabWeb do
       # Core UI components
       import NetLabWeb.CoreComponents
       import NetLabWeb.LabComponents
+      import NetLabWeb.PracticeComponents
 
       # Common modules used in templates
       alias Phoenix.LiveView.JS

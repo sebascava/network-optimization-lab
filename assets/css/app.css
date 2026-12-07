@@ -800,7 +800,7 @@ html {
   transition: border-color 120ms ease, background-color 120ms ease;
 }
 
-.nol-grid-input:hover:not(:disabled) {
+.nol-grid-input:hover:not(:disabled):not([data-state]) {
   border-color: var(--nol-border-default);
   background-color: var(--nol-bg-subtle);
 }
@@ -822,9 +822,20 @@ html {
 .nol-grid-input[data-state="error"] {
   background-color: var(--nol-danger-bg);
   color: var(--nol-danger-text);
+  border-color: var(--nol-danger-border);
+  font-weight: 600;
+}
+
+.nol-grid-input[data-state="first-error"] {
+  background-color: var(--nol-danger-bg);
+  color: var(--nol-danger-text);
   border-color: var(--nol-danger-solid);
-  box-shadow: inset 0 0 0 1px var(--nol-danger-solid);
+  box-shadow: inset 0 0 0 2px var(--nol-danger-solid);
   font-weight: 700;
+}
+
+.nol-table tbody tr[data-row-state="first-error"] {
+  background-color: var(--nol-danger-bg);
 }
 
 /* Multiple-choice & notation drill option button */

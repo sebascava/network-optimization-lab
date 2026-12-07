@@ -4,7 +4,7 @@ defmodule NetLab.Content do
   and Code Lab exercises loaded from `content/` at compile time.
   """
 
-  alias NetLab.Content.{CodeExercise, Exercise, Loader, Topic, TopicEntry}
+  alias NetLab.Content.{CodeExercise, Exercise, GeneratorSpec, Loader, Topic, TopicEntry}
 
   @doc """
   Returns all topic entries from `content/topics/index.yml` in course order.
@@ -38,19 +38,60 @@ defmodule NetLab.Content do
   end
 
   @doc """
+  Fetches a static exercise by `(topic_slug, exercise_id)`, returning `{:ok, exercise}` or `:error`.
+  """
+  @spec exercise(String.t(), String.t()) :: {:ok, Exercise.t()} | :error
+  def exercise(topic_slug, exercise_id) when is_binary(topic_slug) and is_binary(exercise_id) do
+    with {:ok, t} <- topic(topic_slug),
+         %Exercise{} = ex <- Enum.find(t.exercises, &(&1.id == exercise_id)) do
+      {:ok, ex}
+    else
+      _ -> :error
+    end
+  end
+
+  @doc """
   Fetches a static exercise by `(topic_slug, exercise_id)` or raises `ArgumentError`.
   """
   @spec exercise!(String.t(), String.t()) :: Exercise.t()
   def exercise!(topic_slug, exercise_id) when is_binary(topic_slug) and is_binary(exercise_id) do
-    t = topic!(topic_slug)
-
-    case Enum.find(t.exercises, &(&1.id == exercise_id)) do
-      %Exercise{} = ex ->
+    case exercise(topic_slug, exercise_id) do
+      {:ok, ex} ->
         ex
 
-      nil ->
+      :error ->
         raise ArgumentError,
               "unknown exercise #{inspect(exercise_id)} in topic #{inspect(topic_slug)}"
+    end
+  end
+
+  @doc """
+  Fetches a generator specification by `(topic_slug, generator_id)`, returning `{:ok, spec}` or `:error`.
+  """
+  @spec generator(String.t(), String.t()) :: {:ok, GeneratorSpec.t()} | :error
+  def generator(topic_slug, generator_id)
+      when is_binary(topic_slug) and is_binary(generator_id) do
+    with {:ok, t} <- topic(topic_slug),
+         %GeneratorSpec{} = gen <- Enum.find(t.generators, &(&1.id == generator_id)) do
+      {:ok, gen}
+    else
+      _ -> :error
+    end
+  end
+
+  @doc """
+  Fetches a generator specification by `(topic_slug, generator_id)` or raises `ArgumentError`.
+  """
+  @spec generator!(String.t(), String.t()) :: GeneratorSpec.t()
+  def generator!(topic_slug, generator_id)
+      when is_binary(topic_slug) and is_binary(generator_id) do
+    case generator(topic_slug, generator_id) do
+      {:ok, gen} ->
+        gen
+
+      :error ->
+        raise ArgumentError,
+              "unknown generator #{inspect(generator_id)} in topic #{inspect(topic_slug)}"
     end
   end
 
