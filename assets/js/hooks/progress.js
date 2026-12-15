@@ -253,9 +253,8 @@ export const persistLocaleToProgress = (locale) => {
 
   try {
     const parsed = JSON.parse(raw)
-    if (isPlainObject(parsed) && (parsed.version === undefined || parsed.version === CURRENT_VERSION)) {
+    if (isPlainObject(parsed) && parsed.version === CURRENT_VERSION) {
       parsed.lang = locale
-      if (parsed.version === undefined) parsed.version = CURRENT_VERSION
       safeSetItem(PROGRESS_STORAGE_KEY, JSON.stringify(parsed))
     }
   } catch (_err) {
@@ -277,7 +276,7 @@ const triggerJsonDownload = (jsonString, filename) => {
 }
 
 export const Progress = {
-  mounted() {
+  syncFromStorage() {
     const loaded = loadProgressFromStorage(currentHtmlLang())
     this.doc = loaded.doc
 
@@ -287,6 +286,10 @@ export const Progress = {
       from_version: loaded.from_version,
       backup_key: loaded.backup_key,
     })
+  },
+
+  mounted() {
+    this.syncFromStorage()
 
     this.handleEvent("progress:save", (delta) => {
       const latestRaw = safeGetItem(PROGRESS_STORAGE_KEY)
@@ -318,6 +321,10 @@ export const Progress = {
         triggerJsonDownload(payload.json, payload.filename)
       }
     })
+  },
+
+  reconnected() {
+    this.syncFromStorage()
   },
 }
 
