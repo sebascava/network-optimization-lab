@@ -74,9 +74,82 @@ defmodule NetLab.ExamTest do
       assert length(ids) == length(Enum.uniq(ids))
       assert length(ids) == 3
     end
+
+    test "mixes static level-2 and generated problems even for smaller multi-topic exams (n = 6)" do
+      config =
+        Exam.parse_config(%{"n" => "6", "topics" => "all", "time" => "auto", "seed" => "7"})
+
+      exam = Exam.build_exam(config)
+
+      assert length(exam.problems) == 6
+      assert Enum.any?(exam.problems, &(&1.kind == :static and &1.exercise.level == 2))
+      assert Enum.any?(exam.problems, &(&1.kind == :generated))
+    end
+
+    test "round-trips URL query parameters and safely ignores malformed list/map params" do
+      orig =
+        Exam.parse_config(%{
+          "n" => "8",
+          "topics" => "shortest-paths,maximum-flows",
+          "time" => "45",
+          "seed" => "123"
+        })
+
+      query_map = orig |> Exam.config_to_query("es", true) |> Map.new()
+      assert query_map["run"] == "1"
+      assert query_map["lang"] == "es"
+
+      reparsed = Exam.parse_config(query_map)
+      assert reparsed == orig
+
+      # Preserves fixed minutes when switching time_mode to auto
+      auto_cfg = Exam.parse_config(%{"time_mode" => "auto", "minutes" => "45", "seed" => "5"})
+      assert auto_cfg.time_mode == :auto
+      assert auto_cfg.minutes == 45
+
+      # Malformed list containing non-binary entries must never raise
+      malformed = Exam.parse_config(%{"topics" => [%{"nested" => "1"}, "shortest-paths", 42]})
+      assert malformed.topics == ["shortest-paths"]
+      refute malformed.all_topics?
+    end
   end
 
   describe "answer serialization, reload restoration, and silent grading" do
+    test "safely restores corrupt nested JSON values and malformed form params without crashing" do
+      config = Exam.parse_config(%{"n" => "4", "topics" => "shortest-paths", "seed" => "3"})
+      exam = Exam.build_exam(config)
+
+      corrupt_payload = %{
+        "0" => %{
+          "a" => %{
+            "value" => %{"bad" => 1},
+            "rows" => [[%{"nested" => "obj"}, ["list"], 12, true, nil]],
+            "notes" => ["not-string"],
+            "rubric" => ["bad", -1, 999]
+          }
+        }
+      }
+
+      restored = Exam.restore_answers(exam, corrupt_payload)
+      assert is_map(restored[0])
+
+      table_prob =
+        Enum.find(exam.problems, fn p ->
+          Enum.any?(p.exercise.parts, &(&1.answer.kind == :table))
+        end)
+
+      assert table_prob
+      table_part = Enum.find(table_prob.exercise.parts, &(&1.answer.kind == :table))
+      st = Exam.initial_part_state(table_part)
+
+      updated =
+        Exam.apply_part_params(table_part, st, %{
+          "table" => %{"0" => "not_a_map", "1" => %{"0" => %{"nested" => "bad"}}}
+        })
+
+      assert length(updated.rows) == length(st.rows)
+    end
+
     test "round-trips all answer states through JSON and grades answers accurately" do
       config = Exam.parse_config(%{"n" => "4", "topics" => "shortest-paths", "seed" => "3"})
       exam = Exam.build_exam(config)

@@ -146,7 +146,8 @@ defmodule NetLab.Exam do
   defp parse_topics_param(list, ready_slugs, ready_set) when is_list(list) do
     picked =
       list
-      |> Enum.map(&to_string/1)
+      |> Enum.filter(&is_binary/1)
+      |> Enum.map(&String.trim/1)
       |> Enum.filter(&MapSet.member?(ready_set, &1))
       |> Enum.uniq()
 
@@ -185,7 +186,11 @@ defmodule NetLab.Exam do
     {ordered, all?}
   end
 
-  defp parse_time_params("auto", _time_val), do: {:auto, @default_minutes}
+  defp parse_time_params("auto", time_val) do
+    minutes = parse_bounded_int(time_val, @min_minutes, @max_minutes, @default_minutes)
+    {:auto, minutes}
+  end
+
   defp parse_time_params(_mode, "auto"), do: {:auto, @default_minutes}
 
   defp parse_time_params(_mode, time_val) do
@@ -226,7 +231,9 @@ defmodule NetLab.Exam do
 
     # Build shuffled primary queues per topic (level-2 static + generators)
     {primary_queues, rng} =
-      Enum.map_reduce(shuffled_topics, rng, fn %Topic{} = topic, r ->
+      shuffled_topics
+      |> Enum.with_index()
+      |> Enum.map_reduce(rng, fn {%Topic{} = topic, t_idx}, r ->
         static_l2 =
           topic.exercises
           |> Enum.filter(&(&1.level == 2))
@@ -238,8 +245,13 @@ defmodule NetLab.Exam do
 
         {s_shuf, r1} = shuffle_deterministic(static_l2, r)
         {g_shuf, r2} = shuffle_deterministic(gen_items, r1)
-        # Interleave static level-2 and generated problems inside each topic so both appear
-        queue = interleave_lists(s_shuf, g_shuf)
+        # Alternate whether static level-2 or generated leads each topic queue so
+        # smaller multi-topic exams (e.g. 4–8 problems) still mix both kinds evenly
+        queue =
+          if rem(t_idx, 2) == 0,
+            do: interleave_lists(s_shuf, g_shuf),
+            else: interleave_lists(g_shuf, s_shuf)
+
         {{topic.slug, queue}, r2}
       end)
 
@@ -469,18 +481,37 @@ defmodule NetLab.Exam do
   def apply_part_params(%Part{answer: %{kind: kind}} = part, state, params) do
     case kind do
       k when k in [:number, :sequence, :set] ->
-        %{state | value: Map.get(params, "value", state.value)}
+        val =
+          case Map.get(params, "value") do
+            v when is_binary(v) -> v
+            _ -> state.value
+          end
+
+        %{state | value: val}
 
       :choice ->
-        %{state | value: Map.get(params, "value", state.value)}
+        val =
+          case Map.get(params, "value") do
+            v when is_binary(v) -> v
+            nil -> state.value
+            _ -> state.value
+          end
+
+        %{state | value: val}
 
       :multi_choice ->
         if Map.has_key?(params, "multi_present") do
-          raw_map = Map.get(params, "values", %{})
+          raw_map =
+            case Map.get(params, "values") do
+              m when is_map(m) -> m
+              _ -> %{}
+            end
 
           selected =
             Enum.reduce(raw_map, MapSet.new(), fn {k, v}, acc ->
-              if v in ["true", true, "on", "1"], do: MapSet.put(acc, k), else: acc
+              if is_binary(k) and v in ["true", true, "on", "1"],
+                do: MapSet.put(acc, k),
+                else: acc
             end)
 
           %{state | value: selected}
@@ -516,14 +547,22 @@ defmodule NetLab.Exam do
         end
 
       :self_check ->
-        notes = Map.get(params, "notes", state.notes)
+        notes =
+          case Map.get(params, "notes") do
+            v when is_binary(v) -> v
+            _ -> state.notes
+          end
 
         checked =
           if Map.has_key?(params, "rubric_present") do
-            raw_rub = Map.get(params, "rubric", %{})
+            raw_rub =
+              case Map.get(params, "rubric") do
+                m when is_map(m) -> m
+                _ -> %{}
+              end
 
             Enum.reduce(raw_rub, MapSet.new(), fn {k, v}, acc ->
-              with true <- v in ["true", true, "on", "1"],
+              with true <- is_binary(k) and v in ["true", true, "on", "1"],
                    {idx, ""} <- Integer.parse(k) do
                 MapSet.put(acc, idx)
               else
@@ -543,11 +582,21 @@ defmodule NetLab.Exam do
       []
     else
       for r <- 0..(row_count - 1) do
-        r_map = Map.get(grid_map, Integer.to_string(r), %{})
+        r_map =
+          case Map.get(grid_map, Integer.to_string(r)) do
+            m when is_map(m) -> m
+            _ -> %{}
+          end
+
         fb_row = Enum.at(fallback_rows, r, [])
 
         for c <- 0..(col_count - 1) do
-          Map.get(r_map, Integer.to_string(c), Enum.at(fb_row, c, ""))
+          fallback = Enum.at(fb_row, c, "")
+
+          case Map.fetch(r_map, Integer.to_string(c)) do
+            {:ok, val} when is_binary(val) -> val
+            _ -> fallback
+          end
         end
       end
     end
@@ -686,7 +735,7 @@ defmodule NetLab.Exam do
           |> Enum.take(@max_table_rows)
           |> Enum.map(fn
             row when is_list(row) ->
-              padded = Enum.map(row, &to_string/1) ++ List.duplicate("", col_count)
+              padded = Enum.map(row, &safe_cell_string/1) ++ List.duplicate("", col_count)
               Enum.take(padded, col_count)
 
             _ ->
@@ -709,7 +758,7 @@ defmodule NetLab.Exam do
         cleaned =
           Enum.map(rows, fn
             row when is_list(row) ->
-              padded = Enum.map(row, &to_string/1) ++ List.duplicate("", n)
+              padded = Enum.map(row, &safe_cell_string/1) ++ List.duplicate("", n)
               Enum.take(padded, n)
 
             _ ->
@@ -914,6 +963,13 @@ defmodule NetLab.Exam do
       ) do
     "/topics/#{slug}/practice/gen/#{gen_id}?seed=#{seed}&lang=#{locale}"
   end
+
+  defp safe_cell_string(v) when is_binary(v), do: v
+  defp safe_cell_string(v) when is_integer(v), do: Integer.to_string(v)
+  defp safe_cell_string(v) when is_float(v), do: Float.to_string(v)
+  defp safe_cell_string(true), do: "true"
+  defp safe_cell_string(false), do: "false"
+  defp safe_cell_string(_), do: ""
 
   defp parse_bounded_int(val, min_v, max_v, default) when is_binary(val) do
     case Integer.parse(String.trim(val)) do
