@@ -381,6 +381,10 @@ defmodule NetLab.Progress do
               "passed" => sv["passed"] == true
             }
             |> maybe_put_non_nil("last", normalize_iso_date(sv["last"]))
+            |> maybe_put_non_nil(
+              "solution_viewed",
+              if(sv["solution_viewed"] == true, do: true, else: nil)
+            )
 
           Map.put(acc, key, entry)
         else
@@ -557,7 +561,7 @@ defmodule NetLab.Progress do
   end
 
   @doc """
-  Records a Code Lab exercise result (`"topic_slug/code_id"`, ready for Phase F5).
+  Records a Code Lab exercise test result (`"topic_slug/code_id"`).
   """
   @spec record_code_lab(doc(), String.t(), boolean(), Date.t()) :: {doc(), map()}
   def record_code_lab(doc, key, passed?, today \\ Date.utc_today())
@@ -565,9 +569,31 @@ defmodule NetLab.Progress do
     bucket = Map.get(doc, "code_lab", %{})
     prev = Map.get(bucket, key)
     ever_passed? = passed? or (prev && prev["passed"] == true) || false
+    viewed? = (prev && prev["solution_viewed"] == true) || false
+
+    entry =
+      %{
+        "passed" => ever_passed?,
+        "last" => Date.to_iso8601(today)
+      }
+      |> maybe_put_non_nil("solution_viewed", if(viewed?, do: true, else: nil))
+
+    {Map.put(doc, "code_lab", Map.put(bucket, key, entry)), %{"code_lab" => %{key => entry}}}
+  end
+
+  @doc """
+  Records that the user revealed the reference solution for a Code Lab exercise.
+  """
+  @spec record_code_lab_solution_viewed(doc(), String.t(), Date.t()) :: {doc(), map()}
+  def record_code_lab_solution_viewed(doc, key, today \\ Date.utc_today())
+      when is_map(doc) and is_binary(key) do
+    bucket = Map.get(doc, "code_lab", %{})
+    prev = Map.get(bucket, key)
+    ever_passed? = (prev && prev["passed"] == true) || false
 
     entry = %{
       "passed" => ever_passed?,
+      "solution_viewed" => true,
       "last" => Date.to_iso8601(today)
     }
 

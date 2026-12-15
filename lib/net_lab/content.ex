@@ -110,18 +110,39 @@ defmodule NetLab.Content do
   end
 
   @doc """
+  Fetches a Code Lab exercise by `(topic_slug, id)`, returning `{:ok, ex}` or `:error`.
+  """
+  @spec code_exercise(String.t(), String.t()) :: {:ok, CodeExercise.t()} | :error
+  def code_exercise(topic_slug, id) when is_binary(topic_slug) and is_binary(id) do
+    case Enum.find(Loader.code_exercises(), &(&1.topic == topic_slug and &1.id == id)) do
+      %CodeExercise{} = ex -> {:ok, ex}
+      nil -> :error
+    end
+  end
+
+  @doc """
   Fetches a Code Lab exercise by `(topic_slug, id)` or raises `ArgumentError`.
   """
   @spec code_exercise!(String.t(), String.t()) :: CodeExercise.t()
   def code_exercise!(topic_slug, id) when is_binary(topic_slug) and is_binary(id) do
-    case Enum.find(Loader.code_exercises(), &(&1.topic == topic_slug and &1.id == id)) do
-      %CodeExercise{} = ex ->
+    case code_exercise(topic_slug, id) do
+      {:ok, ex} ->
         ex
 
-      nil ->
+      :error ->
         raise ArgumentError,
               "unknown code exercise #{inspect(id)} in topic #{inspect(topic_slug)}"
     end
+  end
+
+  @doc """
+  Returns the static download URL path for a Code Lab exercise's generated `.ipynb`
+  notebook in the requested `locale` (`"en"` or `"es"`).
+  """
+  @spec notebook_path(CodeExercise.t(), String.t()) :: String.t()
+  def notebook_path(%CodeExercise{topic: topic, id: id}, locale) do
+    lang = if locale == "es", do: "es", else: "en"
+    "/notebooks/#{topic}__#{id}.#{lang}.ipynb"
   end
 
   @doc """

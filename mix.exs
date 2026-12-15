@@ -92,12 +92,14 @@ defmodule NetLab.MixProject do
         "compile",
         "tailwind network_optimization_lab",
         "esbuild network_optimization_lab",
-        "assets.copy_fonts"
+        "assets.copy_fonts",
+        "notebooks.build"
       ],
       "assets.deploy": [
         "tailwind network_optimization_lab --minify",
         "esbuild network_optimization_lab --minify",
         "assets.copy_fonts",
+        "notebooks.build",
         "phx.digest"
       ],
       precommit: ["compile --warnings-as-errors", "deps.unlock --unused", "format", "test"]

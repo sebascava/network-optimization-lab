@@ -39,6 +39,8 @@ defmodule NetLabWeb.Router do
       live "/practice", PracticeHubLive, :index
       live "/exam", ExamLive, :index
       live "/flashcards", FlashcardsLive, :index
+      live "/code-lab", CodeLabHubLive, :index
+      live "/code-lab/:topic/:id", CodeLabLive, :show
       live "/progress", ProgressLive, :index
       live "/topics/:slug/practice/gen/:generator_id", PracticeLive, :generated
       live "/topics/:slug/practice/:exercise_id", PracticeLive, :static

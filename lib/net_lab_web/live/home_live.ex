@@ -70,7 +70,7 @@ defmodule NetLabWeb.HomeLive do
                   "Practise model formulations, step-by-step algorithm traces, notation drills, and browser-based Python exercises."
                 )}
               </p>
-              <div class="pt-1">
+              <div class="flex flex-wrap items-center gap-2.5 pt-1">
                 <.link
                   id="home-practice-hub-cta"
                   navigate={~p"/practice?lang=#{@locale}"}
@@ -78,6 +78,17 @@ defmodule NetLabWeb.HomeLive do
                 >
                   <span>{gettext("Open Practice hub")}</span>
                   <.icon name="hero-arrow-right-micro" class="size-4" />
+                </.link>
+                <.link
+                  id="home-code-lab-cta"
+                  navigate={~p"/code-lab?lang=#{@locale}"}
+                  class="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 shadow-2xs transition hover:border-teal-500 hover:text-teal-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-2 sm:text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-teal-500"
+                >
+                  <.icon
+                    name="hero-code-bracket-micro"
+                    class="size-4 text-teal-600 dark:text-teal-400"
+                  />
+                  <span>{gettext("Code Lab")}</span>
                 </.link>
               </div>
             </div>
