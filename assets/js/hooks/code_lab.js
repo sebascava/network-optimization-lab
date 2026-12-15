@@ -106,11 +106,43 @@ export const CodeLab = {
     this.bindServerEvents()
   },
 
+  updated() {
+    const prevKey = this.exerciseKey
+    this.loadPayload()
+
+    if (prevKey && this.exerciseKey && prevKey !== this.exerciseKey) {
+      this.clearTimers()
+      if (this.draftTimer) {
+        window.clearTimeout(this.draftTimer)
+        this.draftTimer = null
+      }
+      this.activeRequestId += 1
+      this.terminateWorker()
+      this.busy = false
+      this.activeTarget = null
+      if (this.exampleEditor) {
+        this.exampleEditor.destroy()
+        this.exampleEditor = null
+      }
+      if (this.taskEditor) {
+        this.taskEditor.destroy()
+        this.taskEditor = null
+      }
+      this.initEditors()
+    }
+
+    this.syncBusyButtons()
+  },
+
   destroyed() {
     this.clearTimers()
     if (this.draftTimer) {
       window.clearTimeout(this.draftTimer)
       this.draftTimer = null
+    }
+    if (this.onClick) {
+      this.el.removeEventListener("click", this.onClick)
+      this.onClick = null
     }
     this.terminateWorker()
     if (this.exampleEditor) {
@@ -152,6 +184,9 @@ export const CodeLab = {
             basicSetup,
             python(),
             nolEditorTheme,
+            EditorView.contentAttributes.of({
+              "aria-label": this.labels.example_editor_label || "Worked example Python editor",
+            }),
             keymap.of([
               indentWithTab,
               {
@@ -181,6 +216,9 @@ export const CodeLab = {
             basicSetup,
             python(),
             nolEditorTheme,
+            EditorView.contentAttributes.of({
+              "aria-label": this.labels.task_editor_label || "Task Python editor",
+            }),
             keymap.of([
               indentWithTab,
               {
@@ -211,7 +249,7 @@ export const CodeLab = {
   },
 
   bindButtons() {
-    this.el.addEventListener("click", (e) => {
+    this.onClick = (e) => {
       const btn = e.target && e.target.closest ? e.target.closest("[data-code-lab-action]") : null
       if (!btn) return
 
@@ -231,13 +269,19 @@ export const CodeLab = {
       } else if (action === "reset-task") {
         e.preventDefault()
         this.setEditorContent(this.taskEditor, this.starterCode)
+        // Cancel the debounced save triggered synchronously by setEditorContent
+        if (this.draftTimer) {
+          window.clearTimeout(this.draftTimer)
+          this.draftTimer = null
+        }
         safeRemoveItem(this.draftStorageKey)
         this.setDraftStatus(this.labels.draft_reset || "Reset to starter code.")
       } else if (action === "stop") {
         e.preventDefault()
         this.abortRun(this.labels.stopped_by_user || "Execution stopped by user. Worker restarted.")
       }
-    })
+    }
+    this.el.addEventListener("click", this.onClick)
   },
 
   bindServerEvents() {
@@ -281,7 +325,7 @@ export const CodeLab = {
     const worker = new Worker(WORKER_URL)
     worker.onmessage = (event) => this.handleWorkerMessage(event.data || {})
     worker.onerror = (err) => {
-      const msg = err && err.message ? err.message : "Worker error"
+      const msg = err && err.message ? err.message : (this.labels.worker_error || "Python worker error")
       this.abortRun(msg)
     }
 
@@ -311,16 +355,19 @@ export const CodeLab = {
     }
   },
 
+  syncBusyButtons() {
+    this.el.querySelectorAll("[data-code-lab-run-btn]").forEach((btn) => {
+      btn.disabled = this.busy
+    })
+    this.el.querySelectorAll("[data-code-lab-stop-btn]").forEach((btn) => {
+      btn.classList.toggle("hidden", !this.busy)
+    })
+  },
+
   setBusy(isBusy, target = null, statusText = "") {
     this.busy = isBusy
     this.activeTarget = isBusy ? target : null
-
-    this.el.querySelectorAll("[data-code-lab-run-btn]").forEach((btn) => {
-      btn.disabled = isBusy
-    })
-    this.el.querySelectorAll("[data-code-lab-stop-btn]").forEach((btn) => {
-      btn.classList.toggle("hidden", !isBusy)
-    })
+    this.syncBusyButtons()
 
     const statusEl = this.el.querySelector("[data-code-lab-worker-status]")
     if (statusEl) {
@@ -577,7 +624,8 @@ export const CodeLab = {
         if (typeof src === "string" && src.startsWith("data:image/png;base64,")) {
           const img = document.createElement("img")
           img.src = src
-          img.alt = `Matplotlib figure ${i + 1}`
+          const altPrefix = this.labels.figure_alt || "Matplotlib figure"
+          img.alt = `${altPrefix} ${i + 1}`
           img.className = "max-w-full rounded-lg border border-slate-200 bg-white p-2 shadow-2xs dark:border-slate-700"
           figWrap.appendChild(img)
         }

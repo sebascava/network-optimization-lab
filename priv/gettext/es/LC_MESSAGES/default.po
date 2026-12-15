@@ -100,7 +100,7 @@ msgstr "Practica formulaciones de modelos, trazas de algoritmos paso a paso, eje
 
 #: lib/net_lab_web/components/lab_components.ex:196
 #: lib/net_lab_web/live/code_lab_live.ex:189
-#: lib/net_lab_web/live/code_lab_live.ex:347
+#: lib/net_lab_web/live/code_lab_live.ex:351
 #, elixir-autogen, elixir-format
 msgid "Ready"
 msgstr "Disponible"
@@ -420,7 +420,7 @@ msgstr "Anterior"
 msgid "Prompt"
 msgstr "Pregunta"
 
-#: lib/net_lab_web/live/code_lab_live.ex:425
+#: lib/net_lab_web/live/code_lab_live.ex:439
 #: lib/net_lab_web/live/topic_live.ex:1305
 #, elixir-autogen, elixir-format
 msgid "Reset"
@@ -650,7 +650,7 @@ msgstr "Todos los tipos"
 msgid "Answer and key idea"
 msgstr "Respuesta e idea clave"
 
-#: lib/net_lab_web/live/code_lab_live.ex:262
+#: lib/net_lab_web/live/code_lab_live.ex:266
 #: lib/net_lab_web/live/practice_live.ex:635
 #, elixir-autogen, elixir-format
 msgid "Breadcrumb"
@@ -970,7 +970,7 @@ msgstr "Conjunto de elementos (el orden no importa)"
 msgid "Show"
 msgstr "Mostrar"
 
-#: lib/net_lab_web/live/code_lab_live.ex:478
+#: lib/net_lab_web/live/code_lab_live.ex:492
 #: lib/net_lab_web/live/practice_live.ex:814
 #, elixir-autogen, elixir-format
 msgid "Show hint (%{used}/%{total})"
@@ -1004,7 +1004,7 @@ msgstr "Ejercicios fijos"
 msgid "Status"
 msgstr "Estado"
 
-#: lib/net_lab_web/live/code_lab_live.ex:300
+#: lib/net_lab_web/live/code_lab_live.ex:304
 #: lib/net_lab_web/live/practice_live.ex:660
 #, elixir-autogen, elixir-format
 msgid "Theory & essentials"
@@ -1181,7 +1181,7 @@ msgstr "Ver todas las tarjetas"
 msgid "Browser-only · Stored in localStorage"
 msgstr "Solo en el navegador · Guardado en localStorage"
 
-#: lib/net_lab_web/live/code_lab_live.ex:609
+#: lib/net_lab_web/live/code_lab_live.ex:623
 #: lib/net_lab_web/live/progress_live.ex:533
 #, elixir-autogen, elixir-format
 msgid "Cancel"
@@ -1215,7 +1215,7 @@ msgstr "Borra todos los ejercicios, cajas Leitner e historial de exámenes en es
 #: lib/net_lab_web/components/layouts.ex:90
 #: lib/net_lab_web/live/code_lab_hub_live.ex:48
 #: lib/net_lab_web/live/code_lab_hub_live.ex:159
-#: lib/net_lab_web/live/code_lab_live.ex:269
+#: lib/net_lab_web/live/code_lab_live.ex:273
 #: lib/net_lab_web/live/home_live.ex:91
 #: lib/net_lab_web/live/progress_live.ex:298
 #: lib/net_lab_web/live/topic_live.ex:1939
@@ -1919,27 +1919,27 @@ msgid_plural "%{count} pending self-checks"
 msgstr[0] "%{count} autocorrección pendiente"
 msgstr[1] "%{count} autocorrecciones pendientes"
 
-#: lib/net_lab_web/live/code_lab_live.ex:354
+#: lib/net_lab_web/live/code_lab_live.ex:358
 #, elixir-autogen, elixir-format
 msgid "1. Goal"
 msgstr "1. Objetivo"
 
-#: lib/net_lab_web/live/code_lab_live.ex:373
+#: lib/net_lab_web/live/code_lab_live.ex:377
 #, elixir-autogen, elixir-format
 msgid "2. Worked example"
 msgstr "2. Ejemplo resuelto"
 
-#: lib/net_lab_web/live/code_lab_live.ex:462
+#: lib/net_lab_web/live/code_lab_live.ex:476
 #, elixir-autogen, elixir-format
 msgid "3. Your task"
 msgstr "3. Tu tarea"
 
-#: lib/net_lab_web/live/code_lab_live.ex:692
+#: lib/net_lab_web/live/code_lab_live.ex:706
 #, elixir-autogen, elixir-format
 msgid "4. Explore further"
 msgstr "4. Para explorar"
 
-#: lib/net_lab_web/live/code_lab_live.ex:714
+#: lib/net_lab_web/live/code_lab_live.ex:728
 #, elixir-autogen, elixir-format
 msgid "Adjacent Code Lab exercises"
 msgstr "Ejercicios adyacentes del Laboratorio de código"
@@ -1954,7 +1954,7 @@ msgstr "Todas las pruebas superadas"
 msgid "Browser Python · Pyodide Web Worker"
 msgstr "Python en el navegador · Pyodide Web Worker"
 
-#: lib/net_lab_web/live/code_lab_live.ex:447
+#: lib/net_lab_web/live/code_lab_live.ex:461
 #, elixir-autogen, elixir-format
 msgid "Click «Run example» (or press Ctrl+Enter) to execute in your browser."
 msgstr "Pulsa «Ejecutar ejemplo» (o Ctrl+Enter) para ejecutarlo en tu navegador."
@@ -1969,7 +1969,7 @@ msgstr "Completados"
 msgid "Completed with no console output."
 msgstr "Finalizado sin salida en consola."
 
-#: lib/net_lab_web/live/code_lab_live.ex:628
+#: lib/net_lab_web/live/code_lab_live.ex:642
 #, elixir-autogen, elixir-format
 msgid "Console output & tests (20 s time limit)"
 msgstr "Salida de consola y pruebas (límite de 20 s)"
@@ -1979,7 +1979,7 @@ msgstr "Salida de consola y pruebas (límite de 20 s)"
 msgid "Download Jupyter notebook (.ipynb)"
 msgstr "Descargar cuaderno Jupyter (.ipynb)"
 
-#: lib/net_lab_web/live/code_lab_live.ex:292
+#: lib/net_lab_web/live/code_lab_live.ex:296
 #, elixir-autogen, elixir-format
 msgid "Download notebook (.ipynb)"
 msgstr "Descargar cuaderno (.ipynb)"
@@ -1994,7 +1994,7 @@ msgstr "Borrador guardado en el navegador"
 msgid "Execution stopped by user. Python worker restarted."
 msgstr "Ejecución detenida por el usuario. Worker de Python reiniciado."
 
-#: lib/net_lab_web/live/code_lab_live.ex:396
+#: lib/net_lab_web/live/code_lab_live.ex:400
 #, elixir-autogen, elixir-format
 msgid "Expected output of the unmodified example"
 msgstr "Salida esperada del ejemplo sin modificar"
@@ -2006,7 +2006,7 @@ msgstr "Salida esperada del ejemplo sin modificar"
 msgid "Implement"
 msgstr "Implementar"
 
-#: lib/net_lab_web/live/code_lab_live.ex:677
+#: lib/net_lab_web/live/code_lab_live.ex:691
 #, elixir-autogen, elixir-format
 msgid "Load into editor"
 msgstr "Cargar en el editor"
@@ -2016,7 +2016,7 @@ msgstr "Cargar en el editor"
 msgid "Loading Pyodide from CDN (first visit)…"
 msgstr "Cargando Pyodide desde CDN (primera visita)…"
 
-#: lib/net_lab_web/live/code_lab_live.ex:203
+#: lib/net_lab_web/live/code_lab_live.ex:207
 #, elixir-autogen, elixir-format
 msgid "Loading Pyodide took too long. Check your connection and try again."
 msgstr "La carga de Pyodide tardó demasiado. Comprueba tu conexión e inténtalo de nuevo."
@@ -2068,13 +2068,13 @@ msgstr "Ejercicios opcionales de Python en el navegador con ejemplos resueltos, 
 
 #: lib/net_lab_web/live/code_lab_hub_live.ex:253
 #: lib/net_lab_web/live/code_lab_hub_live.ex:301
-#: lib/net_lab_web/live/code_lab_live.ex:329
+#: lib/net_lab_web/live/code_lab_live.ex:333
 #: lib/net_lab_web/live/topic_live.ex:1789
 #, elixir-autogen, elixir-format
 msgid "Passed"
 msgstr "Superado"
 
-#: lib/net_lab_web/live/code_lab_live.ex:654
+#: lib/net_lab_web/live/code_lab_live.ex:668
 #, elixir-autogen, elixir-format
 msgid "Press Run (Ctrl+Enter) to execute your script, or Run tests (Ctrl+Shift+Enter) to verify against tests.py."
 msgstr "Pulsa Ejecutar (Ctrl+Enter) para correr tu código, o Ejecutar pruebas (Ctrl+Shift+Enter) para comprobarlo con tests.py."
@@ -2084,17 +2084,17 @@ msgstr "Pulsa Ejecutar (Ctrl+Enter) para correr tu código, o Ejecutar pruebas (
 msgid "Python Code Lab for this topic"
 msgstr "Laboratorio de código en Python para este tema"
 
-#: lib/net_lab_web/live/code_lab_live.ex:376
+#: lib/net_lab_web/live/code_lab_live.ex:380
 #, elixir-autogen, elixir-format
 msgid "Read the explanation, then run or modify the example"
 msgstr "Lee la explicación y luego ejecuta o modifica el ejemplo"
 
-#: lib/net_lab_web/live/code_lab_live.ex:669
+#: lib/net_lab_web/live/code_lab_live.ex:683
 #, elixir-autogen, elixir-format
 msgid "Reference solution (solution.py)"
 msgstr "Solución de referencia (solution.py)"
 
-#: lib/net_lab_web/live/code_lab_live.ex:568
+#: lib/net_lab_web/live/code_lab_live.ex:582
 #, elixir-autogen, elixir-format
 msgid "Reset to starter"
 msgstr "Restaurar inicial"
@@ -2104,22 +2104,22 @@ msgstr "Restaurar inicial"
 msgid "Reset to starter code"
 msgstr "Restaurado al código inicial"
 
-#: lib/net_lab_web/live/code_lab_live.ex:590
+#: lib/net_lab_web/live/code_lab_live.ex:604
 #, elixir-autogen, elixir-format
 msgid "Reveal the reference solution? Viewing the solution is recorded in your progress."
 msgstr "¿Mostrar la solución de referencia? Consultar la solución queda registrado en tu progreso."
 
-#: lib/net_lab_web/live/code_lab_live.ex:537
+#: lib/net_lab_web/live/code_lab_live.ex:551
 #, elixir-autogen, elixir-format
 msgid "Run"
 msgstr "Ejecutar"
 
-#: lib/net_lab_web/live/code_lab_live.ex:417
+#: lib/net_lab_web/live/code_lab_live.ex:421
 #, elixir-autogen, elixir-format
 msgid "Run example"
 msgstr "Ejecutar ejemplo"
 
-#: lib/net_lab_web/live/code_lab_live.ex:548
+#: lib/net_lab_web/live/code_lab_live.ex:562
 #, elixir-autogen, elixir-format
 msgid "Run tests"
 msgstr "Ejecutar pruebas"
@@ -2134,7 +2134,7 @@ msgstr "Ejecutando Python…"
 msgid "Running test suite…"
 msgstr "Ejecutando pruebas…"
 
-#: lib/net_lab_web/live/code_lab_live.ex:524
+#: lib/net_lab_web/live/code_lab_live.ex:538
 #, elixir-autogen, elixir-format
 msgid "Saved automatically in localStorage"
 msgstr "Guardado automático en localStorage"
@@ -2146,7 +2146,7 @@ msgstr "Guardado automático en localStorage"
 msgid "Scale & compare"
 msgstr "Escalar y comparar"
 
-#: lib/net_lab_web/live/code_lab_live.ex:578
+#: lib/net_lab_web/live/code_lab_live.ex:592
 #, elixir-autogen, elixir-format
 msgid "Show solution"
 msgstr "Ver solución"
@@ -2161,7 +2161,8 @@ msgstr "Solución consultada"
 msgid "Starting Python runtime…"
 msgstr "Iniciando entorno Python…"
 
-#: lib/net_lab_web/live/code_lab_live.ex:559
+#: lib/net_lab_web/live/code_lab_live.ex:431
+#: lib/net_lab_web/live/code_lab_live.ex:573
 #, elixir-autogen, elixir-format
 msgid "Stop"
 msgstr "Detener"
@@ -2171,12 +2172,12 @@ msgstr "Detener"
 msgid "Tests failed"
 msgstr "Pruebas fallidas"
 
-#: lib/net_lab_web/live/code_lab_live.ex:706
+#: lib/net_lab_web/live/code_lab_live.ex:720
 #, elixir-autogen, elixir-format
 msgid "The downloadable Jupyter notebook for this exercise also includes an optional Gurobi (gurobipy) cell for running locally."
 msgstr "El cuaderno Jupyter descargable de este ejercicio también incluye una celda opcional con Gurobi (gurobipy) para ejecutarlo en local."
 
-#: lib/net_lab_web/live/code_lab_live.ex:205
+#: lib/net_lab_web/live/code_lab_live.ex:209
 #, elixir-autogen, elixir-format
 msgid "Time limit exceeded (20 s). Execution was stopped and the Python worker was restarted."
 msgstr "Tiempo límite superado (20 s). La ejecución se detuvo y el worker de Python fue reiniciado."
@@ -2193,7 +2194,27 @@ msgstr "Usar librería"
 msgid "Worker restarted"
 msgstr "Worker reiniciado"
 
-#: lib/net_lab_web/live/code_lab_live.ex:601
+#: lib/net_lab_web/live/code_lab_live.ex:615
 #, elixir-autogen, elixir-format
 msgid "Yes, show solution"
 msgstr "Sí, mostrar solución"
+
+#: lib/net_lab_web/live/code_lab_live.ex:203
+#, elixir-autogen, elixir-format
+msgid "Matplotlib figure"
+msgstr "Figura de Matplotlib"
+
+#: lib/net_lab_web/live/code_lab_live.ex:202
+#, elixir-autogen, elixir-format
+msgid "Python worker error"
+msgstr "Error en el worker de Python"
+
+#: lib/net_lab_web/live/code_lab_live.ex:205
+#, elixir-autogen, elixir-format
+msgid "Task Python editor"
+msgstr "Editor de Python de la tarea"
+
+#: lib/net_lab_web/live/code_lab_live.ex:204
+#, elixir-autogen, elixir-format
+msgid "Worked example Python editor"
+msgstr "Editor de Python del ejemplo resuelto"

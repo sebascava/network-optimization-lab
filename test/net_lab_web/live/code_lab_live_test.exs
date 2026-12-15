@@ -62,8 +62,12 @@ defmodule NetLabWeb.CodeLabLiveTest do
 
       assert has_element?(view, "#code-lab-goal")
       assert has_element?(view, "#code-lab-worked-example")
+      assert has_element?(view, "#btn-example-stop[data-code-lab-stop-btn]")
       assert has_element?(view, "#code-lab-task")
       assert has_element?(view, "#code-lab-explore")
+      assert html =~ "Worked example Python editor"
+      assert html =~ "Task Python editor"
+      assert html =~ "Matplotlib figure"
 
       assert has_element?(
                view,
@@ -138,6 +142,9 @@ defmodule NetLabWeb.CodeLabLiveTest do
         live(conn, ~p"/code-lab/shortest-paths/dijkstra-from-scratch?lang=es")
 
       assert html_es =~ "El algoritmo de Dijkstra desde cero"
+      assert html_es =~ "Editor de Python del ejemplo resuelto"
+      assert html_es =~ "Editor de Python de la tarea"
+      assert html_es =~ "Figura de Matplotlib"
 
       assert has_element?(
                view_es,

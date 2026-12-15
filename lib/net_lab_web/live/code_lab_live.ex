@@ -199,6 +199,10 @@ defmodule NetLabWeb.CodeLabLive do
         draft_saved: gettext("Draft saved in browser"),
         draft_reset: gettext("Reset to starter code"),
         stopped_by_user: gettext("Execution stopped by user. Python worker restarted."),
+        worker_error: gettext("Python worker error"),
+        figure_alt: gettext("Matplotlib figure"),
+        example_editor_label: gettext("Worked example Python editor"),
+        task_editor_label: gettext("Task Python editor"),
         load_timeout:
           gettext("Loading Pyodide took too long. Check your connection and try again."),
         timeout_message:
@@ -415,6 +419,16 @@ defmodule NetLabWeb.CodeLabLive do
                   >
                     <.icon name="hero-play-micro" class="size-3.5" />
                     <span>{gettext("Run example")}</span>
+                  </button>
+                  <button
+                    id="btn-example-stop"
+                    type="button"
+                    data-code-lab-action="stop"
+                    data-code-lab-stop-btn
+                    class="hidden inline-flex items-center gap-1.5 rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white shadow-2xs transition hover:bg-rose-700"
+                  >
+                    <.icon name="hero-stop-micro" class="size-3.5" />
+                    <span>{gettext("Stop")}</span>
                   </button>
                   <button
                     id="btn-reset-example"

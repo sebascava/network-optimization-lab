@@ -17,11 +17,56 @@ const PYODIDE_VERSION = "0.27.5"
 const PYODIDE_INDEX_URL = `https://cdn.jsdelivr.net/pyodide/v${PYODIDE_VERSION}/full/`
 const ALLOWED_PACKAGES = new Set(["networkx", "numpy", "scipy", "matplotlib"])
 
-// Preserve native network constructors exclusively for Pyodide runtime/package loading.
+// Preserve native network constructors exclusively for Pyodide runtime/package loading,
+// and block all network globals by default so user Python code (including deferred callbacks)
+// cannot access the network outside Pyodide runtime/package loading.
 const nativeFetch = typeof self.fetch === "function" ? self.fetch.bind(self) : null
 const nativeXHR = typeof self.XMLHttpRequest === "function" ? self.XMLHttpRequest : null
 const nativeWebSocket = typeof self.WebSocket === "function" ? self.WebSocket : null
 const nativeEventSource = typeof self.EventSource === "function" ? self.EventSource : null
+const nativeImportScripts =
+  typeof self.importScripts === "function" ? self.importScripts.bind(self) : null
+
+const blockedNetworkError = () =>
+  new Error("Network access is disabled inside the Code Lab sandbox.")
+
+const blockedFetch = () => Promise.reject(blockedNetworkError())
+function BlockedXHR() {
+  throw blockedNetworkError()
+}
+function BlockedWS() {
+  throw blockedNetworkError()
+}
+function BlockedES() {
+  throw blockedNetworkError()
+}
+const blockedImportScripts = () => {
+  throw blockedNetworkError()
+}
+
+function blockNetwork() {
+  self.fetch = blockedFetch
+  self.XMLHttpRequest = BlockedXHR
+  self.WebSocket = BlockedWS
+  self.EventSource = BlockedES
+  if (nativeImportScripts) self.importScripts = blockedImportScripts
+}
+
+async function withNetworkAllowed(fn) {
+  if (nativeFetch) self.fetch = nativeFetch
+  if (nativeXHR) self.XMLHttpRequest = nativeXHR
+  if (nativeWebSocket) self.WebSocket = nativeWebSocket
+  if (nativeEventSource) self.EventSource = nativeEventSource
+  if (nativeImportScripts) self.importScripts = nativeImportScripts
+
+  try {
+    return await fn()
+  } finally {
+    blockNetwork()
+  }
+}
+
+blockNetwork()
 
 let pyodideInstance = null
 let pyodideLoadingPromise = null
@@ -35,7 +80,7 @@ async function ensurePyodide() {
   if (pyodideInstance) return pyodideInstance
   if (pyodideLoadingPromise) return pyodideLoadingPromise
 
-  pyodideLoadingPromise = (async () => {
+  pyodideLoadingPromise = withNetworkAllowed(async () => {
     postStatus("loading_runtime", PYODIDE_VERSION)
     if (typeof self.loadPyodide !== "function") {
       self.importScripts(`${PYODIDE_INDEX_URL}pyodide.js`)
@@ -44,7 +89,7 @@ async function ensurePyodide() {
     pyodideInstance = py
     postStatus("runtime_ready", PYODIDE_VERSION)
     return py
-  })().catch((err) => {
+  }).catch((err) => {
     pyodideLoadingPromise = null
     throw err
   })
@@ -81,35 +126,11 @@ async function ensurePackages(pyodide, requested, code) {
   if (toLoad.length === 0) return
 
   postStatus("loading_packages", toLoad.join(", "))
-  await pyodide.loadPackage(toLoad)
+  await withNetworkAllowed(async () => {
+    await pyodide.loadPackage(toLoad)
+  })
   for (const pkg of toLoad) {
     loadedPackages.add(pkg)
-  }
-}
-
-async function withNetworkBlocked(fn) {
-  const blockedError = () => {
-    throw new Error("Network access is disabled inside the Code Lab sandbox.")
-  }
-
-  self.fetch = () => Promise.reject(new Error("Network access is disabled inside the Code Lab sandbox."))
-  self.XMLHttpRequest = function BlockedXHR() {
-    blockedError()
-  }
-  self.WebSocket = function BlockedWS() {
-    blockedError()
-  }
-  self.EventSource = function BlockedES() {
-    blockedError()
-  }
-
-  try {
-    return await fn()
-  } finally {
-    if (nativeFetch) self.fetch = nativeFetch
-    if (nativeXHR) self.XMLHttpRequest = nativeXHR
-    if (nativeWebSocket) self.WebSocket = nativeWebSocket
-    if (nativeEventSource) self.EventSource = nativeEventSource
   }
 }
 
@@ -121,21 +142,27 @@ import json
 import sys
 import time
 import traceback
+import warnings
+
+sys.dont_write_bytecode = True
 
 def _nol_collect_figures():
     figs = []
     if "matplotlib.pyplot" in sys.modules:
         plt = sys.modules["matplotlib.pyplot"]
-        for num in list(plt.get_fignums()):
-            fig = plt.figure(num)
-            buf = io.BytesIO()
-            fig.savefig(buf, format="png", dpi=130, bbox_inches="tight")
-            buf.seek(0)
-            figs.append("data:image/png;base64," + base64.b64encode(buf.read()).decode("ascii"))
-        plt.close("all")
+        try:
+            for num in list(plt.get_fignums()):
+                fig = plt.figure(num)
+                buf = io.BytesIO()
+                fig.savefig(buf, format="png", dpi=130, bbox_inches="tight")
+                buf.seek(0)
+                figs.append("data:image/png;base64," + base64.b64encode(buf.read()).decode("ascii"))
+        finally:
+            plt.close("all")
     return figs
 
 def _nol_configure_matplotlib():
+    warnings.filterwarnings("ignore", message="FigureCanvasAgg is non-interactive")
     if "matplotlib" in sys.modules:
         try:
             sys.modules["matplotlib"].use("Agg", force=True)
@@ -279,14 +306,14 @@ self.onmessage = async (event) => {
       await ensureHarness(pyodide)
       postStatus("running", msg.target || "editor")
 
-      const jsonStr = await withNetworkBlocked(async () => {
-        pyodide.globals.set("_nol_src", source)
-        try {
-          return pyodide.runPython("_nol_run_code(_nol_src)")
-        } finally {
-          pyodide.globals.delete("_nol_src")
-        }
-      })
+      blockNetwork()
+      pyodide.globals.set("_nol_src", source)
+      let jsonStr
+      try {
+        jsonStr = pyodide.runPython("_nol_run_code(_nol_src)")
+      } finally {
+        pyodide.globals.delete("_nol_src")
+      }
 
       const parsed = JSON.parse(jsonStr)
       self.postMessage({
@@ -307,11 +334,10 @@ self.onmessage = async (event) => {
       await ensureHarness(pyodide)
       postStatus("testing", "")
 
-      const jsonStr = await withNetworkBlocked(async () => {
-        pyodide.FS.writeFile("/home/pyodide/submission.py", source, {encoding: "utf8"})
-        pyodide.FS.writeFile("/home/pyodide/tests.py", testsCode, {encoding: "utf8"})
-        return pyodide.runPython("_nol_run_tests()")
-      })
+      blockNetwork()
+      pyodide.FS.writeFile("/home/pyodide/submission.py", source, {encoding: "utf8"})
+      pyodide.FS.writeFile("/home/pyodide/tests.py", testsCode, {encoding: "utf8"})
+      const jsonStr = pyodide.runPython("_nol_run_tests()")
 
       const parsed = JSON.parse(jsonStr)
       self.postMessage({
