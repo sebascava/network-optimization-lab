@@ -65,7 +65,9 @@ RUN mix tailwind.install --if-missing \
 COPY config/runtime.exs config/
 
 COPY rel rel
-RUN mix release
+RUN sed -i 's/\r$//' rel/overlays/bin/server \
+  && chmod +x rel/overlays/bin/server \
+  && mix release
 
 # Start a minimal runtime stage containing only the compiled release
 FROM ${RUNNER_IMAGE} AS final
