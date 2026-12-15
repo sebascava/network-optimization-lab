@@ -81,8 +81,8 @@ browser (`localStorage`) and can be exported or imported as JSON at any time.
 - **Elixir & Erlang/OTP**: see [`.tool-versions`](.tool-versions) (`elixir 1.17.3-otp-26`,
   `erlang 26.2.5.21`)
 - **Node.js & npm**: required by `mix assets.setup` to install KaTeX and CodeMirror 6
-- **Python 3** with `pyyaml` and `nbformat` (optional `jsonschema`, `networkx`, `scipy` for
-  running validation and Code Lab tests locally)
+- **Python 3** with `pyyaml` and `nbformat` (or install all validation/Code Lab test dependencies via
+  `pip install -r scripts/requirements.txt`)
 
 ### Start the development server
 
