@@ -13,6 +13,7 @@ defmodule NetLabWeb.Layouts do
   attr :flash, :map, required: true, doc: "the map of flash messages"
   attr :locale, :string, default: "en", doc: "active UI and content locale"
   attr :current_path, :string, default: "/", doc: "current request path for language switching"
+  attr :progress_notice, :any, default: nil, doc: "migration or corruption reset banner state"
 
   attr :current_scope, :map,
     default: nil,
@@ -67,6 +68,20 @@ defmodule NetLabWeb.Layouts do
               >
                 {gettext("Practice")}
               </.link>
+              <.link
+                id="nav-flashcards"
+                navigate={~p"/flashcards?lang=#{@locale}"}
+                class="rounded-md px-2.5 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 hover:text-teal-800 sm:text-sm dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-teal-300"
+              >
+                {gettext("Flashcards")}
+              </.link>
+              <.link
+                id="nav-progress"
+                navigate={~p"/progress?lang=#{@locale}"}
+                class="rounded-md px-2.5 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 hover:text-teal-800 sm:text-sm dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-teal-300"
+              >
+                {gettext("Progress")}
+              </.link>
             </nav>
             <.lang_switch locale={@locale} current_path={@current_path} />
             <.theme_toggle />
@@ -74,9 +89,14 @@ defmodule NetLabWeb.Layouts do
         </div>
       </header>
 
+      <div id="nol-progress-sync" phx-hook="Progress" class="hidden" aria-hidden="true"></div>
+
       <main class="flex-1 px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
-        <div class="mx-auto max-w-5xl">
-          {render_slot(@inner_block)}
+        <div class="mx-auto max-w-5xl space-y-6">
+          <.progress_notice_banner :if={@progress_notice} notice={@progress_notice} />
+          <div>
+            {render_slot(@inner_block)}
+          </div>
         </div>
       </main>
 
@@ -87,6 +107,75 @@ defmodule NetLabWeb.Layouts do
       </footer>
 
       <.flash_group flash={@flash} />
+    </div>
+    """
+  end
+
+  attr :notice, :map, required: true
+
+  defp progress_notice_banner(assigns) do
+    ~H"""
+    <div
+      id="progress-notice-banner"
+      role="status"
+      aria-live="polite"
+      class={[
+        "flex items-start justify-between gap-4 rounded-xl border border-l-4 p-4 shadow-2xs",
+        if(@notice.kind == :corrupt_reset,
+          do:
+            "border-amber-300/80 border-l-amber-600 bg-amber-50/90 text-amber-950 dark:border-amber-800/70 dark:border-l-amber-500 dark:bg-amber-950/45 dark:text-amber-100",
+          else:
+            "border-indigo-200 border-l-indigo-600 bg-indigo-50/80 text-indigo-950 dark:border-indigo-800/70 dark:border-l-indigo-400 dark:bg-indigo-950/45 dark:text-indigo-100"
+        )
+      ]}
+    >
+      <div class="flex items-start gap-3">
+        <.icon
+          name={
+            if(@notice.kind == :corrupt_reset,
+              do: "hero-exclamation-triangle-mini",
+              else: "hero-arrow-path-mini"
+            )
+          }
+          class={[
+            "mt-0.5 size-5 shrink-0",
+            if(@notice.kind == :corrupt_reset,
+              do: "text-amber-700 dark:text-amber-400",
+              else: "text-indigo-700 dark:text-indigo-400"
+            )
+          ]}
+        />
+        <div class="space-y-1 text-xs sm:text-sm">
+          <p :if={@notice.kind == :corrupt_reset} class="font-semibold">
+            {gettext("Stored progress data was corrupted and has been reset to a clean document.")}
+          </p>
+          <p
+            :if={@notice.kind == :corrupt_reset && @notice.backup_key}
+            class="text-amber-900/90 dark:text-amber-200/90"
+          >
+            {gettext("A backup copy of the raw data was saved in browser storage under key:")}
+            <code class="nol-mono ml-1 rounded bg-amber-100 px-1.5 py-0.5 text-xs font-semibold dark:bg-amber-900/70">
+              {@notice.backup_key}
+            </code>
+          </p>
+          <p :if={@notice.kind == :migrated} class="font-semibold">
+            {gettext(
+              "Your saved progress was migrated from version %{ver} to the latest format (v1).",
+              ver: @notice.from_version || 0
+            )}
+          </p>
+        </div>
+      </div>
+
+      <button
+        type="button"
+        id="dismiss-progress-notice"
+        phx-click="progress:dismiss_notice"
+        aria-label={gettext("Dismiss notification")}
+        class="rounded-lg p-1 text-current/70 transition hover:bg-black/5 hover:text-current focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 dark:hover:bg-white/10"
+      >
+        <.icon name="hero-x-mark-mini" class="size-4" />
+      </button>
     </div>
     """
   end

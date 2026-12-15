@@ -9,11 +9,12 @@ defmodule NetLabWeb.PracticeHubLive do
   """
   use NetLabWeb, :live_view
 
-  alias NetLab.Content
+  alias NetLab.{Content, Progress}
 
   @valid_levels ~w(all 1 2 3)
   @valid_types ~w(all formulation trace compute concept)
   @valid_statuses ~w(all new failed solved)
+  @valid_sorts ~w(course weak)
 
   @impl true
   def mount(_params, _session, socket) do
@@ -26,8 +27,13 @@ defmodule NetLabWeb.PracticeHubLive do
       |> assign(:topics, topics)
       |> assign(:topic_slugs, topic_slugs)
       |> assign(:catalog, catalog)
-      |> assign(:progress_map, %{})
-      |> assign(:filters, %{topic: "all", level: "all", type: "all", status: "all"})
+      |> assign(:filters, %{
+        topic: "all",
+        level: "all",
+        type: "all",
+        status: "all",
+        sort: "course"
+      })
       |> assign(:filtered_items, catalog)
 
     {:ok, socket}
@@ -39,10 +45,11 @@ defmodule NetLabWeb.PracticeHubLive do
       topic: validate_topic_filter(params["topic"], socket.assigns.topic_slugs),
       level: validate_enum(params["level"], @valid_levels, "all"),
       type: validate_enum(params["type"], @valid_types, "all"),
-      status: validate_enum(params["status"], @valid_statuses, "all")
+      status: validate_enum(params["status"], @valid_statuses, "all"),
+      sort: validate_enum(params["sort"], @valid_sorts, "course")
     }
 
-    filtered = apply_filters(socket.assigns.catalog, filters, socket.assigns.progress_map)
+    filtered = apply_filters(socket.assigns.catalog, filters, socket.assigns.progress)
 
     socket =
       socket
@@ -53,13 +60,21 @@ defmodule NetLabWeb.PracticeHubLive do
     {:noreply, socket}
   end
 
+  def on_progress_loaded(socket) do
+    filtered =
+      apply_filters(socket.assigns.catalog, socket.assigns.filters, socket.assigns.progress)
+
+    assign(socket, :filtered_items, filtered)
+  end
+
   @impl true
   def handle_event("filter_change", params, socket) do
     filters = %{
       topic: validate_topic_filter(params["topic"], socket.assigns.topic_slugs),
       level: validate_enum(params["level"], @valid_levels, "all"),
       type: validate_enum(params["type"], @valid_types, "all"),
-      status: validate_enum(params["status"], @valid_statuses, "all")
+      status: validate_enum(params["status"], @valid_statuses, "all"),
+      sort: validate_enum(params["sort"], @valid_sorts, socket.assigns.filters.sort)
     }
 
     query = build_filter_query(filters, socket.assigns.locale)
@@ -118,15 +133,22 @@ defmodule NetLabWeb.PracticeHubLive do
     end)
   end
 
-  defp apply_filters(catalog, filters, progress_map) do
-    Enum.filter(catalog, fn item ->
-      item_status = Map.get(progress_map, item.key, "new")
+  defp apply_filters(catalog, filters, progress_doc) do
+    filtered =
+      Enum.filter(catalog, fn item ->
+        info = Progress.item_status(progress_doc, item)
 
-      (filters.topic == "all" or item.topic_slug == filters.topic) and
-        (filters.level == "all" or item.level_str == filters.level) and
-        (filters.type == "all" or item.type_str == filters.type) and
-        (filters.status == "all" or item_status == filters.status)
-    end)
+        (filters.topic == "all" or item.topic_slug == filters.topic) and
+          (filters.level == "all" or item.level_str == filters.level) and
+          (filters.type == "all" or item.type_str == filters.type) and
+          (filters.status == "all" or info.status == filters.status)
+      end)
+
+    if filters.sort == "weak" do
+      Progress.sort_weak_spots_first(filtered, progress_doc)
+    else
+      filtered
+    end
   end
 
   defp validate_topic_filter(slug, valid_set) when is_binary(slug) do
@@ -147,14 +169,18 @@ defmodule NetLabWeb.PracticeHubLive do
     |> maybe_put_q("level", filters.level)
     |> maybe_put_q("type", filters.type)
     |> maybe_put_q("status", filters.status)
+    |> maybe_put_sort(filters.sort)
   end
 
   defp maybe_put_q(acc, _k, "all"), do: acc
   defp maybe_put_q(acc, k, v), do: acc ++ [{k, v}]
 
+  defp maybe_put_sort(acc, "course"), do: acc
+  defp maybe_put_sort(acc, v), do: acc ++ [{"sort", v}]
+
   defp any_active_filter?(filters) do
     filters.topic != "all" or filters.level != "all" or filters.type != "all" or
-      filters.status != "all"
+      filters.status != "all" or filters.sort != "course"
   end
 
   defp item_href(%{kind: :static} = item, locale) do
@@ -182,7 +208,12 @@ defmodule NetLabWeb.PracticeHubLive do
       )
 
     ~H"""
-    <Layouts.app flash={@flash} locale={@locale} current_path={@current_path}>
+    <Layouts.app
+      flash={@flash}
+      locale={@locale}
+      current_path={@current_path}
+      progress_notice={@progress_notice}
+    >
       <div id="practice-hub-screen" class="space-y-8">
         <!-- Header & Filters Card -->
         <section class="space-y-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-2xs sm:p-8 dark:border-slate-800 dark:bg-slate-900">
@@ -207,7 +238,7 @@ defmodule NetLabWeb.PracticeHubLive do
           <form
             id="practice-hub-filters"
             phx-change="filter_change"
-            class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4"
+            class="grid gap-3 sm:grid-cols-2 lg:grid-cols-5"
           >
             <div>
               <label
@@ -315,6 +346,27 @@ defmodule NetLabWeb.PracticeHubLive do
                 </option>
               </select>
             </div>
+
+            <div>
+              <label
+                for="filter-sort"
+                class="mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-400"
+              >
+                {gettext("Order")}
+              </label>
+              <select
+                id="filter-sort"
+                name="sort"
+                class="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-2xs focus:border-teal-600 focus:ring-2 focus:ring-teal-600/20 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+              >
+                <option value="course" selected={@filters.sort == "course"}>
+                  {gettext("Course order")}
+                </option>
+                <option value="weak" selected={@filters.sort == "weak"}>
+                  {gettext("Weak spots first")}
+                </option>
+              </select>
+            </div>
           </form>
 
           <div :if={@has_filter?} class="flex items-center justify-end">
@@ -341,6 +393,7 @@ defmodule NetLabWeb.PracticeHubLive do
         <% else %>
           <div class="grid gap-3.5 sm:grid-cols-2">
             <%= for item <- @filtered_items do %>
+              <% status_info = Progress.item_status(@progress, item) %>
               <.link
                 id={"hub-item-#{item.topic_slug}-#{item.id}"}
                 navigate={item_href(item, @locale)}
@@ -351,13 +404,32 @@ defmodule NetLabWeb.PracticeHubLive do
                     <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">
                       {item.topic_order}. <.localized field={item.topic_title} locale={@locale} />
                     </span>
-                    <span
-                      :if={item.kind == :generated}
-                      class="inline-flex items-center gap-1 rounded-full bg-teal-50 px-2 py-0.5 text-[11px] font-bold text-teal-800 ring-1 ring-teal-600/20 ring-inset dark:bg-teal-950 dark:text-teal-300 dark:ring-teal-400/30"
-                    >
-                      <.icon name="hero-sparkles-micro" class="size-3" />
-                      <span>{gettext("Generator")}</span>
-                    </span>
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      <span
+                        :if={status_info.status == "solved"}
+                        class="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-800 ring-1 ring-emerald-600/20 ring-inset dark:bg-emerald-950/70 dark:text-emerald-300"
+                      >
+                        <.icon name="hero-check-circle-micro" class="size-3" />
+                        <span>{gettext("Solved")}</span>
+                      </span>
+                      <span
+                        :if={status_info.status == "failed"}
+                        class="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-800 ring-1 ring-amber-600/20 ring-inset dark:bg-amber-950/70 dark:text-amber-300"
+                      >
+                        <span>
+                          {gettext("Needs review · %{pct}%",
+                            pct: round((status_info.score || 0.0) * 100)
+                          )}
+                        </span>
+                      </span>
+                      <span
+                        :if={item.kind == :generated}
+                        class="inline-flex items-center gap-1 rounded-full bg-teal-50 px-2 py-0.5 text-[11px] font-bold text-teal-800 ring-1 ring-teal-600/20 ring-inset dark:bg-teal-950 dark:text-teal-300 dark:ring-teal-400/30"
+                      >
+                        <.icon name="hero-sparkles-micro" class="size-3" />
+                        <span>{gettext("Generator")}</span>
+                      </span>
+                    </div>
                   </div>
 
                   <h2 class="text-base font-semibold text-slate-900 group-hover:text-teal-700 dark:text-slate-100 dark:group-hover:text-teal-300">

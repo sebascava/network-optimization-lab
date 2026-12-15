@@ -11,28 +11,28 @@ msgstr ""
 "Language: en\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: lib/net_lab_web/live/home_live.ex:142
+#: lib/net_lab_web/live/home_live.ex:290
 #, elixir-autogen, elixir-format
 msgid "%{count} exercise"
 msgid_plural "%{count} exercises"
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/net_lab_web/live/home_live.ex:158
+#: lib/net_lab_web/live/home_live.ex:306
 #, elixir-autogen, elixir-format
 msgid "%{count} flashcard"
 msgid_plural "%{count} flashcards"
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/net_lab_web/live/home_live.ex:150
+#: lib/net_lab_web/live/home_live.ex:298
 #, elixir-autogen, elixir-format
 msgid "%{count} notation item"
 msgid_plural "%{count} notation items"
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/net_lab_web/live/home_live.ex:83
+#: lib/net_lab_web/live/home_live.ex:208
 #, elixir-autogen, elixir-format
 msgid "%{ready} of %{total} ready"
 msgstr ""
@@ -42,13 +42,13 @@ msgstr ""
 msgid "Actions"
 msgstr ""
 
-#: lib/net_lab_web/components/layouts.ex:117
-#: lib/net_lab_web/components/layouts.ex:132
+#: lib/net_lab_web/components/layouts.ex:206
+#: lib/net_lab_web/components/layouts.ex:221
 #, elixir-autogen, elixir-format
 msgid "Attempting to reconnect"
 msgstr ""
 
-#: lib/net_lab_web/components/layouts.ex:146
+#: lib/net_lab_web/components/layouts.ex:235
 #, elixir-autogen, elixir-format
 msgid "Color theme"
 msgstr ""
@@ -58,12 +58,12 @@ msgstr ""
 msgid "Coming soon"
 msgstr ""
 
-#: lib/net_lab_web/components/layouts.ex:171
+#: lib/net_lab_web/components/layouts.ex:260
 #, elixir-autogen, elixir-format
 msgid "Dark theme"
 msgstr ""
 
-#: lib/net_lab_web/live/home_live.ex:37
+#: lib/net_lab_web/live/home_live.ex:63
 #, elixir-autogen, elixir-format
 msgid "Interactive Practice"
 msgstr ""
@@ -73,27 +73,27 @@ msgstr ""
 msgid "Language selector"
 msgstr ""
 
-#: lib/net_lab_web/components/layouts.ex:161
+#: lib/net_lab_web/components/layouts.ex:250
 #, elixir-autogen, elixir-format
 msgid "Light theme"
 msgstr ""
 
-#: lib/net_lab_web/live/home_live.ex:40
+#: lib/net_lab_web/live/home_live.ex:66
 #, elixir-autogen, elixir-format
 msgid "Network Optimization & Transportation Models"
 msgstr ""
 
-#: lib/net_lab_web/components/layouts.ex:51
+#: lib/net_lab_web/components/layouts.ex:52
 #, elixir-autogen, elixir-format
 msgid "Network Optimization Lab"
 msgstr ""
 
-#: lib/net_lab_web/components/layouts.ex:85
+#: lib/net_lab_web/components/layouts.ex:105
 #, elixir-autogen, elixir-format
 msgid "Practice lab for network optimization and transportation models."
 msgstr ""
 
-#: lib/net_lab_web/live/home_live.ex:43
+#: lib/net_lab_web/live/home_live.ex:69
 #, elixir-autogen, elixir-format
 msgid "Practise model formulations, step-by-step algorithm traces, notation drills, and browser-based Python exercises."
 msgstr ""
@@ -108,12 +108,12 @@ msgstr ""
 msgid "Shown in English (Spanish translation pending)"
 msgstr ""
 
-#: lib/net_lab_web/components/layouts.ex:124
+#: lib/net_lab_web/components/layouts.ex:213
 #, elixir-autogen, elixir-format
 msgid "Something went wrong!"
 msgstr ""
 
-#: lib/net_lab_web/live/home_live.ex:65
+#: lib/net_lab_web/live/home_live.ex:91
 #, elixir-autogen, elixir-format
 msgid "Standard network model notation"
 msgstr ""
@@ -128,19 +128,19 @@ msgstr ""
 msgid "Switch to Spanish"
 msgstr ""
 
-#: lib/net_lab_web/components/layouts.ex:151
+#: lib/net_lab_web/components/layouts.ex:240
 #, elixir-autogen, elixir-format
 msgid "System theme"
 msgstr ""
 
-#: lib/net_lab_web/components/layouts.ex:61
-#: lib/net_lab_web/live/home_live.ex:25
-#: lib/net_lab_web/live/home_live.ex:80
+#: lib/net_lab_web/components/layouts.ex:62
+#: lib/net_lab_web/live/home_live.ex:30
+#: lib/net_lab_web/live/home_live.ex:205
 #, elixir-autogen, elixir-format
 msgid "Topics"
 msgstr ""
 
-#: lib/net_lab_web/components/layouts.ex:109
+#: lib/net_lab_web/components/layouts.ex:198
 #, elixir-autogen, elixir-format
 msgid "We can't find the internet"
 msgstr ""
@@ -150,7 +150,7 @@ msgstr ""
 msgid "close"
 msgstr ""
 
-#: lib/net_lab_web/live/topic_live.ex:574
+#: lib/net_lab_web/live/topic_live.ex:661
 #, elixir-autogen, elixir-format
 msgid "%{count} problem"
 msgid_plural "%{count} problems"
@@ -162,84 +162,85 @@ msgstr[1] ""
 msgid "%{min} min"
 msgstr ""
 
-#: lib/net_lab_web/live/topic_live.ex:461
+#: lib/net_lab_web/live/topic_live.ex:548
 #, elixir-autogen, elixir-format
 msgid "Adjacent topics"
 msgstr ""
 
-#: lib/net_lab_web/live/topic_live.ex:1629
+#: lib/net_lab_web/live/topic_live.ex:1794
 #, elixir-autogen, elixir-format
 msgid "Algorithms"
 msgstr ""
 
-#: lib/net_lab_web/live/topic_live.ex:1302
+#: lib/net_lab_web/live/topic_live.ex:1398
 #, elixir-autogen, elixir-format
 msgid "All cards"
 msgstr ""
 
-#: lib/net_lab_web/live/topic_live.ex:337
+#: lib/net_lab_web/live/topic_live.ex:423
 #, elixir-autogen, elixir-format
 msgid "All topics"
 msgstr ""
 
-#: lib/net_lab_web/live/topic_live.ex:1405
+#: lib/net_lab_web/live/flashcards_live.ex:555
+#: lib/net_lab_web/live/topic_live.ex:1532
 #, elixir-autogen, elixir-format
 msgid "Answer"
 msgstr ""
 
-#: lib/net_lab_web/live/topic_live.ex:964
+#: lib/net_lab_web/live/topic_live.ex:1051
 #, elixir-autogen, elixir-format
 msgid "Answer choices"
 msgstr ""
 
 #: lib/net_lab_web/components/lab_components.ex:146
-#: lib/net_lab_web/live/practice_hub_live.ex:251
+#: lib/net_lab_web/live/practice_hub_live.ex:282
 #, elixir-autogen, elixir-format
 msgid "Basic"
 msgstr ""
 
 #: lib/net_lab_web/components/lab_components.ex:148
-#: lib/net_lab_web/live/practice_hub_live.ex:257
+#: lib/net_lab_web/live/practice_hub_live.ex:288
 #, elixir-autogen, elixir-format
 msgid "Challenge"
 msgstr ""
 
-#: lib/net_lab_web/live/topic_live.ex:1010
+#: lib/net_lab_web/live/topic_live.ex:1097
 #, elixir-autogen, elixir-format
 msgid "Choose the matching option to check your answer."
 msgstr ""
 
-#: lib/net_lab_web/live/topic_live.ex:505
+#: lib/net_lab_web/live/topic_live.ex:592
 #, elixir-autogen, elixir-format
 msgid "Compact summary of definitions, formulas, and rules for written problems."
 msgstr ""
 
-#: lib/net_lab_web/live/topic_live.ex:820
+#: lib/net_lab_web/live/topic_live.ex:907
 #, elixir-autogen, elixir-format
 msgid "Complete the formulation"
 msgstr ""
 
-#: lib/net_lab_web/live/topic_live.ex:1053
+#: lib/net_lab_web/live/topic_live.ex:1140
 #, elixir-autogen, elixir-format
 msgid "Complete the formulation — select the missing constraint:"
 msgstr ""
 
-#: lib/net_lab_web/live/topic_live.ex:1047
+#: lib/net_lab_web/live/topic_live.ex:1134
 #, elixir-autogen, elixir-format
 msgid "Complete the formulation — select the missing objective:"
 msgstr ""
 
-#: lib/net_lab_web/live/topic_live.ex:1050
+#: lib/net_lab_web/live/topic_live.ex:1137
 #, elixir-autogen, elixir-format
 msgid "Complete the formulation — select the missing variable domain:"
 msgstr ""
 
-#: lib/net_lab_web/live/topic_live.ex:1303
+#: lib/net_lab_web/live/topic_live.ex:1400
 #, elixir-autogen, elixir-format
 msgid "Concepts"
 msgstr ""
 
-#: lib/net_lab_web/live/topic_live.ex:1014
+#: lib/net_lab_web/live/topic_live.ex:1101
 #, elixir-autogen, elixir-format
 msgid "Correct!"
 msgstr ""
@@ -249,242 +250,252 @@ msgstr ""
 msgid "Directed network with %{v} vertices and %{e} arcs"
 msgstr ""
 
-#: lib/net_lab_web/live/topic_live.ex:891
+#: lib/net_lab_web/live/topic_live.ex:978
 #, elixir-autogen, elixir-format
 msgid "Draws from this topic and earlier topics. Keys 1–4 select, N advances."
 msgstr ""
 
-#: lib/net_lab_web/live/topic_live.ex:907
+#: lib/net_lab_web/live/topic_live.ex:994
 #, elixir-autogen, elixir-format
 msgid "Drill type"
 msgstr ""
 
-#: lib/net_lab_web/live/topic_live.ex:1617
+#: lib/net_lab_web/live/topic_live.ex:1782
 #, elixir-autogen, elixir-format
 msgid "Essentials"
 msgstr ""
 
-#: lib/net_lab_web/live/topic_live.ex:708
+#: lib/net_lab_web/live/topic_live.ex:795
 #, elixir-autogen, elixir-format
 msgid "Exact step-by-step algorithms, stopping rules, and exam pitfalls."
 msgstr ""
 
 #: lib/net_lab_web/components/lab_components.ex:147
-#: lib/net_lab_web/live/practice_hub_live.ex:254
+#: lib/net_lab_web/live/practice_hub_live.ex:285
 #, elixir-autogen, elixir-format
 msgid "Exam level"
 msgstr ""
 
-#: lib/net_lab_web/live/topic_live.ex:848
+#: lib/net_lab_web/live/topic_live.ex:935
 #, elixir-autogen, elixir-format
 msgid "Example"
 msgstr ""
 
-#: lib/net_lab_web/live/topic_live.ex:571
+#: lib/net_lab_web/live/topic_live.ex:658
 #, elixir-autogen, elixir-format
 msgid "Exercises in this topic"
 msgstr ""
 
-#: lib/net_lab_web/live/topic_live.ex:1316
+#: lib/net_lab_web/live/topic_live.ex:1414
 #, elixir-autogen, elixir-format
 msgid "Flashcard deck filter"
 msgstr ""
 
-#: lib/net_lab_web/live/topic_live.ex:1653
+#: lib/net_lab_web/components/layouts.ex:76
+#: lib/net_lab_web/live/flashcards_live.ex:57
+#: lib/net_lab_web/live/flashcards_live.ex:333
+#: lib/net_lab_web/live/topic_live.ex:1818
 #, elixir-autogen, elixir-format
 msgid "Flashcards"
 msgstr ""
 
-#: lib/net_lab_web/live/topic_live.ex:846
+#: lib/net_lab_web/live/topic_live.ex:933
 #, elixir-autogen, elixir-format
 msgid "How to read"
 msgstr ""
 
-#: lib/net_lab_web/live/topic_live.ex:732
+#: lib/net_lab_web/live/topic_live.ex:819
 #, elixir-autogen, elixir-format
 msgid "Input:"
 msgstr ""
 
-#: lib/net_lab_web/live/topic_live.ex:847
+#: lib/net_lab_web/live/topic_live.ex:934
 #, elixir-autogen, elixir-format
 msgid "Meaning"
 msgstr ""
 
-#: lib/net_lab_web/live/topic_live.ex:1044
+#: lib/net_lab_web/live/topic_live.ex:1131
 #, elixir-autogen, elixir-format
 msgid "Meaning to symbol — pick the exact formula:"
 msgstr ""
 
-#: lib/net_lab_web/live/topic_live.ex:819
+#: lib/net_lab_web/live/topic_live.ex:906
 #, elixir-autogen, elixir-format
 msgid "Meaning → symbol"
 msgstr ""
 
-#: lib/net_lab_web/live/topic_live.ex:817
+#: lib/net_lab_web/live/topic_live.ex:904
 #, elixir-autogen, elixir-format
 msgid "Mixed"
 msgstr ""
 
-#: lib/net_lab_web/live/topic_live.ex:1463
+#: lib/net_lab_web/live/flashcards_live.ex:644
+#: lib/net_lab_web/live/topic_live.ex:1628
 #, elixir-autogen, elixir-format
 msgid "Next"
 msgstr ""
 
-#: lib/net_lab_web/live/topic_live.ex:1031
+#: lib/net_lab_web/live/topic_live.ex:1118
 #, elixir-autogen, elixir-format
 msgid "Next question"
 msgstr ""
 
-#: lib/net_lab_web/live/topic_live.ex:1195
+#: lib/net_lab_web/live/topic_live.ex:1282
 #, elixir-autogen, elixir-format
 msgid "Next step"
 msgstr ""
 
-#: lib/net_lab_web/live/topic_live.ex:1353
+#: lib/net_lab_web/live/topic_live.ex:1453
 #, elixir-autogen, elixir-format
 msgid "No flashcards in this deck."
 msgstr ""
 
-#: lib/net_lab_web/live/topic_live.ex:718
+#: lib/net_lab_web/live/topic_live.ex:805
 #, elixir-autogen, elixir-format
 msgid "No standalone algorithms are listed for this topic."
 msgstr ""
 
-#: lib/net_lab_web/live/topic_live.ex:1084
+#: lib/net_lab_web/live/topic_live.ex:1171
 #, elixir-autogen, elixir-format
 msgid "No worked examples are available for this topic yet."
 msgstr ""
 
-#: lib/net_lab_web/live/topic_live.ex:1018
+#: lib/net_lab_web/live/topic_live.ex:1105
 #, elixir-autogen, elixir-format
 msgid "Not quite — option %{num} is the exact notation."
 msgstr ""
 
-#: lib/net_lab_web/live/topic_live.ex:1304
-#: lib/net_lab_web/live/topic_live.ex:1371
-#: lib/net_lab_web/live/topic_live.ex:1635
+#: lib/net_lab_web/live/flashcards_live.ex:522
+#: lib/net_lab_web/live/topic_live.ex:1401
+#: lib/net_lab_web/live/topic_live.ex:1498
+#: lib/net_lab_web/live/topic_live.ex:1800
 #, elixir-autogen, elixir-format
 msgid "Notation"
 msgstr ""
 
-#: lib/net_lab_web/live/topic_live.ex:888
+#: lib/net_lab_web/live/topic_live.ex:975
 #, elixir-autogen, elixir-format
 msgid "Notation drills"
 msgstr ""
 
-#: lib/net_lab_web/live/topic_live.ex:834
+#: lib/net_lab_web/live/topic_live.ex:921
 #, elixir-autogen, elixir-format
 msgid "Notation reference"
 msgstr ""
 
-#: lib/net_lab_web/live/topic_live.ex:670
+#: lib/net_lab_web/live/topic_live.ex:757
 #, elixir-autogen, elixir-format
 msgid "On this page"
 msgstr ""
 
-#: lib/net_lab_web/live/topic_live.ex:785
+#: lib/net_lab_web/live/topic_live.ex:872
 #, elixir-autogen, elixir-format
 msgid "Pitfalls"
 msgstr ""
 
-#: lib/net_lab_web/live/topic_live.ex:1574
+#: lib/net_lab_web/live/topic_live.ex:1739
 #, elixir-autogen, elixir-format
 msgid "Practise this"
 msgstr ""
 
-#: lib/net_lab_web/live/topic_live.ex:361
+#: lib/net_lab_web/live/topic_live.ex:447
 #, elixir-autogen, elixir-format
 msgid "Prerequisites:"
 msgstr ""
 
-#: lib/net_lab_web/live/topic_live.ex:1185
-#: lib/net_lab_web/live/topic_live.ex:1441
+#: lib/net_lab_web/live/flashcards_live.ex:622
+#: lib/net_lab_web/live/topic_live.ex:1272
+#: lib/net_lab_web/live/topic_live.ex:1606
 #, elixir-autogen, elixir-format
 msgid "Previous"
 msgstr ""
 
-#: lib/net_lab_web/live/topic_live.ex:1371
+#: lib/net_lab_web/live/flashcards_live.ex:522
+#: lib/net_lab_web/live/topic_live.ex:1498
 #, elixir-autogen, elixir-format
 msgid "Prompt"
 msgstr ""
 
-#: lib/net_lab_web/live/topic_live.ex:1216
+#: lib/net_lab_web/live/topic_live.ex:1303
 #, elixir-autogen, elixir-format
 msgid "Reset"
 msgstr ""
 
-#: lib/net_lab_web/live/topic_live.ex:1277
+#: lib/net_lab_web/live/topic_live.ex:1364
 #, elixir-autogen, elixir-format
 msgid "Result"
 msgstr ""
 
-#: lib/net_lab_web/live/topic_live.ex:899
+#: lib/net_lab_web/live/topic_live.ex:986
 #, elixir-autogen, elixir-format
 msgid "Score: %{correct} / %{total}"
 msgstr ""
 
-#: lib/net_lab_web/live/topic_live.ex:1206
+#: lib/net_lab_web/live/topic_live.ex:1293
 #, elixir-autogen, elixir-format
 msgid "Show all"
 msgstr ""
 
-#: lib/net_lab_web/live/topic_live.ex:1453
+#: lib/net_lab_web/live/flashcards_live.ex:634
+#: lib/net_lab_web/live/topic_live.ex:1618
 #, elixir-autogen, elixir-format
 msgid "Show answer"
 msgstr ""
 
-#: lib/net_lab_web/live/topic_live.ex:1453
+#: lib/net_lab_web/live/flashcards_live.ex:634
+#: lib/net_lab_web/live/topic_live.ex:1618
 #, elixir-autogen, elixir-format
 msgid "Show prompt"
 msgstr ""
 
-#: lib/net_lab_web/live/topic_live.ex:1345
+#: lib/net_lab_web/live/flashcards_live.ex:505
+#: lib/net_lab_web/live/topic_live.ex:1443
 #, elixir-autogen, elixir-format
 msgid "Shuffle"
 msgstr ""
 
-#: lib/net_lab_web/live/topic_live.ex:705
+#: lib/net_lab_web/live/topic_live.ex:792
 #, elixir-autogen, elixir-format
 msgid "Solution procedures"
 msgstr ""
 
-#: lib/net_lab_web/live/topic_live.ex:1170
+#: lib/net_lab_web/live/topic_live.ex:1257
 #, elixir-autogen, elixir-format
 msgid "Step %{current} of %{total}"
 msgstr ""
 
-#: lib/net_lab_web/live/topic_live.ex:1253
+#: lib/net_lab_web/live/topic_live.ex:1340
 #, elixir-autogen, elixir-format
 msgid "Step %{n}"
 msgstr ""
 
-#: lib/net_lab_web/live/topic_live.ex:768
+#: lib/net_lab_web/live/topic_live.ex:855
 #, elixir-autogen, elixir-format
 msgid "Stopping condition"
 msgstr ""
 
-#: lib/net_lab_web/live/topic_live.ex:845
+#: lib/net_lab_web/live/topic_live.ex:932
 #, elixir-autogen, elixir-format
 msgid "Symbol"
 msgstr ""
 
-#: lib/net_lab_web/live/topic_live.ex:1041
+#: lib/net_lab_web/live/topic_live.ex:1128
 #, elixir-autogen, elixir-format
 msgid "Symbol to meaning — what does this notation represent?"
 msgstr ""
 
-#: lib/net_lab_web/live/topic_live.ex:818
+#: lib/net_lab_web/live/topic_live.ex:905
 #, elixir-autogen, elixir-format
 msgid "Symbol → meaning"
 msgstr ""
 
-#: lib/net_lab_web/live/topic_live.ex:837
+#: lib/net_lab_web/live/topic_live.ex:924
 #, elixir-autogen, elixir-format
 msgid "Symbols, how to read them aloud, exact meaning, and words-to-math examples."
 msgstr ""
 
-#: lib/net_lab_web/live/topic_live.ex:626
-#: lib/net_lab_web/live/topic_live.ex:666
+#: lib/net_lab_web/live/topic_live.ex:713
+#: lib/net_lab_web/live/topic_live.ex:753
 #, elixir-autogen, elixir-format
 msgid "Table of contents"
 msgstr ""
@@ -494,27 +505,27 @@ msgstr ""
 msgid "Text alternative (vertices and edges)"
 msgstr ""
 
-#: lib/net_lab_web/live/topic_live.ex:1623
+#: lib/net_lab_web/live/topic_live.ex:1788
 #, elixir-autogen, elixir-format
 msgid "Theory"
 msgstr ""
 
-#: lib/net_lab_web/live/topic_live.ex:650
+#: lib/net_lab_web/live/topic_live.ex:737
 #, elixir-autogen, elixir-format
 msgid "Theory & Formulations"
 msgstr ""
 
-#: lib/net_lab_web/live/topic_live.ex:341
+#: lib/net_lab_web/live/topic_live.ex:427
 #, elixir-autogen, elixir-format
 msgid "Topic %{order}"
 msgstr ""
 
-#: lib/net_lab_web/live/topic_live.ex:373
+#: lib/net_lab_web/live/topic_live.ex:459
 #, elixir-autogen, elixir-format
 msgid "Topic sections"
 msgstr ""
 
-#: lib/net_lab_web/live/topic_live.ex:538
+#: lib/net_lab_web/live/topic_live.ex:625
 #, elixir-autogen, elixir-format
 msgid "Typical mistakes to avoid"
 msgstr ""
@@ -529,13 +540,13 @@ msgstr ""
 msgid "Vertices: %{vertices}. Edges: %{edges}."
 msgstr ""
 
-#: lib/net_lab_web/live/topic_live.ex:502
+#: lib/net_lab_web/live/topic_live.ex:589
 #, elixir-autogen, elixir-format
 msgid "What you need to solve exercises"
 msgstr ""
 
-#: lib/net_lab_web/live/topic_live.ex:1092
-#: lib/net_lab_web/live/topic_live.ex:1641
+#: lib/net_lab_web/live/topic_live.ex:1179
+#: lib/net_lab_web/live/topic_live.ex:1806
 #, elixir-autogen, elixir-format
 msgid "Worked examples"
 msgstr ""
@@ -560,24 +571,26 @@ msgstr ""
 msgid "none"
 msgstr ""
 
-#: lib/net_lab_web/live/topic_live.ex:1426
+#: lib/net_lab_web/live/flashcards_live.ex:572
+#: lib/net_lab_web/live/topic_live.ex:1553
 #, elixir-autogen, elixir-format
 msgid "Click card or press F to return to prompt"
 msgstr ""
 
-#: lib/net_lab_web/live/topic_live.ex:1395
+#: lib/net_lab_web/live/flashcards_live.ex:546
+#: lib/net_lab_web/live/topic_live.ex:1522
 #, elixir-autogen, elixir-format
 msgid "Click card or press F to reveal the answer"
 msgstr ""
 
-#: lib/net_lab_web/live/practice_live.ex:579
+#: lib/net_lab_web/live/practice_live.ex:685
 #, elixir-autogen, elixir-format
 msgid "%{count} hint used"
 msgid_plural "%{count} hints used"
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/net_lab_web/live/practice_hub_live.ex:200
+#: lib/net_lab_web/live/practice_hub_live.ex:231
 #, elixir-autogen, elixir-format
 msgid "%{static} static · %{gen} generators"
 msgstr ""
@@ -592,33 +605,34 @@ msgstr ""
 msgid "Add row"
 msgstr ""
 
-#: lib/net_lab_web/live/practice_live.ex:887
+#: lib/net_lab_web/live/practice_live.ex:993
 #, elixir-autogen, elixir-format
 msgid "Adjacent exercises"
 msgstr ""
 
 #: lib/net_lab_web/components/practice_components.ex:46
-#: lib/net_lab_web/live/practice_hub_live.ex:281
+#: lib/net_lab_web/live/practice_hub_live.ex:312
 #, elixir-autogen, elixir-format
 msgid "Algorithm trace"
 msgstr ""
 
-#: lib/net_lab_web/live/practice_hub_live.ex:248
+#: lib/net_lab_web/live/practice_hub_live.ex:279
 #, elixir-autogen, elixir-format
 msgid "All levels"
 msgstr ""
 
-#: lib/net_lab_web/live/practice_hub_live.ex:225
+#: lib/net_lab_web/live/flashcards_live.ex:406
+#: lib/net_lab_web/live/practice_hub_live.ex:256
 #, elixir-autogen, elixir-format
 msgid "All ready topics"
 msgstr ""
 
-#: lib/net_lab_web/live/practice_hub_live.ex:305
+#: lib/net_lab_web/live/practice_hub_live.ex:336
 #, elixir-autogen, elixir-format
 msgid "All statuses"
 msgstr ""
 
-#: lib/net_lab_web/live/practice_hub_live.ex:275
+#: lib/net_lab_web/live/practice_hub_live.ex:306
 #, elixir-autogen, elixir-format
 msgid "All types"
 msgstr ""
@@ -628,7 +642,7 @@ msgstr ""
 msgid "Answer and key idea"
 msgstr ""
 
-#: lib/net_lab_web/live/practice_live.ex:529
+#: lib/net_lab_web/live/practice_live.ex:635
 #, elixir-autogen, elixir-format
 msgid "Breadcrumb"
 msgstr ""
@@ -643,12 +657,12 @@ msgstr ""
 msgid "Choose one option"
 msgstr ""
 
-#: lib/net_lab_web/live/practice_hub_live.ex:328
+#: lib/net_lab_web/live/practice_hub_live.ex:380
 #, elixir-autogen, elixir-format
 msgid "Clear filters"
 msgstr ""
 
-#: lib/net_lab_web/live/practice_live.ex:822
+#: lib/net_lab_web/live/practice_live.ex:928
 #, elixir-autogen, elixir-format
 msgid "Compare with model answer"
 msgstr ""
@@ -659,29 +673,29 @@ msgid "Compare your draft with the rubric and tick each satisfied item"
 msgstr ""
 
 #: lib/net_lab_web/components/practice_components.ex:47
-#: lib/net_lab_web/live/practice_hub_live.ex:284
+#: lib/net_lab_web/live/practice_hub_live.ex:315
 #, elixir-autogen, elixir-format
 msgid "Computation"
 msgstr ""
 
 #: lib/net_lab_web/components/practice_components.ex:48
-#: lib/net_lab_web/live/practice_hub_live.ex:287
+#: lib/net_lab_web/live/practice_hub_live.ex:318
 #, elixir-autogen, elixir-format
 msgid "Concept"
 msgstr ""
 
-#: lib/net_lab_web/live/practice_live.ex:776
+#: lib/net_lab_web/live/practice_live.ex:882
 #, elixir-autogen, elixir-format
 msgid "Conceptual reasoning"
 msgstr ""
 
-#: lib/net_lab_web/live/practice_live.ex:662
+#: lib/net_lab_web/live/practice_live.ex:768
 #, elixir-autogen, elixir-format
 msgid "Conventions & tie-breaking rules"
 msgstr ""
 
 #: lib/net_lab_web/components/practice_components.ex:814
-#: lib/net_lab_web/live/practice_live.ex:853
+#: lib/net_lab_web/live/practice_live.ex:959
 #, elixir-autogen, elixir-format
 msgid "Correct"
 msgstr ""
@@ -707,12 +721,12 @@ msgstr ""
 msgid "Expected %{expected} rows, you entered %{actual}."
 msgstr ""
 
-#: lib/net_lab_web/live/practice_live.ex:808
+#: lib/net_lab_web/live/practice_live.ex:914
 #, elixir-autogen, elixir-format
 msgid "Explain the underlying mathematical reason in your own words before comparing..."
 msgstr ""
 
-#: lib/net_lab_web/live/topic_live.ex:1494
+#: lib/net_lab_web/live/topic_live.ex:1659
 #, elixir-autogen, elixir-format
 msgid "Filter in Practice hub"
 msgstr ""
@@ -729,7 +743,7 @@ msgid "First mismatch at row %{row}, column %{col}."
 msgstr ""
 
 #: lib/net_lab_web/components/practice_components.ex:45
-#: lib/net_lab_web/live/practice_hub_live.ex:278
+#: lib/net_lab_web/live/practice_hub_live.ex:309
 #, elixir-autogen, elixir-format
 msgid "Formulation"
 msgstr ""
@@ -739,8 +753,8 @@ msgstr ""
 msgid "Full working"
 msgstr ""
 
-#: lib/net_lab_web/live/practice_hub_live.ex:359
-#: lib/net_lab_web/live/topic_live.ex:1546
+#: lib/net_lab_web/live/practice_hub_live.ex:430
+#: lib/net_lab_web/live/topic_live.ex:1711
 #, elixir-autogen, elixir-format
 msgid "Generator"
 msgstr ""
@@ -751,17 +765,17 @@ msgstr ""
 msgid "Hide"
 msgstr ""
 
-#: lib/net_lab_web/live/practice_live.ex:492
+#: lib/net_lab_web/live/practice_live.ex:593
 #, elixir-autogen, elixir-format
 msgid "Hint 1 · Understand"
 msgstr ""
 
-#: lib/net_lab_web/live/practice_live.ex:493
+#: lib/net_lab_web/live/practice_live.ex:594
 #, elixir-autogen, elixir-format
 msgid "Hint 2 · Structure"
 msgstr ""
 
-#: lib/net_lab_web/live/practice_live.ex:494
+#: lib/net_lab_web/live/practice_live.ex:595
 #, elixir-autogen, elixir-format
 msgid "Hint 3 · Nudge"
 msgstr ""
@@ -771,37 +785,38 @@ msgstr ""
 msgid "Incorrect — check the highlighted feedback below"
 msgstr ""
 
-#: lib/net_lab_web/live/practice_hub_live.ex:240
+#: lib/net_lab_web/live/practice_hub_live.ex:271
 #, elixir-autogen, elixir-format
 msgid "Level"
 msgstr ""
 
-#: lib/net_lab_web/components/layouts.ex:56
+#: lib/net_lab_web/components/layouts.ex:57
 #, elixir-autogen, elixir-format
 msgid "Main navigation"
 msgstr ""
 
-#: lib/net_lab_web/live/practice_live.ex:833
+#: lib/net_lab_web/live/practice_live.ex:939
 #, elixir-autogen, elixir-format
 msgid "Model explanation"
 msgstr ""
 
-#: lib/net_lab_web/live/practice_hub_live.ex:311
+#: lib/net_lab_web/live/practice_hub_live.ex:342
 #, elixir-autogen, elixir-format
 msgid "Needs review"
 msgstr ""
 
-#: lib/net_lab_web/live/practice_hub_live.ex:308
+#: lib/net_lab_web/live/flashcards_live.ex:351
+#: lib/net_lab_web/live/practice_hub_live.ex:339
 #, elixir-autogen, elixir-format
 msgid "New"
 msgstr ""
 
-#: lib/net_lab_web/live/practice_live.ex:608
+#: lib/net_lab_web/live/practice_live.ex:714
 #, elixir-autogen, elixir-format
 msgid "New instance"
 msgstr ""
 
-#: lib/net_lab_web/live/practice_hub_live.ex:339
+#: lib/net_lab_web/live/practice_hub_live.ex:391
 #, elixir-autogen, elixir-format
 msgid "No problems match the selected filters."
 msgstr ""
@@ -811,7 +826,7 @@ msgstr ""
 msgid "Numeric answer"
 msgstr ""
 
-#: lib/net_lab_web/live/home_live.ex:53
+#: lib/net_lab_web/live/home_live.ex:79
 #, elixir-autogen, elixir-format
 msgid "Open Practice hub"
 msgstr ""
@@ -831,7 +846,7 @@ msgstr ""
 msgid "Partially correct (%{pct}%)"
 msgstr ""
 
-#: lib/net_lab_web/live/practice_live.ex:855
+#: lib/net_lab_web/live/practice_live.ex:961
 #, elixir-autogen, elixir-format
 msgid "Partly"
 msgstr ""
@@ -842,20 +857,20 @@ msgstr ""
 msgid "Pause"
 msgstr ""
 
-#: lib/net_lab_web/components/layouts.ex:68
-#: lib/net_lab_web/live/practice_live.ex:536
-#: lib/net_lab_web/live/topic_live.ex:1647
+#: lib/net_lab_web/components/layouts.ex:69
+#: lib/net_lab_web/live/practice_live.ex:642
+#: lib/net_lab_web/live/topic_live.ex:1812
 #, elixir-autogen, elixir-format
 msgid "Practice"
 msgstr ""
 
-#: lib/net_lab_web/live/topic_live.ex:1482
+#: lib/net_lab_web/live/topic_live.ex:1647
 #, elixir-autogen, elixir-format
 msgid "Practice exercises & random generators"
 msgstr ""
 
-#: lib/net_lab_web/live/practice_hub_live.ex:51
-#: lib/net_lab_web/live/practice_hub_live.ex:195
+#: lib/net_lab_web/live/practice_hub_live.ex:58
+#: lib/net_lab_web/live/practice_hub_live.ex:226
 #, elixir-autogen, elixir-format
 msgid "Practice hub"
 msgstr ""
@@ -865,17 +880,17 @@ msgstr ""
 msgid "Practice stopwatch"
 msgstr ""
 
-#: lib/net_lab_web/live/practice_hub_live.ex:192
+#: lib/net_lab_web/live/practice_hub_live.ex:223
 #, elixir-autogen, elixir-format
 msgid "Problem Bank & Random Generators"
 msgstr ""
 
-#: lib/net_lab_web/live/practice_live.ex:676
+#: lib/net_lab_web/live/practice_live.ex:782
 #, elixir-autogen, elixir-format
 msgid "Problem parts"
 msgstr ""
 
-#: lib/net_lab_web/live/practice_hub_live.ex:267
+#: lib/net_lab_web/live/practice_hub_live.ex:298
 #, elixir-autogen, elixir-format
 msgid "Problem type"
 msgstr ""
@@ -886,6 +901,7 @@ msgid "Remove last row"
 msgstr ""
 
 #: lib/net_lab_web/components/practice_components.ex:94
+#: lib/net_lab_web/live/home_live.ex:124
 #, elixir-autogen, elixir-format
 msgid "Resume"
 msgstr ""
@@ -901,7 +917,7 @@ msgstr ""
 msgid "Row actions"
 msgstr ""
 
-#: lib/net_lab_web/live/practice_live.ex:572
+#: lib/net_lab_web/live/practice_live.ex:678
 #, elixir-autogen, elixir-format
 msgid "Seed #%{seed}"
 msgstr ""
@@ -911,12 +927,12 @@ msgstr ""
 msgid "Select all that apply"
 msgstr ""
 
-#: lib/net_lab_web/live/practice_live.ex:850
+#: lib/net_lab_web/live/practice_live.ex:956
 #, elixir-autogen, elixir-format
 msgid "Self-assessment"
 msgstr ""
 
-#: lib/net_lab_web/live/practice_live.ex:845
+#: lib/net_lab_web/live/practice_live.ex:951
 #, elixir-autogen, elixir-format
 msgid "Self-assessment — how well did your reasoning match?"
 msgstr ""
@@ -936,7 +952,7 @@ msgstr ""
 msgid "Show"
 msgstr ""
 
-#: lib/net_lab_web/live/practice_live.ex:708
+#: lib/net_lab_web/live/practice_live.ex:814
 #, elixir-autogen, elixir-format
 msgid "Show hint (%{used}/%{total})"
 msgstr ""
@@ -946,37 +962,41 @@ msgstr ""
 msgid "Show rubric & solution"
 msgstr ""
 
-#: lib/net_lab_web/live/topic_live.ex:1485
+#: lib/net_lab_web/live/topic_live.ex:1650
 #, elixir-autogen, elixir-format
 msgid "Solve fixed exam-style problems or generate unlimited seeded instances."
 msgstr ""
 
-#: lib/net_lab_web/live/practice_hub_live.ex:314
+#: lib/net_lab_web/live/practice_hub_live.ex:345
+#: lib/net_lab_web/live/practice_hub_live.ex:413
+#: lib/net_lab_web/live/progress_live.ex:331
 #, elixir-autogen, elixir-format
 msgid "Solved"
 msgstr ""
 
-#: lib/net_lab_web/live/topic_live.ex:1502
+#: lib/net_lab_web/live/topic_live.ex:1667
 #, elixir-autogen, elixir-format
 msgid "Static exercises"
 msgstr ""
 
-#: lib/net_lab_web/live/practice_hub_live.ex:297
+#: lib/net_lab_web/live/practice_hub_live.ex:328
 #, elixir-autogen, elixir-format
 msgid "Status"
 msgstr ""
 
-#: lib/net_lab_web/live/practice_live.ex:554
+#: lib/net_lab_web/live/practice_live.ex:660
 #, elixir-autogen, elixir-format
 msgid "Theory & essentials"
 msgstr ""
 
-#: lib/net_lab_web/live/practice_hub_live.ex:217
+#: lib/net_lab_web/live/flashcards_live.ex:402
+#: lib/net_lab_web/live/practice_hub_live.ex:248
+#: lib/net_lab_web/live/progress_live.ex:330
 #, elixir-autogen, elixir-format
 msgid "Topic"
 msgstr ""
 
-#: lib/net_lab_web/live/topic_live.ex:1528
+#: lib/net_lab_web/live/topic_live.ex:1693
 #, elixir-autogen, elixir-format
 msgid "Unlimited random generators"
 msgstr ""
@@ -986,7 +1006,7 @@ msgstr ""
 msgid "Update self-check"
 msgstr ""
 
-#: lib/net_lab_web/live/practice_live.ex:779
+#: lib/net_lab_web/live/practice_live.ex:885
 #, elixir-autogen, elixir-format
 msgid "Why does this work?"
 msgstr ""
@@ -996,7 +1016,7 @@ msgstr ""
 msgid "Write your sets, variables, objective and constraints on paper or sketch them here before revealing the rubric..."
 msgstr ""
 
-#: lib/net_lab_web/live/practice_live.ex:857
+#: lib/net_lab_web/live/practice_live.ex:963
 #, elixir-autogen, elixir-format
 msgid "Wrong"
 msgstr ""
@@ -1006,7 +1026,7 @@ msgstr ""
 msgid "Your draft (optional — or write on paper first)"
 msgstr ""
 
-#: lib/net_lab_web/live/practice_live.ex:801
+#: lib/net_lab_web/live/practice_live.ex:907
 #, elixir-autogen, elixir-format
 msgid "Your explanation"
 msgstr ""
@@ -1034,4 +1054,499 @@ msgstr ""
 #: lib/net_lab_web/components/practice_components.ex:428
 #, elixir-autogen, elixir-format
 msgid "undirected pairs: (u,v) = (v,u)"
+msgstr ""
+
+#: lib/net_lab_web/live/home_live.ex:144
+#, elixir-autogen, elixir-format
+msgid "%{count} exercise needs review"
+msgid_plural "%{count} exercises need review"
+msgstr[0] ""
+msgstr[1] ""
+
+#: lib/net_lab_web/live/flashcards_live.ex:336
+#, elixir-autogen, elixir-format
+msgid "%{due} due today · %{reviewed} reviewed this session"
+msgstr ""
+
+#: lib/net_lab_web/live/home_live.ex:168
+#, elixir-autogen, elixir-format
+msgid "%{due} of %{total} cards ready for review"
+msgstr ""
+
+#: lib/net_lab_web/live/home_live.ex:190
+#, elixir-autogen, elixir-format
+msgid "%{solved} of %{total} exercises solved"
+msgstr ""
+
+#: lib/net_lab_web/live/home_live.ex:281
+#, elixir-autogen, elixir-format
+msgid "%{solved}/%{total} solved"
+msgstr ""
+
+#: lib/net_lab_web/components/layouts.ex:156
+#, elixir-autogen, elixir-format
+msgid "A backup copy of the raw data was saved in browser storage under key:"
+msgstr ""
+
+#: lib/net_lab_web/live/progress_live.ex:277
+#, elixir-autogen, elixir-format
+msgid "Across %{n} attempted exercises"
+msgstr ""
+
+#: lib/net_lab_web/live/progress_live.ex:336
+#, elixir-autogen, elixir-format
+msgid "Action"
+msgstr ""
+
+#: lib/net_lab_web/live/flashcards_live.ex:592
+#: lib/net_lab_web/live/topic_live.ex:1576
+#, elixir-autogen, elixir-format
+msgid "Again · Box 1 (1d)"
+msgstr ""
+
+#: lib/net_lab_web/live/progress_live.ex:112
+#, elixir-autogen, elixir-format
+msgid "All browser progress has been reset."
+msgstr ""
+
+#: lib/net_lab_web/live/flashcards_live.ex:392
+#, elixir-autogen, elixir-format
+msgid "All cards (%{count})"
+msgstr ""
+
+#: lib/net_lab_web/live/topic_live.ex:1452
+#, elixir-autogen, elixir-format
+msgid "All due cards in this topic have been reviewed for today."
+msgstr ""
+
+#: lib/net_lab_web/live/progress_live.ex:506
+#, elixir-autogen, elixir-format
+msgid "Are you sure? Export a backup first if you want to restore later."
+msgstr ""
+
+#: lib/net_lab_web/live/progress_live.ex:259
+#, elixir-autogen, elixir-format
+msgid "Average score: %{avg}"
+msgstr ""
+
+#: lib/net_lab_web/live/progress_live.ex:332
+#, elixir-autogen, elixir-format
+msgid "Avg. score"
+msgstr ""
+
+#: lib/net_lab_web/live/progress_live.ex:465
+#, elixir-autogen, elixir-format
+msgid "Backup, restore & reset"
+msgstr ""
+
+#: lib/net_lab_web/live/flashcards_live.ex:362
+#, elixir-autogen, elixir-format
+msgid "Box %{box}"
+msgstr ""
+
+#: lib/net_lab_web/live/progress_live.ex:292
+#, elixir-autogen, elixir-format
+msgid "Box 3+ · %{due} cards due today"
+msgstr ""
+
+#: lib/net_lab_web/live/flashcards_live.ex:457
+#, elixir-autogen, elixir-format
+msgid "Browse all cards"
+msgstr ""
+
+#: lib/net_lab_web/live/progress_live.ex:200
+#, elixir-autogen, elixir-format
+msgid "Browser-only · Stored in localStorage"
+msgstr ""
+
+#: lib/net_lab_web/live/progress_live.ex:523
+#, elixir-autogen, elixir-format
+msgid "Cancel"
+msgstr ""
+
+#: lib/net_lab_web/live/flashcards_live.ex:423
+#, elixir-autogen, elixir-format
+msgid "Card type"
+msgstr ""
+
+#: lib/net_lab_web/live/home_live.ex:162
+#, elixir-autogen, elixir-format
+msgid "Cards due today"
+msgstr ""
+
+#: lib/net_lab_web/live/progress_live.ex:218
+#, elixir-autogen, elixir-format
+msgid "Cards due today (%{count})"
+msgstr ""
+
+#: lib/net_lab_web/live/progress_live.ex:548
+#, elixir-autogen, elixir-format
+msgid "Choose a previously exported .json file or paste its contents below. The file is validated before replacing your current progress."
+msgstr ""
+
+#: lib/net_lab_web/live/progress_live.ex:500
+#, elixir-autogen, elixir-format
+msgid "Clears all exercises, Leitner boxes, and exam history in this browser."
+msgstr ""
+
+#: lib/net_lab_web/live/progress_live.ex:298
+#, elixir-autogen, elixir-format
+msgid "Code Lab"
+msgstr ""
+
+#: lib/net_lab_web/live/flashcards_live.ex:427
+#, elixir-autogen, elixir-format
+msgid "Concepts & notation"
+msgstr ""
+
+#: lib/net_lab_web/live/flashcards_live.ex:430
+#, elixir-autogen, elixir-format
+msgid "Concepts only"
+msgstr ""
+
+#: lib/net_lab_web/live/home_live.ex:110
+#, elixir-autogen, elixir-format
+msgid "Continue where you left off"
+msgstr ""
+
+#: lib/net_lab_web/live/practice_hub_live.ex:363
+#, elixir-autogen, elixir-format
+msgid "Course order"
+msgstr ""
+
+#: lib/net_lab_web/live/progress_live.ex:434
+#, elixir-autogen, elixir-format
+msgid "Date"
+msgstr ""
+
+#: lib/net_lab_web/components/layouts.ex:174
+#, elixir-autogen, elixir-format
+msgid "Dismiss notification"
+msgstr ""
+
+#: lib/net_lab_web/live/progress_live.ex:482
+#, elixir-autogen, elixir-format
+msgid "Download your full nol:progress:v1 document as a .json file."
+msgstr ""
+
+#: lib/net_lab_web/live/flashcards_live.ex:389
+#: lib/net_lab_web/live/topic_live.ex:1399
+#, elixir-autogen, elixir-format
+msgid "Due today (%{count})"
+msgstr ""
+
+#: lib/net_lab_web/live/progress_live.ex:437
+#, elixir-autogen, elixir-format
+msgid "Duration"
+msgstr ""
+
+#: lib/net_lab_web/live/progress_live.ex:422
+#, elixir-autogen, elixir-format
+msgid "Exam simulation history"
+msgstr ""
+
+#: lib/net_lab_web/live/progress_live.ex:250
+#, elixir-autogen, elixir-format
+msgid "Exercises solved"
+msgstr ""
+
+#: lib/net_lab_web/live/progress_live.ex:132
+#, elixir-autogen, elixir-format
+msgid "Expected a JSON object for progress data. Existing progress was kept unchanged."
+msgstr ""
+
+#: lib/net_lab_web/live/progress_live.ex:491
+#, elixir-autogen, elixir-format
+msgid "Export JSON"
+msgstr ""
+
+#: lib/net_lab_web/live/progress_live.ex:479
+#, elixir-autogen, elixir-format
+msgid "Export progress"
+msgstr ""
+
+#: lib/net_lab_web/live/progress_live.ex:334
+#, elixir-autogen, elixir-format
+msgid "Generated"
+msgstr ""
+
+#: lib/net_lab_web/live/flashcards_live.ex:604
+#: lib/net_lab_web/live/topic_live.ex:1588
+#, elixir-autogen, elixir-format
+msgid "Got it · Box %{box} (%{days}d)"
+msgstr ""
+
+#: lib/net_lab_web/live/progress_live.ex:545
+#, elixir-autogen, elixir-format
+msgid "Import progress"
+msgstr ""
+
+#: lib/net_lab_web/live/progress_live.ex:141
+#, elixir-autogen, elixir-format
+msgid "Invalid progress structure. Existing progress was kept unchanged."
+msgstr ""
+
+#: lib/net_lab_web/live/flashcards_live.ex:490
+#: lib/net_lab_web/live/topic_live.ex:1471
+#, elixir-autogen, elixir-format
+msgid "Leitner Box %{box} / 5"
+msgstr ""
+
+#: lib/net_lab_web/live/flashcards_live.ex:346
+#, elixir-autogen, elixir-format
+msgid "Leitner box distribution"
+msgstr ""
+
+#: lib/net_lab_web/live/home_live.ex:149
+#, elixir-autogen, elixir-format
+msgid "Lowest score or unseen first"
+msgstr ""
+
+#: lib/net_lab_web/live/practice_hub_live.ex:420
+#, elixir-autogen, elixir-format
+msgid "Needs review · %{pct}%"
+msgstr ""
+
+#: lib/net_lab_web/live/flashcards_live.ex:489
+#: lib/net_lab_web/live/topic_live.ex:1470
+#, elixir-autogen, elixir-format
+msgid "New card"
+msgstr ""
+
+#: lib/net_lab_web/live/flashcards_live.ex:493
+#: lib/net_lab_web/live/topic_live.ex:1474
+#, elixir-autogen, elixir-format
+msgid "Next review: %{date}"
+msgstr ""
+
+#: lib/net_lab_web/live/progress_live.ex:427
+#, elixir-autogen, elixir-format
+msgid "No exam simulations recorded yet. Completed simulations will appear here."
+msgstr ""
+
+#: lib/net_lab_web/live/flashcards_live.ex:449
+#, elixir-autogen, elixir-format
+msgid "No flashcards match these filters."
+msgstr ""
+
+#: lib/net_lab_web/live/progress_live.ex:283
+#: lib/net_lab_web/live/progress_live.ex:335
+#, elixir-autogen, elixir-format
+msgid "Notation mastery"
+msgstr ""
+
+#: lib/net_lab_web/live/progress_live.ex:322
+#, elixir-autogen, elixir-format
+msgid "Notation mastery counts Leitner boxes 1–5"
+msgstr ""
+
+#: lib/net_lab_web/live/flashcards_live.ex:433
+#, elixir-autogen, elixir-format
+msgid "Notation only"
+msgstr ""
+
+#: lib/net_lab_web/live/topic_live.ex:1481
+#, elixir-autogen, elixir-format
+msgid "Open all-topics deck"
+msgstr ""
+
+#: lib/net_lab_web/live/progress_live.ex:575
+#, elixir-autogen, elixir-format
+msgid "Or paste JSON directly"
+msgstr ""
+
+#: lib/net_lab_web/live/practice_hub_live.ex:355
+#, elixir-autogen, elixir-format
+msgid "Order"
+msgstr ""
+
+#: lib/net_lab_web/live/progress_live.ex:179
+#, elixir-autogen, elixir-format
+msgid "Over target"
+msgstr ""
+
+#: lib/net_lab_web/live/progress_live.ex:245
+#, elixir-autogen, elixir-format
+msgid "Overall summary"
+msgstr ""
+
+#: lib/net_lab_web/live/home_live.ex:181
+#, elixir-autogen, elixir-format
+msgid "Overview"
+msgstr ""
+
+#: lib/net_lab_web/live/progress_live.ex:319
+#, elixir-autogen, elixir-format
+msgid "Per-topic breakdown"
+msgstr ""
+
+#: lib/net_lab_web/live/progress_live.ex:126
+#, elixir-autogen, elixir-format
+msgid "Please choose a JSON file or paste a progress document before importing."
+msgstr ""
+
+#: lib/net_lab_web/live/progress_live.ex:407
+#, elixir-autogen, elixir-format
+msgid "Practise"
+msgstr ""
+
+#: lib/net_lab_web/live/flashcards_live.ex:463
+#: lib/net_lab_web/live/home_live.ex:139
+#: lib/net_lab_web/live/progress_live.ex:211
+#, elixir-autogen, elixir-format
+msgid "Practise weak spots"
+msgstr ""
+
+#: lib/net_lab_web/live/progress_live.ex:435
+#, elixir-autogen, elixir-format
+msgid "Problems"
+msgstr ""
+
+#: lib/net_lab_web/components/layouts.ex:83
+#: lib/net_lab_web/live/progress_live.ex:32
+#, elixir-autogen, elixir-format
+msgid "Progress"
+msgstr ""
+
+#: lib/net_lab_web/live/progress_live.ex:204
+#, elixir-autogen, elixir-format
+msgid "Progress & Review"
+msgstr ""
+
+#: lib/net_lab_web/live/progress_live.ex:48
+#, elixir-autogen, elixir-format
+msgid "Progress exported as %{file}."
+msgstr ""
+
+#: lib/net_lab_web/live/progress_live.ex:66
+#, elixir-autogen, elixir-format
+msgid "Progress imported and migrated to version 1."
+msgstr ""
+
+#: lib/net_lab_web/live/progress_live.ex:68
+#, elixir-autogen, elixir-format
+msgid "Progress imported successfully."
+msgstr ""
+
+#: lib/net_lab_web/live/progress_live.ex:307
+#, elixir-autogen, elixir-format
+msgid "Python exercises passed"
+msgstr ""
+
+#: lib/net_lab_web/live/flashcards_live.ex:385
+#, elixir-autogen, elixir-format
+msgid "Queue"
+msgstr ""
+
+#: lib/net_lab_web/live/flashcards_live.ex:581
+#: lib/net_lab_web/live/topic_live.ex:1565
+#, elixir-autogen, elixir-format
+msgid "Rate your recall (Leitner):"
+msgstr ""
+
+#: lib/net_lab_web/live/progress_live.ex:497
+#: lib/net_lab_web/live/progress_live.ex:535
+#, elixir-autogen, elixir-format
+msgid "Reset progress"
+msgstr ""
+
+#: lib/net_lab_web/live/progress_live.ex:436
+#, elixir-autogen, elixir-format
+msgid "Score"
+msgstr ""
+
+#: lib/net_lab_web/live/progress_live.ex:178
+#, elixir-autogen, elixir-format
+msgid "Slightly over"
+msgstr ""
+
+#: lib/net_lab_web/live/flashcards_live.ex:329
+#, elixir-autogen, elixir-format
+msgid "Spaced Repetition · Leitner Boxes 1–5"
+msgstr ""
+
+#: lib/net_lab_web/live/home_live.ex:159
+#, elixir-autogen, elixir-format
+msgid "Spaced repetition"
+msgstr ""
+
+#: lib/net_lab_web/components/layouts.ex:150
+#, elixir-autogen, elixir-format
+msgid "Stored progress data was corrupted and has been reset to a clean document."
+msgstr ""
+
+#: lib/net_lab_web/live/home_live.ex:101
+#, elixir-autogen, elixir-format
+msgid "Study quick actions"
+msgstr ""
+
+#: lib/net_lab_web/live/progress_live.ex:129
+#, elixir-autogen, elixir-format
+msgid "The provided file is not valid JSON. Existing progress was kept unchanged."
+msgstr ""
+
+#: lib/net_lab_web/live/progress_live.ex:135
+#, elixir-autogen, elixir-format
+msgid "This JSON object does not look like a Network Optimization Lab progress export."
+msgstr ""
+
+#: lib/net_lab_web/live/progress_live.ex:138
+#, elixir-autogen, elixir-format
+msgid "This progress file comes from a newer version and cannot be imported here."
+msgstr ""
+
+#: lib/net_lab_web/live/progress_live.ex:265
+#: lib/net_lab_web/live/progress_live.ex:333
+#, elixir-autogen, elixir-format
+msgid "Time vs expected"
+msgstr ""
+
+#: lib/net_lab_web/live/progress_live.ex:559
+#, elixir-autogen, elixir-format
+msgid "Upload JSON file"
+msgstr ""
+
+#: lib/net_lab_web/live/progress_live.ex:590
+#, elixir-autogen, elixir-format
+msgid "Validate & import JSON"
+msgstr ""
+
+#: lib/net_lab_web/live/home_live.ex:136
+#, elixir-autogen, elixir-format
+msgid "Weak spots"
+msgstr ""
+
+#: lib/net_lab_web/live/practice_hub_live.ex:366
+#, elixir-autogen, elixir-format
+msgid "Weak spots first"
+msgstr ""
+
+#: lib/net_lab_web/live/progress_live.ex:177
+#, elixir-autogen, elixir-format
+msgid "Within target"
+msgstr ""
+
+#: lib/net_lab_web/live/progress_live.ex:515
+#, elixir-autogen, elixir-format
+msgid "Yes, reset all progress"
+msgstr ""
+
+#: lib/net_lab_web/live/flashcards_live.ex:448
+#, elixir-autogen, elixir-format
+msgid "You are caught up! No cards are due for this selection."
+msgstr ""
+
+#: lib/net_lab_web/live/home_live.ex:184
+#, elixir-autogen, elixir-format
+msgid "Your progress"
+msgstr ""
+
+#: lib/net_lab_web/live/progress_live.ex:468
+#, elixir-autogen, elixir-format
+msgid "Your progress never leaves your browser. Export a JSON backup to transfer devices or restore it later."
+msgstr ""
+
+#: lib/net_lab_web/components/layouts.ex:162
+#, elixir-autogen, elixir-format
+msgid "Your saved progress was migrated from version %{ver} to the latest format (v1)."
 msgstr ""

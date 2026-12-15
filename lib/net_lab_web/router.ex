@@ -34,9 +34,11 @@ defmodule NetLabWeb.Router do
   scope "/", NetLabWeb do
     pipe_through :browser
 
-    live_session :default, on_mount: [NetLabWeb.Locale] do
+    live_session :default, on_mount: [NetLabWeb.Locale, NetLabWeb.ProgressHook] do
       live "/", HomeLive, :index
       live "/practice", PracticeHubLive, :index
+      live "/flashcards", FlashcardsLive, :index
+      live "/progress", ProgressLive, :index
       live "/topics/:slug/practice/gen/:generator_id", PracticeLive, :generated
       live "/topics/:slug/practice/:exercise_id", PracticeLive, :static
       live "/topics/:slug", TopicLive, :show

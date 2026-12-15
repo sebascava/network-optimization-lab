@@ -29,6 +29,12 @@ export const Shortcuts = {
         } else if (e.key === "f" || e.key === "F") {
           e.preventDefault()
           this.pushEvent("fc_flip", {})
+        } else if (e.key === "1") {
+          e.preventDefault()
+          this.pushEvent("fc_grade", {result: "again"})
+        } else if (e.key === "2") {
+          e.preventDefault()
+          this.pushEvent("fc_grade", {result: "good"})
         }
       } else if (mode === "notation") {
         if (["1", "2", "3", "4"].includes(e.key)) {

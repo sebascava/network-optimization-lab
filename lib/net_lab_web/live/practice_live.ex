@@ -14,7 +14,7 @@ defmodule NetLabWeb.PracticeLive do
   """
   use NetLabWeb, :live_view
 
-  alias NetLab.{Checking, Content, Generators}
+  alias NetLab.{Checking, Content, Generators, Progress}
   alias NetLab.Content.{Exercise, GeneratorSpec, Part, Topic}
 
   @default_seed 1
@@ -35,6 +35,9 @@ defmodule NetLabWeb.PracticeLive do
       |> assign(:why_state, %{text: "", revealed?: false, rating: nil})
       |> assign(:elapsed_seconds, 0)
       |> assign(:total_hints_used, 0)
+      |> assign(:attempt_recorded?, false)
+      |> assign(:gen_solved_recorded?, false)
+      |> assign(:synced_seconds, 0)
 
     {:ok, socket}
   end
@@ -120,6 +123,9 @@ defmodule NetLabWeb.PracticeLive do
       |> assign(:why_state, %{text: "", revealed?: false, rating: nil})
       |> assign(:elapsed_seconds, 0)
       |> assign(:total_hints_used, 0)
+      |> assign(:attempt_recorded?, false)
+      |> assign(:gen_solved_recorded?, false)
+      |> assign(:synced_seconds, 0)
     end
   end
 
@@ -186,7 +192,16 @@ defmodule NetLabWeb.PracticeLive do
             updated
           end
 
-        {:noreply, put_part_state(socket, part.id, updated)}
+        socket = put_part_state(socket, part.id, updated)
+
+        socket =
+          if part.answer.kind == :self_check and updated.revealed? do
+            sync_practice_progress(socket)
+          else
+            socket
+          end
+
+        {:noreply, socket}
     end
   end
 
@@ -259,7 +274,12 @@ defmodule NetLabWeb.PracticeLive do
               }
           end
 
-        {:noreply, put_part_state(socket, part.id, checked_state)}
+        socket =
+          socket
+          |> put_part_state(part.id, checked_state)
+          |> sync_practice_progress()
+
+        {:noreply, socket}
     end
   end
 
@@ -279,6 +299,13 @@ defmodule NetLabWeb.PracticeLive do
             socket
             |> put_part_state(part.id, updated)
             |> update(:total_hints_used, &(&1 + 1))
+
+          socket =
+            if socket.assigns.mode == :static and socket.assigns.attempt_recorded? do
+              sync_practice_progress(socket)
+            else
+              socket
+            end
 
           {:noreply, socket}
         else
@@ -344,12 +371,16 @@ defmodule NetLabWeb.PracticeLive do
 
   def handle_event("why_assess", %{"rating" => rating}, socket)
       when rating in ["correct", "partly", "wrong"] do
-    {:noreply,
-     assign(socket, :why_state, %{
-       socket.assigns.why_state
-       | revealed?: true,
-         rating: rating
-     })}
+    socket =
+      socket
+      |> assign(:why_state, %{
+        socket.assigns.why_state
+        | revealed?: true,
+          rating: rating
+      })
+      |> sync_practice_progress()
+
+    {:noreply, socket}
   end
 
   def handle_event(_other, _params, socket), do: {:noreply, socket}
@@ -489,6 +520,76 @@ defmodule NetLabWeb.PracticeLive do
     assign(socket, :part_states, Map.put(socket.assigns.part_states, part_id, new_state))
   end
 
+  defp sync_practice_progress(socket) do
+    score = aggregate_exercise_score(socket.assigns.exercise, socket.assigns.part_states)
+    elapsed = socket.assigns.elapsed_seconds
+    sec_delta = max(0, elapsed - socket.assigns.synced_seconds)
+    next_synced = max(socket.assigns.synced_seconds, elapsed)
+    new_attempt? = not socket.assigns.attempt_recorded?
+
+    {updated_doc, delta, gen_solved?} =
+      case socket.assigns.mode do
+        :static ->
+          key = "#{socket.assigns.topic.slug}/#{socket.assigns.exercise.id}"
+
+          {doc, d} =
+            Progress.record_exercise(socket.assigns.progress, key, %{
+              score: score,
+              new_attempt?: new_attempt?,
+              seconds_delta: sec_delta,
+              hints: socket.assigns.total_hints_used,
+              why: socket.assigns.why_state.rating
+            })
+
+          {doc, d, false}
+
+        :generated ->
+          key = "#{socket.assigns.topic.slug}/#{socket.assigns.generator_spec.id}"
+          solved_now? = score >= 0.9999 and not socket.assigns.gen_solved_recorded?
+
+          {doc, d} =
+            Progress.record_generated(socket.assigns.progress, key, %{
+              new_attempt?: new_attempt?,
+              newly_solved?: solved_now?,
+              seconds_delta: sec_delta
+            })
+
+          {doc, d, socket.assigns.gen_solved_recorded? or solved_now?}
+      end
+
+    socket =
+      socket
+      |> assign(:progress, updated_doc)
+      |> assign(:attempt_recorded?, true)
+      |> assign(:gen_solved_recorded?, gen_solved?)
+      |> assign(:synced_seconds, next_synced)
+
+    if connected?(socket) and delta != %{} do
+      push_event(socket, "progress:save", delta)
+    else
+      socket
+    end
+  end
+
+  defp aggregate_exercise_score(%Exercise{parts: []}, _states), do: 0.0
+
+  defp aggregate_exercise_score(%Exercise{parts: parts}, part_states) do
+    total =
+      Enum.reduce(parts, 0.0, fn %Part{id: pid}, acc ->
+        part_score =
+          case get_in(part_states, [pid, :result]) do
+            {:ok, _details} -> 1.0
+            {:partial, details} -> Map.get(details, :score, 0.0)
+            {:wrong, details} -> Map.get(details, :score, 0.0)
+            _ -> 0.0
+          end
+
+        acc + part_score
+      end)
+
+    Float.round(total / length(parts), 4)
+  end
+
   defp hint_stage_label(1), do: gettext("Hint 1 · Understand")
   defp hint_stage_label(2), do: gettext("Hint 2 · Structure")
   defp hint_stage_label(_), do: gettext("Hint 3 · Nudge")
@@ -521,7 +622,12 @@ defmodule NetLabWeb.PracticeLive do
     assigns = assign(assigns, prev_ex: prev_ex, next_ex: next_ex)
 
     ~H"""
-    <Layouts.app flash={@flash} locale={@locale} current_path={@current_path}>
+    <Layouts.app
+      flash={@flash}
+      locale={@locale}
+      current_path={@current_path}
+      progress_notice={@progress_notice}
+    >
       <div id={"practice-screen-#{@exercise.id}"} class="space-y-8">
         <!-- Breadcrumb & Quick Theory Bar -->
         <div class="flex flex-wrap items-center justify-between gap-3">

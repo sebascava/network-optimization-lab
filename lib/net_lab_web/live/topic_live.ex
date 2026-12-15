@@ -10,7 +10,7 @@ defmodule NetLabWeb.TopicLive do
   """
   use NetLabWeb, :live_view
 
-  alias NetLab.{Content, Drills}
+  alias NetLab.{Content, Drills, Progress}
   alias NetLab.Content.Topic
 
   @valid_tabs ~w(essentials theory algorithms notation examples practice flashcards)
@@ -91,8 +91,20 @@ defmodule NetLabWeb.TopicLive do
     end
   end
 
+  def on_progress_loaded(socket) do
+    case socket.assigns.topic do
+      %Topic{} = topic ->
+        cards = build_flashcards(topic, socket.assigns.fc_filter, socket.assigns.progress)
+        idx = clamp_index(socket.assigns.fc_index, length(cards))
+        socket |> assign(:fc_cards, cards) |> assign(:fc_index, idx)
+
+      _ ->
+        socket
+    end
+  end
+
   defp init_topic_state(socket, %Topic{} = topic) do
-    cards = build_flashcards(topic, "all")
+    cards = build_flashcards(topic, "all", socket.assigns.progress)
 
     socket
     |> assign(:we_index, 0)
@@ -218,11 +230,34 @@ defmodule NetLabWeb.TopicLive do
       if idx >= 0 do
         correct? = idx == drill.correct_index
 
-        {:noreply,
-         socket
-         |> assign(:drill_selected, idx)
-         |> update(:drill_answered, &(&1 + 1))
-         |> update(:drill_correct, &if(correct?, do: &1 + 1, else: &1))}
+        socket =
+          socket
+          |> assign(:drill_selected, idx)
+          |> update(:drill_answered, &(&1 + 1))
+          |> update(:drill_correct, &if(correct?, do: &1 + 1, else: &1))
+
+        socket =
+          case Map.get(drill, :notation_key) do
+            key when is_binary(key) and key != "" ->
+              {updated_progress, delta} =
+                Progress.record_leitner_review(
+                  socket.assigns.progress,
+                  "notation",
+                  key,
+                  correct?
+                )
+
+              socket = assign(socket, :progress, updated_progress)
+
+              if connected?(socket),
+                do: push_event(socket, "progress:save", delta),
+                else: socket
+
+            _ ->
+              socket
+          end
+
+        {:noreply, socket}
       else
         {:noreply, socket}
       end
@@ -268,8 +303,8 @@ defmodule NetLabWeb.TopicLive do
   end
 
   def handle_event("fc_filter", %{"filter" => filter}, socket) do
-    valid_filter = if filter in ~w(all concepts notation), do: filter, else: "all"
-    cards = build_flashcards(socket.assigns.topic, valid_filter)
+    valid_filter = if filter in ~w(all due concepts notation), do: filter, else: "all"
+    cards = build_flashcards(socket.assigns.topic, valid_filter, socket.assigns.progress)
 
     {:noreply,
      socket
@@ -277,6 +312,52 @@ defmodule NetLabWeb.TopicLive do
      |> assign(:fc_cards, cards)
      |> assign(:fc_index, 0)
      |> assign(:fc_flipped?, false)}
+  end
+
+  def handle_event("fc_grade", %{"result" => result}, socket)
+      when result in ["again", "good"] do
+    case Enum.at(socket.assigns.fc_cards, socket.assigns.fc_index) do
+      nil ->
+        {:noreply, socket}
+
+      card ->
+        remembered? = result == "good"
+
+        {updated_progress, delta} =
+          Progress.record_leitner_review(
+            socket.assigns.progress,
+            card.section,
+            card.progress_key,
+            remembered?
+          )
+
+        socket =
+          socket
+          |> assign(:progress, updated_progress)
+          |> then(fn s ->
+            if connected?(s), do: push_event(s, "progress:save", delta), else: s
+          end)
+
+        socket =
+          if socket.assigns.fc_filter == "due" do
+            remaining = build_flashcards(socket.assigns.topic, "due", updated_progress)
+            next_idx = clamp_index(socket.assigns.fc_index, length(remaining))
+
+            socket
+            |> assign(:fc_cards, remaining)
+            |> assign(:fc_index, next_idx)
+            |> assign(:fc_flipped?, false)
+          else
+            total = length(socket.assigns.fc_cards)
+            next_idx = if total > 0, do: rem(socket.assigns.fc_index + 1, total), else: 0
+
+            socket
+            |> assign(:fc_index, next_idx)
+            |> assign(:fc_flipped?, false)
+          end
+
+        {:noreply, socket}
+    end
   end
 
   def handle_event("fc_shuffle", _params, socket) do
@@ -319,7 +400,12 @@ defmodule NetLabWeb.TopicLive do
       )
 
     ~H"""
-    <Layouts.app flash={@flash} locale={@locale} current_path={@current_path}>
+    <Layouts.app
+      flash={@flash}
+      locale={@locale}
+      current_path={@current_path}
+      progress_notice={@progress_notice}
+    >
       <div
         id={"topic-screen-#{@topic.slug}"}
         phx-hook="Shortcuts"
@@ -447,6 +533,7 @@ defmodule NetLabWeb.TopicLive do
               <.flashcards_tab
                 topic={@topic}
                 locale={@locale}
+                progress={@progress}
                 fc_filter={@fc_filter}
                 fc_cards={@fc_cards}
                 fc_index={@fc_index}
@@ -1298,8 +1385,18 @@ defmodule NetLabWeb.TopicLive do
     card = Enum.at(assigns.fc_cards, assigns.fc_index)
     total = length(assigns.fc_cards)
 
+    leitner =
+      if card do
+        Progress.card_leitner_state(assigns.progress, card.source, card.progress_key)
+      else
+        nil
+      end
+
+    due_count = length(build_flashcards(assigns.topic, "due", assigns.progress))
+
     filters = [
       {"all", gettext("All cards")},
+      {"due", gettext("Due today (%{count})", count: due_count)},
       {"concepts", gettext("Concepts")},
       {"notation", gettext("Notation")}
     ]
@@ -1307,6 +1404,7 @@ defmodule NetLabWeb.TopicLive do
     assigns =
       assigns
       |> assign(:card, card)
+      |> assign(:leitner, leitner)
       |> assign(:total, total)
       |> assign(:filters, filters)
 
@@ -1350,10 +1448,39 @@ defmodule NetLabWeb.TopicLive do
         :if={is_nil(@card)}
         class="rounded-xl border border-slate-200 bg-white p-6 text-sm text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400"
       >
-        {gettext("No flashcards in this deck.")}
+        {if @fc_filter == "due",
+          do: gettext("All due cards in this topic have been reviewed for today."),
+          else: gettext("No flashcards in this deck.")}
       </p>
 
       <div :if={@card} class="mx-auto max-w-2xl space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="flex flex-wrap items-center gap-2">
+            <span
+              id="fc-leitner-badge"
+              class={[
+                "inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 font-semibold",
+                if(@leitner.box == 0,
+                  do: "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300",
+                  else: "bg-teal-50 text-teal-800 dark:bg-teal-950/80 dark:text-teal-300"
+                )
+              ]}
+            >
+              {if @leitner.box == 0,
+                do: gettext("New card"),
+                else: gettext("Leitner Box %{box} / 5", box: @leitner.box)}
+            </span>
+            <span :if={@leitner.due} class="nol-mono text-slate-500 dark:text-slate-400">
+              {gettext("Next review: %{date}", date: @leitner.due)}
+            </span>
+          </div>
+          <.link
+            navigate={~p"/flashcards?filter=due&lang=#{@locale}"}
+            class="font-semibold text-teal-700 hover:underline dark:text-teal-400"
+          >
+            {gettext("Open all-topics deck")} →
+          </.link>
+        </div>
         <div class="nol-flashcard-scene">
           <div
             id={"flashcard-#{@card.id}"}
@@ -1426,6 +1553,44 @@ defmodule NetLabWeb.TopicLive do
                 {gettext("Click card or press F to return to prompt")}
               </p>
             </div>
+          </div>
+        </div>
+
+        <!-- Leitner Spaced-Repetition Grading -->
+        <div
+          id="fc-leitner-controls"
+          class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50/80 px-4 py-3 dark:border-slate-800 dark:bg-slate-900/60"
+        >
+          <span class="text-xs font-medium text-slate-600 dark:text-slate-400">
+            {gettext("Rate your recall (Leitner):")}
+          </span>
+          <div class="flex flex-wrap items-center gap-2">
+            <button
+              id="fc-grade-again"
+              type="button"
+              phx-click="fc_grade"
+              phx-value-result="again"
+              class="inline-flex items-center gap-1.5 rounded-lg border border-rose-300 bg-rose-50 px-3 py-1.5 text-xs font-semibold text-rose-800 transition hover:bg-rose-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 dark:border-rose-800 dark:bg-rose-950/60 dark:text-rose-200 dark:hover:bg-rose-900/60"
+            >
+              <kbd class="nol-kbd" aria-hidden="true">1</kbd>
+              <span>{gettext("Again · Box 1 (1d)")}</span>
+            </button>
+
+            <button
+              id="fc-grade-good"
+              type="button"
+              phx-click="fc_grade"
+              phx-value-result="good"
+              class="inline-flex items-center gap-1.5 rounded-lg border border-emerald-300 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-800 transition hover:bg-emerald-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-200 dark:hover:bg-emerald-900/60"
+            >
+              <kbd class="nol-kbd" aria-hidden="true">2</kbd>
+              <span>
+                {gettext("Got it · Box %{box} (%{days}d)",
+                  box: min(@leitner.box + 1, 5),
+                  days: Progress.leitner_interval_days(min(@leitner.box + 1, 5))
+                )}
+              </span>
+            </button>
           </div>
         </div>
 
@@ -1673,11 +1838,14 @@ defmodule NetLabWeb.TopicLive do
     Enum.at(socket.assigns.topic.worked_examples, socket.assigns.we_index)
   end
 
-  defp build_flashcards(%Topic{} = topic, filter) do
+  defp build_flashcards(%Topic{} = topic, filter, progress) do
     concept_cards =
       Enum.map(topic.flashcards, fn fc ->
         %{
           id: "fc-#{fc.id}",
+          raw_id: fc.id,
+          progress_key: "#{topic.slug}/#{fc.id}",
+          section: "flashcards",
           source: :concept,
           front_kind: :md,
           front_html: fc.front_html,
@@ -1691,6 +1859,9 @@ defmodule NetLabWeb.TopicLive do
       Enum.map(topic.notation, fn ni ->
         %{
           id: "not-#{ni.id}",
+          raw_id: ni.id,
+          progress_key: "#{topic.slug}/#{ni.id}",
+          section: "notation",
           source: :notation,
           front_kind: :latex,
           front_html: nil,
@@ -1700,12 +1871,29 @@ defmodule NetLabWeb.TopicLive do
         }
       end)
 
+    all_cards = concept_cards ++ notation_cards
+
     case filter do
-      "concepts" -> concept_cards
-      "notation" -> notation_cards
-      _ -> concept_cards ++ notation_cards
+      "concepts" ->
+        concept_cards
+
+      "notation" ->
+        notation_cards
+
+      "due" ->
+        Enum.filter(all_cards, fn card ->
+          Progress.card_leitner_state(progress, card.source, card.progress_key).due?
+        end)
+
+      _ ->
+        all_cards
     end
   end
+
+  defp clamp_index(_idx, 0), do: 0
+  defp clamp_index(idx, total) when idx >= total, do: total - 1
+  defp clamp_index(idx, _total) when idx < 0, do: 0
+  defp clamp_index(idx, _total), do: idx
 
   defp parse_bounded_int(val, min_v, max_v, default) when is_binary(val) do
     case Integer.parse(String.trim(val)) do

@@ -5,30 +5,56 @@ defmodule NetLabWeb.HomeLive do
   """
   use NetLabWeb, :live_view
 
-  alias NetLab.Content
+  alias NetLab.{Content, Progress}
 
   @impl true
   def mount(_params, _session, socket) do
     entries = Content.index()
-    topics_by_slug = Map.new(Content.topics(), &{&1.slug, &1})
+    ready_topics = Content.topics()
+    topics_by_slug = Map.new(ready_topics, &{&1.slug, &1})
 
     socket =
       socket
       |> assign(:entries, entries)
+      |> assign(:ready_topics, ready_topics)
       |> assign(:topics_by_slug, topics_by_slug)
+      |> refresh_home_progress()
 
     {:ok, socket}
   end
 
   @impl true
   def handle_params(_params, _uri, socket) do
-    {:noreply, assign(socket, :page_title, gettext("Topics"))}
+    socket =
+      socket
+      |> assign(:page_title, gettext("Topics"))
+      |> refresh_home_progress()
+
+    {:noreply, socket}
+  end
+
+  def on_progress_loaded(socket) do
+    refresh_home_progress(socket)
+  end
+
+  defp refresh_home_progress(socket) do
+    summary = Progress.summarize(socket.assigns.progress, socket.assigns.ready_topics)
+    resume = Progress.resolve_last_visited(socket.assigns.progress, socket.assigns.locale)
+
+    socket
+    |> assign(:summary, summary)
+    |> assign(:resume_target, resume)
   end
 
   @impl true
   def render(assigns) do
     ~H"""
-    <Layouts.app flash={@flash} locale={@locale} current_path={@current_path}>
+    <Layouts.app
+      flash={@flash}
+      locale={@locale}
+      current_path={@current_path}
+      progress_notice={@progress_notice}
+    >
       <div class="space-y-10">
         <section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs sm:p-8 dark:border-slate-800 dark:bg-slate-900">
           <div class="grid gap-6 lg:grid-cols-[1.35fr_1fr] lg:items-center">
@@ -71,6 +97,105 @@ defmodule NetLabWeb.HomeLive do
           </div>
         </section>
 
+        <!-- Continue Where You Left Off + Quick Actions -->
+        <section aria-label={gettext("Study quick actions")} class="space-y-4">
+          <.link
+            :if={@resume_target}
+            id="home-continue-card"
+            navigate={@resume_target.href}
+            class="group flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-teal-200 bg-teal-50/70 p-5 shadow-2xs transition hover:border-teal-500 hover:bg-teal-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 dark:border-teal-800/70 dark:bg-teal-950/35 dark:hover:border-teal-400"
+          >
+            <div class="space-y-1">
+              <p class="text-xs font-bold tracking-wider text-teal-800 uppercase dark:text-teal-300">
+                {gettext("Continue where you left off")}
+              </p>
+              <p class="text-base font-semibold text-slate-900 group-hover:text-teal-800 dark:text-white dark:group-hover:text-teal-200">
+                <%= if @resume_target.item_title do %>
+                  <.localized field={@resume_target.item_title} locale={@locale} />
+                  <span class="font-normal text-slate-600 dark:text-slate-400">
+                    · <.localized field={@resume_target.topic_title} locale={@locale} />
+                  </span>
+                <% else %>
+                  <.localized field={@resume_target.topic_title} locale={@locale} />
+                <% end %>
+              </p>
+            </div>
+            <span class="inline-flex items-center gap-1.5 rounded-lg bg-teal-700 px-3.5 py-2 text-xs font-semibold text-white shadow-2xs transition group-hover:bg-teal-800 dark:bg-teal-600">
+              <span>{gettext("Resume")}</span>
+              <.icon name="hero-arrow-right-micro" class="size-4" />
+            </span>
+          </.link>
+
+          <div id="home-quick-actions" class="grid gap-3 sm:grid-cols-3">
+            <.link
+              id="quick-action-weak-spots"
+              navigate={~p"/practice?sort=weak&lang=#{@locale}"}
+              class="group rounded-xl border border-slate-200 bg-white p-4 shadow-2xs transition hover:border-teal-500 hover:shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-teal-500"
+            >
+              <p class="text-xs font-semibold text-amber-700 uppercase dark:text-amber-400">
+                {gettext("Weak spots")}
+              </p>
+              <p class="mt-1 text-sm font-semibold text-slate-900 group-hover:text-teal-700 dark:text-slate-100 dark:group-hover:text-teal-300">
+                {gettext("Practise weak spots")}
+              </p>
+              <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                {if @summary.weak_count > 0,
+                  do:
+                    ngettext(
+                      "%{count} exercise needs review",
+                      "%{count} exercises need review",
+                      @summary.weak_count
+                    ),
+                  else: gettext("Lowest score or unseen first")}
+              </p>
+            </.link>
+
+            <.link
+              id="quick-action-due-cards"
+              navigate={~p"/flashcards?filter=due&lang=#{@locale}"}
+              class="group rounded-xl border border-slate-200 bg-white p-4 shadow-2xs transition hover:border-teal-500 hover:shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-teal-500"
+            >
+              <p class="text-xs font-semibold text-teal-700 uppercase dark:text-teal-400">
+                {gettext("Spaced repetition")}
+              </p>
+              <p class="mt-1 text-sm font-semibold text-slate-900 group-hover:text-teal-700 dark:text-slate-100 dark:group-hover:text-teal-300">
+                {gettext("Cards due today")}
+              </p>
+              <p
+                id="home-due-cards-count"
+                class="nol-tabular mt-1 text-xs text-slate-500 dark:text-slate-400"
+              >
+                {gettext("%{due} of %{total} cards ready for review",
+                  due: @summary.cards_due_today,
+                  total: @summary.cards_total
+                )}
+              </p>
+            </.link>
+
+            <.link
+              id="quick-action-progress"
+              navigate={~p"/progress?lang=#{@locale}"}
+              class="group rounded-xl border border-slate-200 bg-white p-4 shadow-2xs transition hover:border-teal-500 hover:shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-teal-500"
+            >
+              <p class="text-xs font-semibold text-indigo-700 uppercase dark:text-indigo-400">
+                {gettext("Overview")}
+              </p>
+              <p class="mt-1 text-sm font-semibold text-slate-900 group-hover:text-teal-700 dark:text-slate-100 dark:group-hover:text-teal-300">
+                {gettext("Your progress")}
+              </p>
+              <p
+                id="home-progress-summary"
+                class="nol-tabular mt-1 text-xs text-slate-500 dark:text-slate-400"
+              >
+                {gettext("%{solved} of %{total} exercises solved",
+                  solved: @summary.exercises_solved,
+                  total: @summary.exercises_total
+                )}
+              </p>
+            </.link>
+          </div>
+        </section>
+
         <section aria-labelledby="topics-heading" class="space-y-4">
           <div class="flex items-baseline justify-between gap-4">
             <h2
@@ -92,6 +217,7 @@ defmodule NetLabWeb.HomeLive do
               <.topic_card
                 entry={entry}
                 topic={Map.get(@topics_by_slug, entry.slug)}
+                topic_progress={Map.get(@summary.by_slug, entry.slug)}
                 locale={@locale}
               />
             </li>
@@ -104,6 +230,7 @@ defmodule NetLabWeb.HomeLive do
 
   attr :entry, NetLab.Content.TopicEntry, required: true
   attr :topic, NetLab.Content.Topic, default: nil
+  attr :topic_progress, :map, default: nil
   attr :locale, :string, required: true
 
   defp topic_card(%{entry: %{status: :ready}} = assigns) do
@@ -136,31 +263,53 @@ defmodule NetLabWeb.HomeLive do
 
       <div
         :if={@topic}
-        class="mt-4 flex flex-wrap items-center gap-3 border-t border-slate-100 pt-3 text-xs text-slate-500 dark:border-slate-800 dark:text-slate-400"
+        class="mt-4 space-y-2.5 border-t border-slate-100 pt-3 text-xs text-slate-500 dark:border-slate-800 dark:text-slate-400"
       >
-        <span>
-          {ngettext(
-            "%{count} exercise",
-            "%{count} exercises",
-            length(@topic.exercises)
-          )}
-        </span>
-        <span aria-hidden="true">·</span>
-        <span>
-          {ngettext(
-            "%{count} notation item",
-            "%{count} notation items",
-            length(@topic.notation)
-          )}
-        </span>
-        <span aria-hidden="true">·</span>
-        <span>
-          {ngettext(
-            "%{count} flashcard",
-            "%{count} flashcards",
-            length(@topic.flashcards)
-          )}
-        </span>
+        <div
+          :if={@topic_progress && @topic_progress.exercises_total > 0}
+          class="flex items-center gap-2"
+        >
+          <div class="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
+            <div
+              class="h-full rounded-full bg-teal-600 transition-all dark:bg-teal-400"
+              style={
+                "width: #{round(@topic_progress.exercises_solved / max(@topic_progress.exercises_total, 1) * 100)}%"
+              }
+            />
+          </div>
+          <span class="nol-mono text-[11px] font-semibold text-slate-600 dark:text-slate-300">
+            {gettext("%{solved}/%{total} solved",
+              solved: @topic_progress.exercises_solved,
+              total: @topic_progress.exercises_total
+            )}
+          </span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3">
+          <span>
+            {ngettext(
+              "%{count} exercise",
+              "%{count} exercises",
+              length(@topic.exercises)
+            )}
+          </span>
+          <span aria-hidden="true">·</span>
+          <span>
+            {ngettext(
+              "%{count} notation item",
+              "%{count} notation items",
+              length(@topic.notation)
+            )}
+          </span>
+          <span aria-hidden="true">·</span>
+          <span>
+            {ngettext(
+              "%{count} flashcard",
+              "%{count} flashcards",
+              length(@topic.flashcards)
+            )}
+          </span>
+        </div>
       </div>
     </.link>
     """

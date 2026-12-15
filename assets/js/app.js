@@ -6,10 +6,9 @@ import {LiveSocket} from "phoenix_live_view"
 import {hooks as colocatedHooks} from "phoenix-colocated/network_optimization_lab"
 import {showProgressBar, hideProgressBar} from "./progress_bar"
 import {Math} from "./hooks/math"
+import {Progress, ProgressImport, persistLocaleToProgress} from "./hooks/progress"
 import {Shortcuts} from "./hooks/shortcuts"
 import {Stopwatch} from "./hooks/stopwatch"
-
-const PROGRESS_STORAGE_KEY = "nol:progress:v1"
 
 const systemTheme = () =>
   window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"
@@ -78,27 +77,7 @@ const persistLocale = (locale) => {
 
   document.documentElement.setAttribute("lang", locale)
   document.cookie = `nol_locale=${locale}; path=/; max-age=31536000; SameSite=Lax`
-
-  let doc = {version: 1}
-  try {
-    const raw = localStorage.getItem(PROGRESS_STORAGE_KEY)
-    if (raw) {
-      const parsed = JSON.parse(raw)
-      if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
-        doc = parsed
-      }
-    }
-  } catch (_err) {
-    doc = {version: 1}
-  }
-
-  try {
-    doc.version = typeof doc.version === "number" ? doc.version : 1
-    doc.lang = locale
-    localStorage.setItem(PROGRESS_STORAGE_KEY, JSON.stringify(doc))
-  } catch (_err) {
-    // Ignore storage errors (e.g. private browsing restrictions)
-  }
+  persistLocaleToProgress(locale)
 }
 
 window.addEventListener("phx:locale:changed", ({detail}) => {
@@ -111,7 +90,7 @@ const csrfToken = document.querySelector("meta[name='csrf-token']").getAttribute
 const liveSocket = new LiveSocket("/live", Socket, {
   longPollFallbackMs: 2500,
   params: {_csrf_token: csrfToken},
-  hooks: {...colocatedHooks, Math, Shortcuts, Stopwatch},
+  hooks: {...colocatedHooks, Math, Progress, ProgressImport, Shortcuts, Stopwatch},
 })
 
 // Show progress bar on live navigation and form submits
