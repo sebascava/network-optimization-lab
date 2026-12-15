@@ -84,8 +84,14 @@ defmodule NetLab.Progress do
 
     cond do
       is_nil(ver) or ver == 0 ->
-        migrated = migrate_v0_to_v1(raw_str, fallback_lang)
-        {:ok, migrated, %{migrated?: has_any_legacy_data?(raw_str, ver), from_version: ver || 0}}
+        case migrate_v0_to_v1(raw_str, fallback_lang) do
+          {:ok, migrated} ->
+            {:ok, migrated,
+             %{migrated?: has_any_legacy_data?(raw_str, ver), from_version: ver || 0}}
+
+          {:error, reason} ->
+            {:error, reason}
+        end
 
       ver == @current_version ->
         case normalize_v1(raw_str, fallback_lang) do
@@ -166,39 +172,49 @@ defmodule NetLab.Progress do
   end
 
   defp migrate_v0_to_v1(raw, fallback_lang) do
-    # v0 may use `items` or `scores` for exercises, or partial v1 keys without version
-    exercises_src =
-      cond do
-        is_map(raw["exercises"]) ->
-          raw["exercises"]
+    with :ok <- validate_optional_map(raw, "exercises", :invalid_exercises),
+         :ok <- validate_optional_map(raw, "items", :invalid_exercises),
+         :ok <- validate_optional_map(raw, "scores", :invalid_exercises) do
+      # v0 may use `items` or `scores` for exercises, or partial v1 keys without version
+      exercises_src =
+        cond do
+          is_map(raw["exercises"]) ->
+            raw["exercises"]
 
-        is_map(raw["items"]) ->
-          raw["items"]
+          is_map(raw["items"]) ->
+            raw["items"]
 
-        is_map(raw["scores"]) ->
-          Map.new(raw["scores"], fn {k, v} ->
-            {to_string(k), %{"attempts" => 1, "best" => clamp_score(v)}}
-          end)
+          is_map(raw["scores"]) ->
+            Map.new(raw["scores"], fn {k, v} ->
+              {to_string(k), %{"attempts" => 1, "best" => clamp_score(v)}}
+            end)
 
-        true ->
-          %{}
-      end
+          true ->
+            %{}
+        end
 
-    candidate = %{
-      "version" => @current_version,
-      "lang" => Map.get(raw, "lang", fallback_lang),
-      "exercises" => exercises_src,
-      "generated" => Map.get(raw, "generated", %{}),
-      "notation" => Map.get(raw, "notation", %{}),
-      "flashcards" => Map.get(raw, "flashcards", %{}),
-      "exams" => Map.get(raw, "exams", []),
-      "code_lab" => Map.get(raw, "code_lab", %{}),
-      "last_visited" => Map.get(raw, "last_visited")
-    }
+      candidate = %{
+        "version" => @current_version,
+        "lang" => Map.get(raw, "lang", fallback_lang),
+        "exercises" => exercises_src,
+        "generated" => Map.get(raw, "generated", %{}),
+        "notation" => Map.get(raw, "notation", %{}),
+        "flashcards" => Map.get(raw, "flashcards", %{}),
+        "exams" => Map.get(raw, "exams", []),
+        "code_lab" => Map.get(raw, "code_lab", %{}),
+        "last_visited" => Map.get(raw, "last_visited")
+      }
 
-    case normalize_v1(candidate, fallback_lang) do
-      {:ok, clean} -> clean
-      {:error, _} -> new(fallback_lang)
+      normalize_v1(candidate, fallback_lang)
+    end
+  end
+
+  defp validate_optional_map(map, key, error_atom) do
+    case Map.fetch(map, key) do
+      :error -> :ok
+      {:ok, nil} -> :ok
+      {:ok, val} when is_map(val) -> :ok
+      {:ok, _other} -> {:error, error_atom}
     end
   end
 

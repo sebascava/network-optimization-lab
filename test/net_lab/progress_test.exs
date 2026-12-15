@@ -80,6 +80,12 @@ defmodule NetLab.ProgressTest do
 
       assert {:error, :unsupported_future_version} =
                Progress.import_json(~s({"version": 99, "exercises": {}}))
+
+      assert {:error, :invalid_exercises} =
+               Progress.import_json(~s({"version": 0, "exercises": "corrupted"}))
+
+      assert {:error, :invalid_exams} =
+               Progress.import_json(~s({"exams": "not-a-list"}))
     end
   end
 

@@ -116,6 +116,14 @@ defmodule NetLabWeb.ProgressLiveTest do
 
       assert render(view) =~ "not valid JSON"
 
+      # Reject malformed v0/unversioned JSON without overwriting existing progress
+      view
+      |> form("#progress-import-form", %{"json" => ~s({"version": 0, "exams": "corrupt"})})
+      |> render_submit()
+
+      assert render(view) =~ "Invalid progress structure"
+      refute_push_event(view, "progress:replace", %{})
+
       # Import the exported JSON -> restores identical state
       restored_html =
         view
