@@ -37,8 +37,19 @@ jobs:
       - name: Compile with warnings as errors
         run: mix compile --warnings-as-errors
 
+      - name: Set up Python for notebook build
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install notebook build dependencies
+        run: pip install pyyaml nbformat
+
       - name: Check Gettext translations up to date
         run: mix gettext.extract --merge --check-up-to-date
+
+      - name: Build Code Lab notebooks
+        run: mix notebooks.build
 
       - name: Run tests
         run: mix test
