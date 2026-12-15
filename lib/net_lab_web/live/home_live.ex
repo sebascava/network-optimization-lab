@@ -126,7 +126,7 @@ defmodule NetLabWeb.HomeLive do
             </span>
           </.link>
 
-          <div id="home-quick-actions" class="grid gap-3 sm:grid-cols-3">
+          <div id="home-quick-actions" class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <.link
               id="quick-action-weak-spots"
               navigate={~p"/practice?sort=weak&lang=#{@locale}"}
@@ -147,6 +147,29 @@ defmodule NetLabWeb.HomeLive do
                       @summary.weak_count
                     ),
                   else: gettext("Lowest score or unseen first")}
+              </p>
+            </.link>
+
+            <.link
+              id="quick-action-exam"
+              navigate={~p"/exam?lang=#{@locale}"}
+              class="group rounded-xl border border-slate-200 bg-white p-4 shadow-2xs transition hover:border-teal-500 hover:shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-teal-500"
+            >
+              <p class="text-xs font-semibold text-rose-700 uppercase dark:text-rose-400">
+                {gettext("Timed mode")}
+              </p>
+              <p class="mt-1 text-sm font-semibold text-slate-900 group-hover:text-teal-700 dark:text-slate-100 dark:group-hover:text-teal-300">
+                {gettext("Start exam simulation")}
+              </p>
+              <p class="nol-tabular mt-1 text-xs text-slate-500 dark:text-slate-400">
+                {if @summary.exams != [],
+                  do:
+                    ngettext(
+                      "%{count} exam completed",
+                      "%{count} exams completed",
+                      length(@summary.exams)
+                    ),
+                  else: gettext("10 mixed problems · 60 min")}
               </p>
             </.link>
 

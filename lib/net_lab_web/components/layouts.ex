@@ -69,6 +69,13 @@ defmodule NetLabWeb.Layouts do
                 {gettext("Practice")}
               </.link>
               <.link
+                id="nav-exam"
+                navigate={~p"/exam?lang=#{@locale}"}
+                class="rounded-md px-2.5 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 hover:text-teal-800 sm:text-sm dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-teal-300"
+              >
+                {gettext("Exam")}
+              </.link>
+              <.link
                 id="nav-flashcards"
                 navigate={~p"/flashcards?lang=#{@locale}"}
                 class="rounded-md px-2.5 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 hover:text-teal-800 sm:text-sm dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-teal-300"

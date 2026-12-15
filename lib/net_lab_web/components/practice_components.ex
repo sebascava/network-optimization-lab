@@ -117,33 +117,57 @@ defmodule NetLabWeb.PracticeComponents do
   # ==========================================================================
 
   @doc """
-  Renders the interactive input widget and "Check answer" control for a single
-  exercise `%Part{}`.
+  Renders the interactive input widget and (outside exam mode) "Check answer" control
+  for a single exercise `%Part{}`.
   """
   attr :part, :map, required: true
   attr :part_state, :map, required: true
   attr :instance, :any, default: nil
   attr :locale, :string, required: true
   attr :elapsed_seconds, :integer, default: 0
+  attr :exam_mode, :boolean, default: false
+  attr :problem_index, :integer, default: nil
 
   def part_answer_form(assigns) do
     kind = assigns.part.answer.kind
-    result = assigns.part_state.result
-    assigns = assign(assigns, kind: kind, result: result)
+    result = if assigns.exam_mode, do: nil, else: assigns.part_state.result
+
+    form_id =
+      if assigns.exam_mode and not is_nil(assigns.problem_index),
+        do: "exam-part-form-#{assigns.problem_index}-#{assigns.part.id}",
+        else: "part-form-#{assigns.part.id}"
+
+    assigns = assign(assigns, kind: kind, result: result, form_id: form_id)
 
     ~H"""
     <form
-      id={"part-form-#{@part.id}"}
-      phx-change="part_change"
-      phx-submit="part_check"
+      id={@form_id}
+      phx-change={if(@exam_mode, do: "exam_part_change", else: "part_change")}
+      phx-submit={if(@exam_mode, do: "exam_part_noop", else: "part_check")}
       class="space-y-4"
     >
       <input type="hidden" name="part_id" value={@part.id} />
+      <input :if={@exam_mode} type="hidden" name="problem_idx" value={@problem_index} />
       <input
+        :if={not @exam_mode}
         type="hidden"
         name="elapsed_seconds"
         value={@elapsed_seconds}
         data-stopwatch-input
+      />
+      <input
+        :if={@exam_mode}
+        type="hidden"
+        name="total_elapsed_seconds"
+        value={@elapsed_seconds}
+        data-exam-total-elapsed-input
+      />
+      <input
+        :if={@exam_mode}
+        type="hidden"
+        name="problem_elapsed_seconds"
+        value="0"
+        data-exam-problem-seconds-input
       />
 
       <%= case @kind do %>
@@ -191,12 +215,12 @@ defmodule NetLabWeb.PracticeComponents do
             part={@part}
             notes={@part_state.notes}
             checked_set={@part_state.rubric_checked}
-            revealed?={@part_state.revealed?}
+            revealed?={if(@exam_mode, do: false, else: @part_state.revealed?)}
             locale={@locale}
           />
       <% end %>
 
-      <div class="flex flex-wrap items-center gap-3 pt-1">
+      <div :if={not @exam_mode} class="flex flex-wrap items-center gap-3 pt-1">
         <button
           type="submit"
           id={"check-btn-#{@part.id}"}
@@ -774,23 +798,28 @@ defmodule NetLabWeb.PracticeComponents do
   attr :part, :map, required: true
   attr :result, :any, required: true
   attr :instance, :any, default: nil
+  attr :id_prefix, :string, default: nil
 
   def part_feedback_banner(assigns) do
     {status, details} = assigns.result
     first_wrong_msg = format_first_wrong_message(assigns.part, details, assigns.instance)
     row_mismatch_msg = format_row_count_message(details)
 
+    dom_suffix =
+      if assigns.id_prefix, do: "#{assigns.id_prefix}-#{assigns.part.id}", else: assigns.part.id
+
     assigns =
       assign(assigns,
         status: status,
         details: details,
         first_wrong_msg: first_wrong_msg,
-        row_mismatch_msg: row_mismatch_msg
+        row_mismatch_msg: row_mismatch_msg,
+        dom_suffix: dom_suffix
       )
 
     ~H"""
     <div
-      id={"feedback-#{@part.id}"}
+      id={"feedback-#{@dom_suffix}"}
       role="status"
       class={[
         "rounded-lg border px-4 py-3 text-sm",
@@ -886,9 +915,13 @@ defmodule NetLabWeb.PracticeComponents do
   attr :part, :map, required: true
   attr :instance, :any, default: nil
   attr :locale, :string, required: true
+  attr :id_prefix, :string, default: nil
 
   def two_layer_solution(assigns) do
     kind = assigns.part.answer.kind
+
+    dom_suffix =
+      if assigns.id_prefix, do: "#{assigns.id_prefix}-#{assigns.part.id}", else: assigns.part.id
 
     {mat_rows, mat_cols} =
       if kind == :matrix do
@@ -900,11 +933,17 @@ defmodule NetLabWeb.PracticeComponents do
         {[], []}
       end
 
-    assigns = assign(assigns, kind: kind, mat_rows: mat_rows, mat_cols: mat_cols)
+    assigns =
+      assign(assigns,
+        kind: kind,
+        mat_rows: mat_rows,
+        mat_cols: mat_cols,
+        dom_suffix: dom_suffix
+      )
 
     ~H"""
     <div
-      id={"solution-#{@part.id}"}
+      id={"solution-#{@dom_suffix}"}
       class="rounded-xl border border-slate-200 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-900/60"
     >
       <div class="space-y-1.5">
@@ -912,7 +951,7 @@ defmodule NetLabWeb.PracticeComponents do
           {gettext("Answer and key idea")}
         </p>
         <.md
-          id={"sol-key-#{@part.id}"}
+          id={"sol-key-#{@dom_suffix}"}
           content={@part.solution_html.key}
           locale={@locale}
           compact={true}
@@ -930,7 +969,7 @@ defmodule NetLabWeb.PracticeComponents do
 
         <div class="mt-3 space-y-3">
           <.md
-            id={"sol-full-#{@part.id}"}
+            id={"sol-full-#{@dom_suffix}"}
             content={@part.solution_html.full}
             locale={@locale}
             compact={true}
@@ -938,7 +977,7 @@ defmodule NetLabWeb.PracticeComponents do
 
           <div :if={@kind == :table} class="pt-1">
             <.data_table
-              id={"sol-ref-table-#{@part.id}"}
+              id={"sol-ref-table-#{@dom_suffix}"}
               columns={@part.answer.columns}
               rows={@part.answer.value}
               locale={@locale}
@@ -947,7 +986,7 @@ defmodule NetLabWeb.PracticeComponents do
 
           <div :if={@kind == :matrix} class="pt-1">
             <.matrix
-              id={"sol-ref-matrix-#{@part.id}"}
+              id={"sol-ref-matrix-#{@dom_suffix}"}
               rows={@mat_rows}
               cols={@mat_cols}
               cells={@part.answer.value}

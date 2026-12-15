@@ -415,12 +415,22 @@ defmodule NetLabWeb.ProgressLive do
 
         <!-- Exam History -->
         <section aria-labelledby="exam-history-heading" class="space-y-4">
-          <h2
-            id="exam-history-heading"
-            class="text-lg font-bold tracking-tight text-slate-900 dark:text-slate-100"
-          >
-            {gettext("Exam simulation history")}
-          </h2>
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <h2
+              id="exam-history-heading"
+              class="text-lg font-bold tracking-tight text-slate-900 dark:text-slate-100"
+            >
+              {gettext("Exam simulation history")}
+            </h2>
+            <.link
+              id="progress-start-exam-link"
+              navigate={~p"/exam?lang=#{@locale}"}
+              class="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:border-teal-500 hover:text-teal-800 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+            >
+              <span>{gettext("Start exam simulation")}</span>
+              <.icon name="hero-arrow-right-micro" class="size-3.5" />
+            </.link>
+          </div>
 
           <%= if @summary.exams == [] do %>
             <p class="rounded-xl border border-slate-200 bg-white p-5 text-sm text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400">
