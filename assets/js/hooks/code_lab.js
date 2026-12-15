@@ -361,6 +361,7 @@ export const CodeLab = {
     })
     this.el.querySelectorAll("[data-code-lab-stop-btn]").forEach((btn) => {
       btn.classList.toggle("hidden", !this.busy)
+      btn.classList.toggle("inline-flex", this.busy)
     })
   },
 

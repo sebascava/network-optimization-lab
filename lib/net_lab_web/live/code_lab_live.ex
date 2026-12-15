@@ -425,7 +425,7 @@ defmodule NetLabWeb.CodeLabLive do
                     type="button"
                     data-code-lab-action="stop"
                     data-code-lab-stop-btn
-                    class="hidden inline-flex items-center gap-1.5 rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white shadow-2xs transition hover:bg-rose-700"
+                    class="hidden items-center gap-1.5 rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white shadow-2xs transition hover:bg-rose-700"
                   >
                     <.icon name="hero-stop-micro" class="size-3.5" />
                     <span>{gettext("Stop")}</span>
@@ -567,7 +567,7 @@ defmodule NetLabWeb.CodeLabLive do
                   type="button"
                   data-code-lab-action="stop"
                   data-code-lab-stop-btn
-                  class="hidden inline-flex items-center gap-1.5 rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white shadow-2xs transition hover:bg-rose-700"
+                  class="hidden items-center gap-1.5 rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white shadow-2xs transition hover:bg-rose-700"
                 >
                   <.icon name="hero-stop-micro" class="size-3.5" />
                   <span>{gettext("Stop")}</span>
