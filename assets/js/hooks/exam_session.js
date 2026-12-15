@@ -32,17 +32,38 @@ const safeRemoveItem = (key) => {
   }
 }
 
+const sanitizeProblemSeconds = (raw) => {
+  if (!isPlainObject(raw)) return {}
+  const clean = {}
+  for (const [k, v] of Object.entries(raw)) {
+    const n = Number(v)
+    if (Number.isFinite(n) && n >= 0) {
+      clean[k] = Math.floor(n)
+    }
+  }
+  return clean
+}
+
 export const readActiveExamState = () => {
   const raw = safeGetItem(ACTIVE_EXAM_STORAGE_KEY)
   if (!raw) return null
 
   try {
     const parsed = JSON.parse(raw)
-    if (!isPlainObject(parsed) || typeof parsed.exam_id !== "string") {
+    if (
+      !isPlainObject(parsed) ||
+      typeof parsed.exam_id !== "string" ||
+      parsed.exam_id.length === 0 ||
+      typeof parsed.remaining_seconds !== "number" ||
+      !Number.isFinite(parsed.remaining_seconds) ||
+      parsed.remaining_seconds < 0
+    ) {
+      safeRemoveItem(ACTIVE_EXAM_STORAGE_KEY)
       return null
     }
     return parsed
   } catch (_err) {
+    safeRemoveItem(ACTIVE_EXAM_STORAGE_KEY)
     return null
   }
 }
@@ -71,8 +92,15 @@ export const ExamSession = {
     this.problemSeconds = {}
     this.answers = {}
     this.timeUpSent = false
+    this.pendingRestore = false
 
-    this.onDomUpdate = () => this.syncInputs()
+    this.onDomUpdate = () => {
+      if (this.mode === "running") {
+        this.renderDisplays()
+      } else {
+        this.syncInputs()
+      }
+    }
     window.addEventListener("phx:update", this.onDomUpdate)
 
     this.handleEvent("exam:sync_state", (payload) => {
@@ -83,15 +111,37 @@ export const ExamSession = {
       if (isPlainObject(payload.answers)) {
         this.answers = payload.answers
       }
+      this.pendingRestore = false
       this.persistState()
       this.renderDisplays()
     })
 
     this.handleEvent("exam:clear_state", (payload) => {
       this.stopTimer()
+      this.pendingRestore = false
       const stored = readActiveExamState()
       if (!payload || !payload.exam_id || (stored && stored.exam_id === payload.exam_id)) {
         safeRemoveItem(ACTIVE_EXAM_STORAGE_KEY)
+      }
+    })
+
+    this.handleEvent("exam:reset_state", (payload) => {
+      if (payload && payload.exam_id && payload.exam_id !== this.examId) return
+      this.stopTimer()
+      safeRemoveItem(ACTIVE_EXAM_STORAGE_KEY)
+      this.totalSeconds = parseInt(this.el.dataset.totalSeconds || "3600", 10) || 3600
+      this.remainingSeconds = this.totalSeconds
+      this.totalElapsed = 0
+      this.currentIndex = 0
+      this.problemSeconds = {}
+      this.answers = {}
+      this.timeUpSent = false
+      this.pendingRestore = false
+
+      if (this.mode === "running") {
+        this.persistState()
+        this.renderDisplays()
+        this.startTimer()
       }
     })
 
@@ -105,10 +155,16 @@ export const ExamSession = {
   },
 
   reconnected() {
-    if (this.mode === "running" && !this.timeUpSent) {
-      const stored = readActiveExamState()
-      if (stored && stored.exam_id === this.examId) {
-        this.pushEvent("exam:restore", stored)
+    if (this.mode === "running") {
+      if (this.remainingSeconds <= 0) {
+        this.timeUpSent = false
+        this.triggerTimeUp()
+      } else {
+        const stored = readActiveExamState()
+        if (stored && stored.exam_id === this.examId) {
+          this.pendingRestore = true
+          this.pushEvent("exam:restore", stored)
+        }
       }
     }
   },
@@ -128,6 +184,7 @@ export const ExamSession = {
       this.totalSeconds = parseInt(this.el.dataset.totalSeconds || "3600", 10) || 3600
       this.currentIndex = nextIndex
       this.timeUpSent = false
+      this.pendingRestore = false
 
       if (this.mode === "running") {
         this.restoreOrInitRunningExam()
@@ -140,7 +197,11 @@ export const ExamSession = {
     }
 
     if (this.mode === "running") {
-      if (nextIndex !== this.currentIndex) {
+      if (this.pendingRestore) {
+        if (nextIndex === this.currentIndex) {
+          this.pendingRestore = false
+        }
+      } else if (nextIndex !== this.currentIndex) {
         this.currentIndex = nextIndex
         this.persistState()
       }
@@ -175,22 +236,34 @@ export const ExamSession = {
   restoreOrInitRunningExam() {
     const stored = readActiveExamState()
     if (stored && stored.exam_id === this.examId) {
-      this.remainingSeconds = Math.max(0, Math.floor(Number(stored.remaining_seconds) || 0))
+      this.remainingSeconds = Math.min(
+        this.totalSeconds,
+        Math.max(0, Math.floor(Number(stored.remaining_seconds) || 0))
+      )
       this.totalElapsed = Math.max(0, Math.floor(Number(stored.total_elapsed_seconds) || 0))
       this.currentIndex = Math.max(0, Math.floor(Number(stored.current_index) || 0))
-      this.problemSeconds = isPlainObject(stored.problem_seconds) ? {...stored.problem_seconds} : {}
+      this.problemSeconds = sanitizeProblemSeconds(stored.problem_seconds)
       this.answers = isPlainObject(stored.answers) ? {...stored.answers} : {}
 
       if (this.remainingSeconds <= 0) {
         this.triggerTimeUp()
       } else {
-        this.pushEvent("exam:restore", stored)
+        this.pendingRestore = true
+        this.pushEvent("exam:restore", {
+          ...stored,
+          remaining_seconds: this.remainingSeconds,
+          total_elapsed_seconds: this.totalElapsed,
+          current_index: this.currentIndex,
+          problem_seconds: this.problemSeconds,
+          answers: this.answers,
+        })
       }
     } else {
       this.remainingSeconds = this.totalSeconds
       this.totalElapsed = 0
       this.problemSeconds = {}
       this.answers = {}
+      this.pendingRestore = false
       this.persistState()
     }
   },
@@ -297,6 +370,7 @@ export const ExamSession = {
 
   syncInputs() {
     const probSecs = Number(this.problemSeconds[String(this.currentIndex)]) || 0
+    const probJson = JSON.stringify(this.problemSeconds)
     document.querySelectorAll("input[data-exam-total-elapsed-input]").forEach((inp) => {
       inp.value = String(this.totalElapsed)
     })
@@ -305,6 +379,9 @@ export const ExamSession = {
     })
     document.querySelectorAll("input[data-exam-problem-seconds-input]").forEach((inp) => {
       inp.value = String(probSecs)
+    })
+    document.querySelectorAll("input[data-exam-problem-seconds-json-input]").forEach((inp) => {
+      inp.value = probJson
     })
   },
 }

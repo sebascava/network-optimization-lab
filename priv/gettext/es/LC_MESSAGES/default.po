@@ -158,8 +158,8 @@ msgstr[0] "%{count} problema"
 msgstr[1] "%{count} problemas"
 
 #: lib/net_lab_web/components/lab_components.ex:178
-#: lib/net_lab_web/live/exam_live.ex:1033
-#: lib/net_lab_web/live/exam_live.ex:1039
+#: lib/net_lab_web/live/exam_live.ex:1076
+#: lib/net_lab_web/live/exam_live.ex:1082
 #, elixir-autogen, elixir-format
 msgid "%{min} min"
 msgstr "%{min} min"
@@ -597,12 +597,12 @@ msgstr[1] "%{count} pistas usadas"
 msgid "%{static} static · %{gen} generators"
 msgstr "%{static} fijos · %{gen} generadores"
 
-#: lib/net_lab_web/components/practice_components.ex:608
+#: lib/net_lab_web/components/practice_components.ex:642
 #, elixir-autogen, elixir-format
 msgid "Add 3 rows"
 msgstr "Añadir 3 filas"
 
-#: lib/net_lab_web/components/practice_components.ex:598
+#: lib/net_lab_web/components/practice_components.ex:632
 #, elixir-autogen, elixir-format
 msgid "Add row"
 msgstr "Añadir fila"
@@ -639,7 +639,7 @@ msgstr "Todos los estados"
 msgid "All types"
 msgstr "Todos los tipos"
 
-#: lib/net_lab_web/components/practice_components.ex:951
+#: lib/net_lab_web/components/practice_components.ex:991
 #, elixir-autogen, elixir-format
 msgid "Answer and key idea"
 msgstr "Respuesta e idea clave"
@@ -649,12 +649,12 @@ msgstr "Respuesta e idea clave"
 msgid "Breadcrumb"
 msgstr "Ruta de navegación"
 
-#: lib/net_lab_web/components/practice_components.ex:235
+#: lib/net_lab_web/components/practice_components.ex:256
 #, elixir-autogen, elixir-format
 msgid "Check answer"
 msgstr "Comprobar respuesta"
 
-#: lib/net_lab_web/components/practice_components.ex:301
+#: lib/net_lab_web/components/practice_components.ex:327
 #, elixir-autogen, elixir-format
 msgid "Choose one option"
 msgstr "Elige una opción"
@@ -669,7 +669,7 @@ msgstr "Limpiar filtros"
 msgid "Compare with model answer"
 msgstr "Comparar con la respuesta modelo"
 
-#: lib/net_lab_web/components/practice_components.ex:862
+#: lib/net_lab_web/components/practice_components.ex:902
 #, elixir-autogen, elixir-format
 msgid "Compare your draft with the rubric and tick each satisfied item"
 msgstr "Compara tu borrador con la rúbrica y marca cada criterio cumplido"
@@ -691,36 +691,36 @@ msgstr "Concepto"
 msgid "Conceptual reasoning"
 msgstr "Razonamiento conceptual"
 
-#: lib/net_lab_web/live/exam_live.ex:1320
+#: lib/net_lab_web/live/exam_live.ex:1369
 #: lib/net_lab_web/live/practice_live.ex:768
 #, elixir-autogen, elixir-format
 msgid "Conventions & tie-breaking rules"
 msgstr "Convenciones y reglas de desempate"
 
-#: lib/net_lab_web/components/practice_components.ex:843
-#: lib/net_lab_web/live/exam_live.ex:1683
+#: lib/net_lab_web/components/practice_components.ex:883
+#: lib/net_lab_web/live/exam_live.ex:1743
 #: lib/net_lab_web/live/practice_live.ex:959
 #, elixir-autogen, elixir-format
 msgid "Correct"
 msgstr "Correcto"
 
-#: lib/net_lab_web/components/practice_components.ex:576
-#: lib/net_lab_web/components/practice_components.ex:577
+#: lib/net_lab_web/components/practice_components.ex:610
+#: lib/net_lab_web/components/practice_components.ex:611
 #, elixir-autogen, elixir-format
 msgid "Delete row %{row}"
 msgstr "Eliminar fila %{row}"
 
-#: lib/net_lab_web/components/practice_components.ex:271
+#: lib/net_lab_web/components/practice_components.ex:294
 #, elixir-autogen, elixir-format
 msgid "Enter a number"
 msgstr "Introduce un número"
 
-#: lib/net_lab_web/components/practice_components.ex:526
+#: lib/net_lab_web/components/practice_components.ex:560
 #, elixir-autogen, elixir-format
 msgid "Enter one row per step/iteration. Use inf (or ∞) for infinity, - for undefined, and {a,b} (or {}) for sets."
 msgstr "Introduce una fila por paso o iteración. Usa inf (o ∞) para infinito, - para indefinido y {a,b} (o {}) para conjuntos."
 
-#: lib/net_lab_web/components/practice_components.ex:904
+#: lib/net_lab_web/components/practice_components.ex:944
 #, elixir-autogen, elixir-format
 msgid "Expected %{expected} rows, you entered %{actual}."
 msgstr "Se esperaban %{expected} filas, introdujiste %{actual}."
@@ -735,13 +735,13 @@ msgstr "Explica con tus propias palabras la razón matemática antes de comparar
 msgid "Filter in Practice hub"
 msgstr "Filtrar en el centro de práctica"
 
-#: lib/net_lab_web/components/practice_components.ex:893
+#: lib/net_lab_web/components/practice_components.ex:933
 #, elixir-autogen, elixir-format
 msgid "First mismatch at position %{pos}."
 msgstr "Primera discrepancia en la posición %{pos}."
 
-#: lib/net_lab_web/components/practice_components.ex:878
-#: lib/net_lab_web/components/practice_components.ex:888
+#: lib/net_lab_web/components/practice_components.ex:918
+#: lib/net_lab_web/components/practice_components.ex:928
 #, elixir-autogen, elixir-format
 msgid "First mismatch at row %{row}, column %{col}."
 msgstr "Primera discrepancia en la fila %{row}, columna %{col}."
@@ -752,7 +752,7 @@ msgstr "Primera discrepancia en la fila %{row}, columna %{col}."
 msgid "Formulation"
 msgstr "Formulación"
 
-#: lib/net_lab_web/components/practice_components.ex:967
+#: lib/net_lab_web/components/practice_components.ex:1007
 #, elixir-autogen, elixir-format
 msgid "Full working"
 msgstr "Desarrollo completo"
@@ -784,7 +784,7 @@ msgstr "Pista 2 · Estructurar"
 msgid "Hint 3 · Nudge"
 msgstr "Pista 3 · Impulso"
 
-#: lib/net_lab_web/components/practice_components.ex:856
+#: lib/net_lab_web/components/practice_components.ex:896
 #, elixir-autogen, elixir-format
 msgid "Incorrect — check the highlighted feedback below"
 msgstr "Incorrecto — revisa los elementos resaltados abajo"
@@ -809,7 +809,7 @@ msgstr "Explicación modelo"
 msgid "Needs review"
 msgstr "Por repasar"
 
-#: lib/net_lab_web/live/exam_live.ex:881
+#: lib/net_lab_web/live/exam_live.ex:924
 #: lib/net_lab_web/live/flashcards_live.ex:351
 #: lib/net_lab_web/live/practice_hub_live.ex:339
 #, elixir-autogen, elixir-format
@@ -826,7 +826,7 @@ msgstr "Nueva instancia"
 msgid "No problems match the selected filters."
 msgstr "Ningún problema coincide con los filtros seleccionados."
 
-#: lib/net_lab_web/components/practice_components.ex:259
+#: lib/net_lab_web/components/practice_components.ex:282
 #, elixir-autogen, elixir-format
 msgid "Numeric answer"
 msgstr "Respuesta numérica"
@@ -836,17 +836,17 @@ msgstr "Respuesta numérica"
 msgid "Open Practice hub"
 msgstr "Abrir centro de práctica"
 
-#: lib/net_lab_web/components/practice_components.ex:445
+#: lib/net_lab_web/components/practice_components.ex:476
 #, elixir-autogen, elixir-format
 msgid "Ordered sequence of tokens"
 msgstr "Secuencia ordenada de elementos"
 
-#: lib/net_lab_web/components/practice_components.ex:476
+#: lib/net_lab_web/components/practice_components.ex:507
 #, elixir-autogen, elixir-format
 msgid "Parsed:"
 msgstr "Interpretado:"
 
-#: lib/net_lab_web/components/practice_components.ex:850
+#: lib/net_lab_web/components/practice_components.ex:890
 #, elixir-autogen, elixir-format
 msgid "Partially correct (%{pct}%)"
 msgstr "Parcialmente correcto (%{pct}%)"
@@ -890,7 +890,7 @@ msgstr "Cronómetro de práctica"
 msgid "Problem Bank & Random Generators"
 msgstr "Banco de problemas y generadores aleatorios"
 
-#: lib/net_lab_web/live/exam_live.ex:1334
+#: lib/net_lab_web/live/exam_live.ex:1383
 #: lib/net_lab_web/live/practice_live.ex:782
 #, elixir-autogen, elixir-format
 msgid "Problem parts"
@@ -901,7 +901,7 @@ msgstr "Apartados del problema"
 msgid "Problem type"
 msgstr "Tipo de problema"
 
-#: lib/net_lab_web/components/practice_components.ex:620
+#: lib/net_lab_web/components/practice_components.ex:654
 #, elixir-autogen, elixir-format
 msgid "Remove last row"
 msgstr "Quitar última fila"
@@ -912,13 +912,13 @@ msgstr "Quitar última fila"
 msgid "Resume"
 msgstr "Reanudar"
 
-#: lib/net_lab_web/components/practice_components.ex:564
-#: lib/net_lab_web/components/practice_components.ex:689
+#: lib/net_lab_web/components/practice_components.ex:598
+#: lib/net_lab_web/components/practice_components.ex:726
 #, elixir-autogen, elixir-format
 msgid "Row %{row}, column %{col}"
 msgstr "Fila %{row}, columna %{col}"
 
-#: lib/net_lab_web/components/practice_components.ex:540
+#: lib/net_lab_web/components/practice_components.ex:574
 #, elixir-autogen, elixir-format
 msgid "Row actions"
 msgstr "Acciones de fila"
@@ -928,7 +928,7 @@ msgstr "Acciones de fila"
 msgid "Seed #%{seed}"
 msgstr "Semilla #%{seed}"
 
-#: lib/net_lab_web/components/practice_components.ex:368
+#: lib/net_lab_web/components/practice_components.ex:397
 #, elixir-autogen, elixir-format
 msgid "Select all that apply"
 msgstr "Selecciona todas las opciones que apliquen"
@@ -943,12 +943,12 @@ msgstr "Autoevaluación"
 msgid "Self-assessment — how well did your reasoning match?"
 msgstr "Autoevaluación — ¿qué tan bien coincidió tu razonamiento?"
 
-#: lib/net_lab_web/components/practice_components.ex:759
+#: lib/net_lab_web/components/practice_components.ex:799
 #, elixir-autogen, elixir-format
 msgid "Self-check rubric — tick every item present in your solution:"
 msgstr "Rúbrica de autocorrección — marca cada elemento presente en tu solución:"
 
-#: lib/net_lab_web/components/practice_components.ex:447
+#: lib/net_lab_web/components/practice_components.ex:478
 #, elixir-autogen, elixir-format
 msgid "Set of items (order does not matter)"
 msgstr "Conjunto de elementos (el orden no importa)"
@@ -963,7 +963,7 @@ msgstr "Mostrar"
 msgid "Show hint (%{used}/%{total})"
 msgstr "Mostrar pista (%{used}/%{total})"
 
-#: lib/net_lab_web/components/practice_components.ex:233
+#: lib/net_lab_web/components/practice_components.ex:254
 #, elixir-autogen, elixir-format
 msgid "Show rubric & solution"
 msgstr "Mostrar rúbrica y solución"
@@ -1007,7 +1007,7 @@ msgstr "Tema"
 msgid "Unlimited random generators"
 msgstr "Generadores aleatorios ilimitados"
 
-#: lib/net_lab_web/components/practice_components.ex:232
+#: lib/net_lab_web/components/practice_components.ex:253
 #, elixir-autogen, elixir-format
 msgid "Update self-check"
 msgstr "Actualizar autocorrección"
@@ -1017,7 +1017,7 @@ msgstr "Actualizar autocorrección"
 msgid "Why does this work?"
 msgstr "¿Por qué funciona esto?"
 
-#: lib/net_lab_web/components/practice_components.ex:749
+#: lib/net_lab_web/components/practice_components.ex:789
 #, elixir-autogen, elixir-format
 msgid "Write your sets, variables, objective and constraints on paper or sketch them here before revealing the rubric..."
 msgstr "Escribe tus conjuntos, variables, objetivo y restricciones en papel o esbózalos aquí antes de revelar la rúbrica..."
@@ -1027,7 +1027,7 @@ msgstr "Escribe tus conjuntos, variables, objetivo y restricciones en papel o es
 msgid "Wrong"
 msgstr "Incorrecto"
 
-#: lib/net_lab_web/components/practice_components.ex:742
+#: lib/net_lab_web/components/practice_components.ex:782
 #, elixir-autogen, elixir-format
 msgid "Your draft (optional — or write on paper first)"
 msgstr "Tu borrador (opcional — o escríbelo primero en papel)"
@@ -1037,12 +1037,12 @@ msgstr "Tu borrador (opcional — o escríbelo primero en papel)"
 msgid "Your explanation"
 msgstr "Tu explicación"
 
-#: lib/net_lab_web/components/practice_components.ex:466
+#: lib/net_lab_web/components/practice_components.ex:497
 #, elixir-autogen, elixir-format
 msgid "e.g. (1,2) (2,3) or {} for empty set"
 msgstr "p. ej. (1,2) (2,3) o {} para el conjunto vacío"
 
-#: lib/net_lab_web/components/practice_components.ex:465
+#: lib/net_lab_web/components/practice_components.ex:496
 #, elixir-autogen, elixir-format
 msgid "e.g. 1 3 2 4 5"
 msgstr "p. ej. 1 3 2 4 5"
@@ -1052,12 +1052,12 @@ msgstr "p. ej. 1 3 2 4 5"
 msgid "target %{count} min"
 msgstr "objetivo %{count} min"
 
-#: lib/net_lab_web/components/practice_components.ex:261
+#: lib/net_lab_web/components/practice_components.ex:284
 #, elixir-autogen, elixir-format
 msgid "tolerance ±%{tol}"
 msgstr "tolerancia ±%{tol}"
 
-#: lib/net_lab_web/components/practice_components.ex:452
+#: lib/net_lab_web/components/practice_components.ex:483
 #, elixir-autogen, elixir-format
 msgid "undirected pairs: (u,v) = (v,u)"
 msgstr "pares no dirigidos: (u,v) = (v,u)"
@@ -1557,7 +1557,7 @@ msgstr "Tu progreso nunca sale de tu navegador. Exporta una copia en JSON para c
 msgid "Your saved progress was migrated from version %{ver} to the latest format (v1)."
 msgstr "Tu progreso guardado se migró desde la versión %{ver} al formato más reciente (v1)."
 
-#: lib/net_lab_web/live/exam_live.ex:1156
+#: lib/net_lab_web/live/exam_live.ex:1199
 #, elixir-autogen, elixir-format
 msgid "%{answered}/%{total} answered"
 msgstr "%{answered}/%{total} respondidos"
@@ -1574,32 +1574,32 @@ msgstr[1] "%{count} simulacros completados"
 msgid "10 mixed problems · 60 min"
 msgstr "10 problemas mixtos · 60 min"
 
-#: lib/net_lab_web/live/exam_live.ex:1050
+#: lib/net_lab_web/live/exam_live.ex:1093
 #, elixir-autogen, elixir-format
 msgid "Answers are saved in your browser so reloading will not lose work."
 msgstr "Tus respuestas se guardan en el navegador para que recargar la página no borre tu trabajo."
 
-#: lib/net_lab_web/live/exam_live.ex:1501
+#: lib/net_lab_web/live/exam_live.ex:1550
 #, elixir-autogen, elixir-format
 msgid "Correct / Partial"
 msgstr "Correctos / Parciales"
 
-#: lib/net_lab_web/live/exam_live.ex:1028
+#: lib/net_lab_web/live/exam_live.ex:1071
 #, elixir-autogen, elixir-format
 msgid "Countdown"
 msgstr "Cuenta atrás"
 
-#: lib/net_lab_web/live/exam_live.ex:960
+#: lib/net_lab_web/live/exam_live.ex:1003
 #, elixir-autogen, elixir-format
 msgid "Currently %{min} min for this selection"
 msgstr "Actualmente %{min} min para esta selección"
 
-#: lib/net_lab_web/live/exam_live.ex:852
+#: lib/net_lab_web/live/exam_live.ex:895
 #, elixir-autogen, elixir-format
 msgid "Default: 10 problems (max 15)"
 msgstr "Por defecto: 10 problemas (máx. 15)"
 
-#: lib/net_lab_web/live/exam_live.ex:820
+#: lib/net_lab_web/live/exam_live.ex:863
 #, elixir-autogen, elixir-format
 msgid "Discard"
 msgstr "Descartar"
@@ -1609,227 +1609,227 @@ msgstr "Descartar"
 msgid "Exam"
 msgstr "Examen"
 
-#: lib/net_lab_web/live/exam_live.ex:797
+#: lib/net_lab_web/live/exam_live.ex:840
 #, elixir-autogen, elixir-format
 msgid "Exam in progress"
 msgstr "Examen en curso"
 
-#: lib/net_lab_web/live/exam_live.ex:1224
+#: lib/net_lab_web/live/exam_live.ex:1273
 #, elixir-autogen, elixir-format
 msgid "Exam problems"
 msgstr "Problemas del examen"
 
-#: lib/net_lab_web/live/exam_live.ex:1433
+#: lib/net_lab_web/live/exam_live.ex:1482
 #, elixir-autogen, elixir-format
 msgid "Exam review"
 msgstr "Revisión del examen"
 
-#: lib/net_lab_web/live/exam_live.ex:1046
+#: lib/net_lab_web/live/exam_live.ex:1089
 #, elixir-autogen, elixir-format
 msgid "Exam rules"
 msgstr "Reglas del examen"
 
-#: lib/net_lab_web/live/exam_live.ex:861
+#: lib/net_lab_web/live/exam_live.ex:904
 #, elixir-autogen, elixir-format
 msgid "Exam seed"
 msgstr "Semilla del examen"
 
-#: lib/net_lab_web/live/exam_live.ex:60
-#: lib/net_lab_web/live/exam_live.ex:77
-#: lib/net_lab_web/live/exam_live.ex:98
-#: lib/net_lab_web/live/exam_live.ex:780
+#: lib/net_lab_web/live/exam_live.ex:61
+#: lib/net_lab_web/live/exam_live.ex:79
+#: lib/net_lab_web/live/exam_live.ex:100
+#: lib/net_lab_web/live/exam_live.ex:823
 #, elixir-autogen, elixir-format
 msgid "Exam simulation"
 msgstr "Simulacro de examen"
 
-#: lib/net_lab_web/live/exam_live.ex:1430
+#: lib/net_lab_web/live/exam_live.ex:1479
 #, elixir-autogen, elixir-format
 msgid "Exam simulation completed"
 msgstr "Simulacro de examen completado"
 
-#: lib/net_lab_web/live/exam_live.ex:1037
+#: lib/net_lab_web/live/exam_live.ex:1080
 #, elixir-autogen, elixir-format
 msgid "Expected sum"
 msgstr "Suma esperada"
 
-#: lib/net_lab_web/live/exam_live.ex:1398
+#: lib/net_lab_web/live/exam_live.ex:1447
 #, elixir-autogen, elixir-format
 msgid "Finish & review exam"
 msgstr "Finalizar y revisar examen"
 
-#: lib/net_lab_web/live/exam_live.ex:1181
+#: lib/net_lab_web/live/exam_live.ex:1224
 #, elixir-autogen, elixir-format
 msgid "Finish and grade now? You have entered answers for %{answered} of %{total} problems."
 msgstr "¿Finalizar y corregir ahora? Has introducido respuestas en %{answered} de %{total} problemas."
 
-#: lib/net_lab_web/live/exam_live.ex:1169
+#: lib/net_lab_web/live/exam_live.ex:1212
 #, elixir-autogen, elixir-format
 msgid "Finish exam"
 msgstr "Finalizar examen"
 
-#: lib/net_lab_web/live/exam_live.ex:917
+#: lib/net_lab_web/live/exam_live.ex:960
 #, elixir-autogen, elixir-format
 msgid "Fixed duration"
 msgstr "Duración fija"
 
-#: lib/net_lab_web/live/exam_live.ex:877
+#: lib/net_lab_web/live/exam_live.ex:920
 #, elixir-autogen, elixir-format
 msgid "Generate a fresh random seed"
 msgstr "Generar una nueva semilla aleatoria"
 
-#: lib/net_lab_web/live/exam_live.ex:973
+#: lib/net_lab_web/live/exam_live.ex:1016
 #, elixir-autogen, elixir-format
 msgid "Included topics"
 msgstr "Temas incluidos"
 
-#: lib/net_lab_web/live/exam_live.ex:1691
+#: lib/net_lab_web/live/exam_live.ex:1751
 #, elixir-autogen, elixir-format
 msgid "Incorrect"
 msgstr "Incorrecto"
 
-#: lib/net_lab_web/live/exam_live.ex:1570
+#: lib/net_lab_web/live/exam_live.ex:1630
 #, elixir-autogen, elixir-format
 msgid "Inspect part results & model solutions"
 msgstr "Inspeccionar resultados por apartado y soluciones modelo"
 
-#: lib/net_lab_web/live/exam_live.ex:1215
+#: lib/net_lab_web/live/exam_live.ex:1264
 #, elixir-autogen, elixir-format
 msgid "Keep working"
 msgstr "Seguir trabajando"
 
-#: lib/net_lab_web/live/exam_live.ex:927
+#: lib/net_lab_web/live/exam_live.ex:970
 #, elixir-autogen, elixir-format
 msgid "Minutes"
 msgstr "Minutos"
 
-#: lib/net_lab_web/live/exam_live.ex:1462
+#: lib/net_lab_web/live/exam_live.ex:1511
 #, elixir-autogen, elixir-format
 msgid "New exam"
 msgstr "Nuevo examen"
 
-#: lib/net_lab_web/live/exam_live.ex:1387
+#: lib/net_lab_web/live/exam_live.ex:1436
 #, elixir-autogen, elixir-format
 msgid "Next problem"
 msgstr "Siguiente problema"
 
-#: lib/net_lab_web/live/exam_live.ex:1049
+#: lib/net_lab_web/live/exam_live.ex:1092
 #, elixir-autogen, elixir-format
 msgid "No hints and no solutions are shown while the clock is running."
 msgstr "No se muestran pistas ni soluciones mientras corre el reloj."
 
-#: lib/net_lab_web/live/exam_live.ex:840
+#: lib/net_lab_web/live/exam_live.ex:883
 #, elixir-autogen, elixir-format
 msgid "Number of problems"
 msgstr "Número de problemas"
 
-#: lib/net_lab_web/live/exam_live.ex:1563
+#: lib/net_lab_web/live/exam_live.ex:1623
 #, elixir-autogen, elixir-format
 msgid "Open full solution"
 msgstr "Abrir solución completa"
 
-#: lib/net_lab_web/live/exam_live.ex:1685
+#: lib/net_lab_web/live/exam_live.ex:1745
 #, elixir-autogen, elixir-format
 msgid "Partial · %{pct}%"
 msgstr "Parcial · %{pct}%"
 
-#: lib/net_lab_web/live/exam_live.ex:1531
+#: lib/net_lab_web/live/exam_live.ex:1591
 #, elixir-autogen, elixir-format
 msgid "Per-problem breakdown & solutions"
 msgstr "Desglose por problema y soluciones"
 
-#: lib/net_lab_web/live/exam_live.ex:783
+#: lib/net_lab_web/live/exam_live.ex:826
 #, elixir-autogen, elixir-format
 msgid "Practise under real exam conditions: mixed level-2 and generated problems across topics, one global countdown, per-problem time budgets, and no hints or solutions until you finish."
 msgstr "Practica en condiciones reales de examen: mezcla de problemas de nivel 2 y generados de distintos temas, cuenta atrás global, presupuesto de tiempo por problema y sin pistas ni soluciones hasta finalizar."
 
-#: lib/net_lab_web/live/exam_live.ex:1377
+#: lib/net_lab_web/live/exam_live.ex:1426
 #, elixir-autogen, elixir-format
 msgid "Previous problem"
 msgstr "Problema anterior"
 
-#: lib/net_lab_web/live/exam_live.ex:1259
+#: lib/net_lab_web/live/exam_live.ex:1308
 #, elixir-autogen, elixir-format
 msgid "Problem %{num} / %{total}"
 msgstr "Problema %{num} / %{total}"
 
-#: lib/net_lab_web/live/exam_live.ex:1127
+#: lib/net_lab_web/live/exam_live.ex:1170
 #, elixir-autogen, elixir-format
 msgid "Problem %{num} of %{total} · budget"
 msgstr "Problema %{num} de %{total} · presupuesto"
 
-#: lib/net_lab_web/live/exam_live.ex:1016
+#: lib/net_lab_web/live/exam_live.ex:1059
 #, elixir-autogen, elixir-format
 msgid "Problems selected"
 msgstr "Problemas seleccionados"
 
-#: lib/net_lab_web/live/exam_live.ex:811
+#: lib/net_lab_web/live/exam_live.ex:854
 #, elixir-autogen, elixir-format
 msgid "Resume exam"
 msgstr "Reanudar examen"
 
-#: lib/net_lab_web/live/exam_live.ex:1455
+#: lib/net_lab_web/live/exam_live.ex:1504
 #, elixir-autogen, elixir-format
 msgid "Retry same seed"
 msgstr "Repetir misma semilla"
 
-#: lib/net_lab_web/live/exam_live.ex:885
+#: lib/net_lab_web/live/exam_live.ex:928
 #, elixir-autogen, elixir-format
 msgid "Same seed and settings reproduce the exact same exam URL."
 msgstr "La misma semilla y configuración reproducen exactamente la misma URL de examen."
 
-#: lib/net_lab_web/live/exam_live.ex:981
+#: lib/net_lab_web/live/exam_live.ex:1024
 #, elixir-autogen, elixir-format
 msgid "Select all"
 msgstr "Seleccionar todos"
 
-#: lib/net_lab_web/live/exam_live.ex:1687
+#: lib/net_lab_web/live/exam_live.ex:1747
 #, elixir-autogen, elixir-format
 msgid "Self-check"
 msgstr "Autocorrección"
 
-#: lib/net_lab_web/live/exam_live.ex:1609
+#: lib/net_lab_web/live/exam_live.ex:1669
 #, elixir-autogen, elixir-format
 msgid "Self-check rubric — tick items present in your formulation to update score:"
 msgstr "Rúbrica de autocorrección — marca los elementos presentes en tu formulación para actualizar la nota:"
 
-#: lib/net_lab_web/live/exam_live.ex:1011
+#: lib/net_lab_web/live/exam_live.ex:1054
 #, elixir-autogen, elixir-format
 msgid "Simulation summary"
 msgstr "Resumen del simulacro"
 
-#: lib/net_lab_web/live/exam_live.ex:1061
+#: lib/net_lab_web/live/exam_live.ex:1104
 #: lib/net_lab_web/live/home_live.ex:162
 #: lib/net_lab_web/live/progress_live.ex:430
 #, elixir-autogen, elixir-format
 msgid "Start exam simulation"
 msgstr "Iniciar simulacro de examen"
 
-#: lib/net_lab_web/live/exam_live.ex:957
+#: lib/net_lab_web/live/exam_live.ex:1000
 #, elixir-autogen, elixir-format
 msgid "Sum of expected minutes"
 msgstr "Suma de minutos esperados"
 
-#: lib/net_lab_web/live/exam_live.ex:1436
+#: lib/net_lab_web/live/exam_live.ex:1485
 #, elixir-autogen, elixir-format
 msgid "This result has been saved to your browser progress history."
 msgstr "Este resultado se ha guardado en tu historial de progreso del navegador."
 
-#: lib/net_lab_web/live/exam_live.ex:1429
+#: lib/net_lab_web/live/exam_live.ex:1478
 #, elixir-autogen, elixir-format
 msgid "Time expired — submitted automatically"
 msgstr "Tiempo agotado — entregado automáticamente"
 
-#: lib/net_lab_web/live/exam_live.ex:1111
+#: lib/net_lab_web/live/exam_live.ex:1154
 #, elixir-autogen, elixir-format
 msgid "Time remaining"
 msgstr "Tiempo restante"
 
-#: lib/net_lab_web/live/exam_live.ex:1486
+#: lib/net_lab_web/live/exam_live.ex:1535
 #, elixir-autogen, elixir-format
 msgid "Time used"
 msgstr "Tiempo empleado"
 
-#: lib/net_lab_web/live/exam_live.ex:777
+#: lib/net_lab_web/live/exam_live.ex:820
 #, elixir-autogen, elixir-format
 msgid "Timed Exam Simulation"
 msgstr "Simulacro de examen cronometrado"
@@ -1839,52 +1839,59 @@ msgstr "Simulacro de examen cronometrado"
 msgid "Timed mode"
 msgstr "Modo cronometrado"
 
-#: lib/net_lab_web/live/exam_live.ex:1022
+#: lib/net_lab_web/live/exam_live.ex:1065
 #, elixir-autogen, elixir-format
 msgid "Topics covered"
 msgstr "Temas cubiertos"
 
-#: lib/net_lab_web/live/exam_live.ex:893
+#: lib/net_lab_web/live/exam_live.ex:936
 #, elixir-autogen, elixir-format
 msgid "Total exam duration"
 msgstr "Duración total del examen"
 
-#: lib/net_lab_web/live/exam_live.ex:1471
+#: lib/net_lab_web/live/exam_live.ex:1520
 #, elixir-autogen, elixir-format
 msgid "Total score"
 msgstr "Puntuación total"
 
-#: lib/net_lab_web/live/exam_live.ex:1689
+#: lib/net_lab_web/live/exam_live.ex:1749
 #, elixir-autogen, elixir-format
 msgid "Unanswered"
 msgstr "Sin responder"
 
-#: lib/net_lab_web/live/exam_live.ex:1446
+#: lib/net_lab_web/live/exam_live.ex:1495
 #, elixir-autogen, elixir-format
 msgid "View exam history"
 msgstr "Ver historial de exámenes"
 
-#: lib/net_lab_web/live/exam_live.ex:1051
+#: lib/net_lab_web/live/exam_live.ex:1094
 #, elixir-autogen, elixir-format
 msgid "When time expires, your answers are submitted automatically."
 msgstr "Cuando se agote el tiempo, tus respuestas se entregarán automáticamente."
 
-#: lib/net_lab_web/live/exam_live.ex:1513
+#: lib/net_lab_web/live/exam_live.ex:1562
 #, elixir-autogen, elixir-format
 msgid "Wrong / Unanswered"
 msgstr "Incorrectos / Sin responder"
 
-#: lib/net_lab_web/live/exam_live.ex:1206
+#: lib/net_lab_web/live/exam_live.ex:1255
 #, elixir-autogen, elixir-format
 msgid "Yes, finish & review"
 msgstr "Sí, finalizar y revisar"
 
-#: lib/net_lab_web/live/exam_live.ex:800
+#: lib/net_lab_web/live/exam_live.ex:843
 #, elixir-autogen, elixir-format
 msgid "You have an unfinished simulation with %{time} remaining."
 msgstr "Tienes un simulacro sin terminar con %{time} restante."
 
-#: lib/net_lab_web/live/exam_live.ex:931
+#: lib/net_lab_web/live/exam_live.ex:974
 #, elixir-autogen, elixir-format
 msgid "minutes"
 msgstr "minutos"
+
+#: lib/net_lab_web/live/exam_live.ex:1575
+#, elixir-autogen, elixir-format
+msgid "%{count} pending self-check"
+msgid_plural "%{count} pending self-checks"
+msgstr[0] "%{count} autocorrección pendiente"
+msgstr[1] "%{count} autocorrecciones pendientes"

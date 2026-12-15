@@ -67,7 +67,7 @@ defmodule NetLabWeb.ExamLiveTest do
         needed_extra = max(0, length(part.answer.value) - 3)
 
         for _ <- 1..needed_extra//1 do
-          view |> element("#add-row-#{part.id}") |> render_click()
+          view |> element("#add-row-exam-#{prob_idx}-#{part.id}") |> render_click()
         end
       end
 
@@ -152,12 +152,26 @@ defmodule NetLabWeb.ExamLiveTest do
       review_html =
         view
         |> form("#exam-finish-form")
-        |> render_submit(%{"total_elapsed_seconds" => "1540", "problem_elapsed_seconds" => "210"})
+        |> render_submit(%{
+          "total_elapsed_seconds" => "1540",
+          "problem_elapsed_seconds" => "210",
+          "problem_seconds_json" => Jason.encode!(%{"0" => 210, "1" => 345, "2" => 95})
+        })
 
       assert has_element?(view, "#exam-review-screen")
       assert review_html =~ "Exam simulation completed"
       assert has_element?(view, "#review-solution-link-0")
       assert has_element?(view, "#review-solution-link-9")
+      # Per-problem time from earlier problems is preserved on review
+      assert has_element?(view, "#exam-review-problem-1", "5m 45s")
+      assert has_element?(view, "#exam-review-problem-2", "1m 35s")
+
+      # Every DOM id across all 10 rendered review problems must be strictly unique
+      dom_ids =
+        Regex.scan(~r/\bid="([^"]+)"/, review_html)
+        |> Enum.map(fn [_, id] -> id end)
+
+      assert length(dom_ids) == length(Enum.uniq(dom_ids))
 
       # Saved to nol:progress:v1["exams"] and active exam cleared
       assert_push_event(view, "progress:save", %{
@@ -308,6 +322,114 @@ defmodule NetLabWeb.ExamLiveTest do
 
       assert run_html =~ "Tiempo restante"
       assert has_element?(run_es, "#btn-finish-exam")
+    end
+
+    test "updates self-check rubric score in place without duplicating exam rows and resets cleanly on retry",
+         %{conn: conn} do
+      url = "/exam?run=1&n=3&topics=modelling-fundamentals&time=25&seed=1&lang=en"
+      {:ok, view, _html} = live(conn, url)
+
+      existing_exam = %{
+        "date" => "2026-01-01",
+        "problems" => 10,
+        "score" => 7.5,
+        "seconds" => 3000
+      }
+
+      render_hook(view, "progress:loaded", %{
+        "doc" => Map.put(Progress.new("en"), "exams", [existing_exam]),
+        "status" => "ok"
+      })
+
+      config =
+        Exam.parse_config(%{
+          "n" => "3",
+          "topics" => "modelling-fundamentals",
+          "time" => "25",
+          "seed" => "1"
+        })
+
+      exam = Exam.build_exam(config)
+
+      # Finish immediately to reach review screen with self-check problems
+      view |> element("#btn-finish-exam") |> render_click()
+
+      review_html =
+        view
+        |> form("#exam-finish-form")
+        |> render_submit(%{"total_elapsed_seconds" => "600", "problem_elapsed_seconds" => "200"})
+
+      assert has_element?(view, "#exam-review-screen")
+      assert has_element?(view, "#review-self-check-pending")
+      assert review_html =~ "pending self-check"
+
+      # Initial finish appends exactly 1 new exam row (total 2)
+      assert_push_event(view, "progress:save", %{
+        "exams" => [%{"problems" => 3, "score" => initial_score}, ^existing_exam]
+      })
+
+      assert initial_score == 0.0
+
+      # Find first self_check problem and tick all its rubric items
+      sc_prob =
+        Enum.find(exam.problems, fn p ->
+          Enum.any?(p.exercise.parts, &(&1.answer.kind == :self_check))
+        end)
+
+      assert sc_prob
+      sc_part = Enum.find(sc_prob.exercise.parts, &(&1.answer.kind == :self_check))
+
+      rubric_params =
+        sc_part.answer.rubric
+        |> Enum.with_index()
+        |> Map.new(fn {_item, idx} -> {Integer.to_string(idx), "true"} end)
+
+      view
+      |> form("#review-rubric-form-#{sc_prob.index}-#{sc_part.id}")
+      |> render_change(%{"rubric" => rubric_params})
+
+      # Score is updated in place without adding a 3rd row
+      assert_push_event(view, "progress:save", %{
+        "exams" => [%{"problems" => 3, "score" => updated_score}, ^existing_exam]
+      })
+
+      assert updated_score > 0.0
+
+      # Retrying the same seed pushes exam:reset_state (so client restarts timer instead of stopping it)
+      view |> element("#btn-retry-same-exam") |> render_click()
+      assert has_element?(view, "#exam-running-screen")
+      assert_push_event(view, "exam:reset_state", %{exam_id: exam_id})
+      assert exam_id == exam.id
+    end
+
+    test "time-up preserves newer live server answers instead of overwriting with stale client snapshot",
+         %{conn: conn} do
+      url = "/exam?run=1&n=4&topics=shortest-paths&time=20&seed=5&lang=en"
+      {:ok, view, _html} = live(conn, url)
+      render_hook(view, "progress:loaded", %{"doc" => Progress.new("en"), "status" => "ok"})
+
+      config =
+        Exam.parse_config(%{
+          "n" => "4",
+          "topics" => "shortest-paths",
+          "time" => "20",
+          "seed" => "5"
+        })
+
+      exam = Exam.build_exam(config)
+      submit_correct_answer_for_problem(view, exam, 0)
+
+      # Client fires time-up with an older snapshot where problem 0 was still empty
+      render_hook(view, "exam_time_up", %{
+        "remaining_seconds" => 0,
+        "total_elapsed_seconds" => 1200,
+        "problem_seconds" => %{"0" => 300},
+        "answers" => %{"0" => %{"a" => %{"value" => ""}}}
+      })
+
+      assert_push_event(view, "progress:save", %{
+        "exams" => [%{"problems" => 4, "score" => 1.0}]
+      })
     end
   end
 end

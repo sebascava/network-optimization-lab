@@ -137,7 +137,12 @@ defmodule NetLabWeb.PracticeComponents do
         do: "exam-part-form-#{assigns.problem_index}-#{assigns.part.id}",
         else: "part-form-#{assigns.part.id}"
 
-    assigns = assign(assigns, kind: kind, result: result, form_id: form_id)
+    id_prefix =
+      if assigns.exam_mode and not is_nil(assigns.problem_index),
+        do: "exam-#{assigns.problem_index}",
+        else: nil
+
+    assigns = assign(assigns, kind: kind, result: result, form_id: form_id, id_prefix: id_prefix)
 
     ~H"""
     <form
@@ -172,13 +177,19 @@ defmodule NetLabWeb.PracticeComponents do
 
       <%= case @kind do %>
         <% :number -> %>
-          <.number_input part={@part} value={@part_state.value} result={@result} />
+          <.number_input
+            part={@part}
+            value={@part_state.value}
+            result={@result}
+            id_prefix={@id_prefix}
+          />
         <% :choice -> %>
           <.choice_input
             part={@part}
             value={@part_state.value}
             result={@result}
             locale={@locale}
+            id_prefix={@id_prefix}
           />
         <% :multi_choice -> %>
           <.multi_choice_input
@@ -186,6 +197,7 @@ defmodule NetLabWeb.PracticeComponents do
             value={@part_state.value}
             result={@result}
             locale={@locale}
+            id_prefix={@id_prefix}
           />
         <% :sequence -> %>
           <.token_list_input
@@ -193,6 +205,7 @@ defmodule NetLabWeb.PracticeComponents do
             part={@part}
             value={@part_state.value}
             result={@result}
+            id_prefix={@id_prefix}
           />
         <% :set -> %>
           <.token_list_input
@@ -200,15 +213,22 @@ defmodule NetLabWeb.PracticeComponents do
             part={@part}
             value={@part_state.value}
             result={@result}
+            id_prefix={@id_prefix}
           />
         <% :table -> %>
-          <.table_input part={@part} rows={@part_state.rows} result={@result} />
+          <.table_input
+            part={@part}
+            rows={@part_state.rows}
+            result={@result}
+            id_prefix={@id_prefix}
+          />
         <% :matrix -> %>
           <.matrix_input
             part={@part}
             rows={@part_state.rows}
             instance={@instance}
             result={@result}
+            id_prefix={@id_prefix}
           />
         <% :self_check -> %>
           <.self_check_input
@@ -217,6 +237,7 @@ defmodule NetLabWeb.PracticeComponents do
             checked_set={@part_state.rubric_checked}
             revealed?={if(@exam_mode, do: false, else: @part_state.revealed?)}
             locale={@locale}
+            id_prefix={@id_prefix}
           />
       <% end %>
 
@@ -245,15 +266,17 @@ defmodule NetLabWeb.PracticeComponents do
   attr :part, :map, required: true
   attr :value, :any, default: ""
   attr :result, :any, default: nil
+  attr :id_prefix, :string, default: nil
 
   defp number_input(assigns) do
     tol = assigns.part.answer.tolerance
-    assigns = assign(assigns, :tol, tol)
+    dom_suffix = scoped_part_suffix(assigns.id_prefix, assigns.part.id)
+    assigns = assign(assigns, tol: tol, dom_suffix: dom_suffix)
 
     ~H"""
     <div class="max-w-xs space-y-1.5">
       <label
-        for={"input-number-#{@part.id}"}
+        for={"input-number-#{@dom_suffix}"}
         class="block text-xs font-semibold tracking-wide text-slate-600 uppercase dark:text-slate-400"
       >
         {gettext("Numeric answer")}
@@ -264,7 +287,7 @@ defmodule NetLabWeb.PracticeComponents do
       <input
         type="text"
         inputmode="decimal"
-        id={"input-number-#{@part.id}"}
+        id={"input-number-#{@dom_suffix}"}
         name="value"
         value={@value}
         autocomplete="off"
@@ -281,6 +304,7 @@ defmodule NetLabWeb.PracticeComponents do
   attr :value, :any, default: nil
   attr :result, :any, default: nil
   attr :locale, :string, required: true
+  attr :id_prefix, :string, default: nil
 
   defp choice_input(assigns) do
     selected_str =
@@ -288,12 +312,14 @@ defmodule NetLabWeb.PracticeComponents do
 
     expected_str = to_string(assigns.part.answer.value)
     checked? = not is_nil(assigns.result)
+    dom_suffix = scoped_part_suffix(assigns.id_prefix, assigns.part.id)
 
     assigns =
       assign(assigns,
         selected_str: selected_str,
         expected_str: expected_str,
-        checked?: checked?
+        checked?: checked?,
+        dom_suffix: dom_suffix
       )
 
     ~H"""
@@ -310,14 +336,14 @@ defmodule NetLabWeb.PracticeComponents do
             true -> nil
           end %>
         <label
-          for={"choice-#{@part.id}-#{idx}"}
+          for={"choice-#{@dom_suffix}-#{idx}"}
           data-selected={if(is_sel? and is_nil(opt_state), do: "true")}
           data-state={opt_state}
           class="nol-choice-option items-center"
         >
           <input
             type="radio"
-            id={"choice-#{@part.id}-#{idx}"}
+            id={"choice-#{@dom_suffix}-#{idx}"}
             name="value"
             value={idx_str}
             checked={is_sel?}
@@ -325,7 +351,7 @@ defmodule NetLabWeb.PracticeComponents do
           />
           <div class="min-w-0 flex-1">
             <.md
-              id={"choice-md-#{@part.id}-#{idx}"}
+              id={"choice-md-#{@dom_suffix}-#{idx}"}
               content={opt_html}
               locale={@locale}
               compact={true}
@@ -343,6 +369,7 @@ defmodule NetLabWeb.PracticeComponents do
   attr :value, :any, default: []
   attr :result, :any, default: nil
   attr :locale, :string, required: true
+  attr :id_prefix, :string, default: nil
 
   defp multi_choice_input(assigns) do
     selected_set =
@@ -354,12 +381,14 @@ defmodule NetLabWeb.PracticeComponents do
 
     expected_set = MapSet.new(assigns.part.answer.value || [], &to_string/1)
     checked? = not is_nil(assigns.result)
+    dom_suffix = scoped_part_suffix(assigns.id_prefix, assigns.part.id)
 
     assigns =
       assign(assigns,
         selected_set: selected_set,
         expected_set: expected_set,
-        checked?: checked?
+        checked?: checked?,
+        dom_suffix: dom_suffix
       )
 
     ~H"""
@@ -380,14 +409,14 @@ defmodule NetLabWeb.PracticeComponents do
             true -> nil
           end %>
         <label
-          for={"multi-#{@part.id}-#{idx}"}
+          for={"multi-#{@dom_suffix}-#{idx}"}
           data-selected={if(is_sel? and is_nil(opt_state), do: "true")}
           data-state={opt_state}
           class="nol-choice-option items-center"
         >
           <input
             type="checkbox"
-            id={"multi-#{@part.id}-#{idx}"}
+            id={"multi-#{@dom_suffix}-#{idx}"}
             name={"values[#{idx_str}]"}
             value="true"
             checked={is_sel?}
@@ -395,7 +424,7 @@ defmodule NetLabWeb.PracticeComponents do
           />
           <div class="min-w-0 flex-1">
             <.md
-              id={"multi-md-#{@part.id}-#{idx}"}
+              id={"multi-md-#{@dom_suffix}-#{idx}"}
               content={opt_html}
               locale={@locale}
               compact={true}
@@ -413,6 +442,7 @@ defmodule NetLabWeb.PracticeComponents do
   attr :part, :map, required: true
   attr :value, :string, default: ""
   attr :result, :any, default: nil
+  attr :id_prefix, :string, default: nil
 
   defp token_list_input(assigns) do
     raw = assigns.value || ""
@@ -433,12 +463,13 @@ defmodule NetLabWeb.PracticeComponents do
         Checking.split_tokens(raw, strip_outer_braces: false, split_hyphens: allow_hyphen?)
       end
 
-    assigns = assign(assigns, raw: raw, preview_tokens: preview_tokens)
+    dom_suffix = scoped_part_suffix(assigns.id_prefix, assigns.part.id)
+    assigns = assign(assigns, raw: raw, preview_tokens: preview_tokens, dom_suffix: dom_suffix)
 
     ~H"""
     <div class="max-w-xl space-y-2">
       <label
-        for={"input-tokens-#{@part.id}"}
+        for={"input-tokens-#{@dom_suffix}"}
         class="block text-xs font-semibold tracking-wide text-slate-600 uppercase dark:text-slate-400"
       >
         <%= if @mode == :sequence do %>
@@ -456,7 +487,7 @@ defmodule NetLabWeb.PracticeComponents do
 
       <input
         type="text"
-        id={"input-tokens-#{@part.id}"}
+        id={"input-tokens-#{@dom_suffix}"}
         name="value"
         value={@raw}
         autocomplete="off"
@@ -504,11 +535,13 @@ defmodule NetLabWeb.PracticeComponents do
   attr :part, :map, required: true
   attr :rows, :list, required: true
   attr :result, :any, default: nil
+  attr :id_prefix, :string, default: nil
 
   defp table_input(assigns) do
     columns = assigns.part.answer.columns || []
     col_types = assigns.part.answer.column_types || []
     {first_wrong, wrong_set, checked?} = extract_grid_validation(assigns.result)
+    dom_suffix = scoped_part_suffix(assigns.id_prefix, assigns.part.id)
 
     assigns =
       assign(assigns,
@@ -516,7 +549,8 @@ defmodule NetLabWeb.PracticeComponents do
         col_types: col_types,
         first_wrong: first_wrong,
         wrong_set: wrong_set,
-        checked?: checked?
+        checked?: checked?,
+        dom_suffix: dom_suffix
       )
 
     ~H"""
@@ -530,7 +564,7 @@ defmodule NetLabWeb.PracticeComponents do
       </div>
 
       <div class="nol-table-wrap">
-        <table class="nol-table" id={"table-input-#{@part.id}"}>
+        <table class="nol-table" id={"table-input-#{@dom_suffix}"}>
           <thead>
             <tr>
               <th scope="col" class="w-10 text-center text-xs text-slate-400">#</th>
@@ -555,7 +589,7 @@ defmodule NetLabWeb.PracticeComponents do
                   <td class="p-1">
                     <input
                       type="text"
-                      id={"table-cell-#{@part.id}-#{r_idx}-#{c_idx}"}
+                      id={"table-cell-#{@dom_suffix}-#{r_idx}-#{c_idx}"}
                       name={"table[#{r_idx}][#{c_idx}]"}
                       value={cell_val}
                       autocomplete="off"
@@ -589,7 +623,7 @@ defmodule NetLabWeb.PracticeComponents do
       <div class="flex flex-wrap items-center gap-2">
         <button
           type="button"
-          id={"add-row-#{@part.id}"}
+          id={"add-row-#{@dom_suffix}"}
           phx-click="table_add_row"
           phx-value-part={@part.id}
           class="inline-flex items-center gap-1 rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
@@ -611,7 +645,7 @@ defmodule NetLabWeb.PracticeComponents do
         <button
           :if={length(@rows) > 1}
           type="button"
-          id={"remove-row-#{@part.id}"}
+          id={"remove-row-#{@dom_suffix}"}
           phx-click="table_remove_row"
           phx-value-part={@part.id}
           class="inline-flex items-center gap-1 rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
@@ -634,6 +668,7 @@ defmodule NetLabWeb.PracticeComponents do
   attr :rows, :list, required: true
   attr :instance, :any, default: nil
   attr :result, :any, default: nil
+  attr :id_prefix, :string, default: nil
 
   defp matrix_input(assigns) do
     expected = assigns.part.answer.value || []
@@ -641,6 +676,7 @@ defmodule NetLabWeb.PracticeComponents do
     n = expected |> List.first([]) |> length()
     {row_headers, col_headers} = matrix_headers(assigns.instance, m, n)
     {first_wrong, wrong_set, checked?} = extract_grid_validation(assigns.result)
+    dom_suffix = scoped_part_suffix(assigns.id_prefix, assigns.part.id)
 
     assigns =
       assign(assigns,
@@ -648,12 +684,13 @@ defmodule NetLabWeb.PracticeComponents do
         col_headers: col_headers,
         first_wrong: first_wrong,
         wrong_set: wrong_set,
-        checked?: checked?
+        checked?: checked?,
+        dom_suffix: dom_suffix
       )
 
     ~H"""
     <div class="nol-table-wrap">
-      <table class="nol-table nol-matrix" id={"matrix-input-#{@part.id}"}>
+      <table class="nol-table nol-matrix" id={"matrix-input-#{@dom_suffix}"}>
         <thead>
           <tr>
             <th scope="col" class="w-12 text-center text-xs text-slate-400">×</th>
@@ -680,7 +717,7 @@ defmodule NetLabWeb.PracticeComponents do
                 <td class="p-1">
                   <input
                     type="text"
-                    id={"matrix-cell-#{@part.id}-#{r_idx}-#{c_idx}"}
+                    id={"matrix-cell-#{@dom_suffix}-#{r_idx}-#{c_idx}"}
                     name={"matrix[#{r_idx}][#{c_idx}]"}
                     value={cell_val}
                     autocomplete="off"
@@ -730,19 +767,22 @@ defmodule NetLabWeb.PracticeComponents do
   attr :checked_set, :any, required: true
   attr :revealed?, :boolean, default: false
   attr :locale, :string, required: true
+  attr :id_prefix, :string, default: nil
 
   defp self_check_input(assigns) do
+    assigns = assign(assigns, :dom_suffix, scoped_part_suffix(assigns.id_prefix, assigns.part.id))
+
     ~H"""
     <div class="space-y-4">
       <div>
         <label
-          for={"self-notes-#{@part.id}"}
+          for={"self-notes-#{@dom_suffix}"}
           class="mb-1.5 block text-xs font-semibold tracking-wide text-slate-600 uppercase dark:text-slate-400"
         >
           {gettext("Your draft (optional — or write on paper first)")}
         </label>
         <textarea
-          id={"self-notes-#{@part.id}"}
+          id={"self-notes-#{@dom_suffix}"}
           name="notes"
           rows="3"
           placeholder={
@@ -762,10 +802,10 @@ defmodule NetLabWeb.PracticeComponents do
         <div class="space-y-2">
           <%= for {item_html, idx} <- Enum.with_index(@part.answer.rubric_html || []) do %>
             <% is_checked? = MapSet.member?(@checked_set, idx) %>
-            <label for={"rubric-#{@part.id}-#{idx}"} class="nol-rubric-item">
+            <label for={"rubric-#{@dom_suffix}-#{idx}"} class="nol-rubric-item">
               <input
                 type="checkbox"
-                id={"rubric-#{@part.id}-#{idx}"}
+                id={"rubric-#{@dom_suffix}-#{idx}"}
                 name={"rubric[#{idx}]"}
                 value="true"
                 checked={is_checked?}
@@ -773,7 +813,7 @@ defmodule NetLabWeb.PracticeComponents do
               />
               <div class="min-w-0 flex-1">
                 <.md
-                  id={"rubric-md-#{@part.id}-#{idx}"}
+                  id={"rubric-md-#{@dom_suffix}-#{idx}"}
                   content={item_html}
                   locale={@locale}
                   compact={true}
@@ -1000,6 +1040,9 @@ defmodule NetLabWeb.PracticeComponents do
   end
 
   # ---------- Grid Validation State Helpers ----------
+
+  defp scoped_part_suffix(nil, part_id), do: part_id
+  defp scoped_part_suffix(prefix, part_id), do: "#{prefix}-#{part_id}"
 
   defp extract_grid_validation(nil), do: {nil, MapSet.new(), false}
 

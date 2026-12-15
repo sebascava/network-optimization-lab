@@ -42,6 +42,7 @@ defmodule NetLabWeb.ExamLive do
       |> assign(:finish_reason, nil)
       |> assign(:graded, nil)
       |> assign(:exam_saved?, false)
+      |> assign(:answers_touched?, false)
 
     {:ok, socket}
   end
@@ -74,6 +75,7 @@ defmodule NetLabWeb.ExamLive do
           |> assign(:finish_reason, nil)
           |> assign(:graded, nil)
           |> assign(:exam_saved?, false)
+          |> assign(:answers_touched?, false)
           |> assign(:page_title, gettext("Exam simulation"))
         end
 
@@ -203,6 +205,7 @@ defmodule NetLabWeb.ExamLive do
           socket =
             socket
             |> assign(:answers, restored_answers)
+            |> assign(:answers_touched?, true)
             |> assign(:current_index, idx)
             |> assign(:remaining_seconds, rem_s)
             |> assign(:total_elapsed_seconds, elapsed_s)
@@ -251,6 +254,7 @@ defmodule NetLabWeb.ExamLive do
         socket =
           socket
           |> assign(:answers, updated_answers)
+          |> assign(:answers_touched?, true)
           |> push_exam_sync_state()
 
         {:noreply, socket}
@@ -300,30 +304,40 @@ defmodule NetLabWeb.ExamLive do
   end
 
   def handle_event("prev_problem", _params, socket) do
-    next_idx = max(socket.assigns.current_index - 1, 0)
+    if socket.assigns.phase != :running or is_nil(socket.assigns.exam) do
+      {:noreply, socket}
+    else
+      next_idx = max(socket.assigns.current_index - 1, 0)
 
-    {:noreply,
-     socket
-     |> assign(:current_index, next_idx)
-     |> assign(:confirm_finish?, false)
-     |> push_exam_sync_state()}
+      {:noreply,
+       socket
+       |> assign(:current_index, next_idx)
+       |> assign(:confirm_finish?, false)
+       |> push_exam_sync_state()}
+    end
   end
 
   def handle_event("next_problem", _params, socket) do
-    max_idx =
-      if socket.assigns.exam, do: max(length(socket.assigns.exam.problems) - 1, 0), else: 0
+    if socket.assigns.phase != :running or is_nil(socket.assigns.exam) do
+      {:noreply, socket}
+    else
+      max_idx = max(length(socket.assigns.exam.problems) - 1, 0)
+      next_idx = min(socket.assigns.current_index + 1, max_idx)
 
-    next_idx = min(socket.assigns.current_index + 1, max_idx)
-
-    {:noreply,
-     socket
-     |> assign(:current_index, next_idx)
-     |> assign(:confirm_finish?, false)
-     |> push_exam_sync_state()}
+      {:noreply,
+       socket
+       |> assign(:current_index, next_idx)
+       |> assign(:confirm_finish?, false)
+       |> push_exam_sync_state()}
+    end
   end
 
   def handle_event("request_finish", _params, socket) do
-    {:noreply, assign(socket, :confirm_finish?, true)}
+    if socket.assigns.phase != :running or is_nil(socket.assigns.exam) do
+      {:noreply, socket}
+    else
+      {:noreply, assign(socket, :confirm_finish?, true)}
+    end
   end
 
   def handle_event("cancel_finish", _params, socket) do
@@ -344,12 +358,16 @@ defmodule NetLabWeb.ExamLive do
       exam = socket.assigns.exam
 
       socket =
-        case Map.get(params, "answers") do
-          raw when is_map(raw) and map_size(raw) > 0 ->
-            assign(socket, :answers, Exam.restore_answers(exam, raw))
+        if socket.assigns.answers_touched? do
+          socket
+        else
+          case Map.get(params, "answers") do
+            raw when is_map(raw) and map_size(raw) > 0 ->
+              assign(socket, :answers, Exam.restore_answers(exam, raw))
 
-          _ ->
-            socket
+            _ ->
+              socket
+          end
         end
 
       elapsed =
@@ -361,11 +379,14 @@ defmodule NetLabWeb.ExamLive do
           _ -> socket.assigns.problem_seconds
         end
 
+      merged_prob_secs =
+        Map.merge(socket.assigns.problem_seconds, prob_secs, fn _k, v1, v2 -> max(v1, v2) end)
+
       socket =
         socket
         |> assign(:remaining_seconds, 0)
         |> assign(:total_elapsed_seconds, max(elapsed, socket.assigns.total_elapsed_seconds))
-        |> assign(:problem_seconds, Map.merge(socket.assigns.problem_seconds, prob_secs))
+        |> assign(:problem_seconds, merged_prob_secs)
 
       {:noreply, finish_exam(socket, :time_up)}
     else
@@ -438,9 +459,10 @@ defmodule NetLabWeb.ExamLive do
           |> assign(:finish_reason, nil)
           |> assign(:graded, nil)
           |> assign(:exam_saved?, false)
+          |> assign(:answers_touched?, false)
           |> then(fn s ->
             if connected?(s),
-              do: push_event(s, "exam:clear_state", %{exam_id: fresh_exam.id}),
+              do: push_event(s, "exam:reset_state", %{exam_id: fresh_exam.id}),
               else: s
           end)
 
@@ -540,6 +562,7 @@ defmodule NetLabWeb.ExamLive do
 
         socket
         |> assign(:answers, updated_answers)
+        |> assign(:answers_touched?, true)
         |> push_exam_sync_state()
       else
         _ -> socket
@@ -568,19 +591,39 @@ defmodule NetLabWeb.ExamLive do
         socket.assigns.total_elapsed_seconds
       )
 
+    total_problems =
+      if socket.assigns.exam, do: length(socket.assigns.exam.problems), else: 0
+
+    decoded_prob_secs =
+      case Map.get(params, "problem_seconds_json") do
+        raw when is_binary(raw) and raw != "" ->
+          case Jason.decode(raw) do
+            {:ok, map} when is_map(map) -> parse_problem_seconds(map, total_problems)
+            _ -> %{}
+          end
+
+        _ ->
+          %{}
+      end
+
+    merged_prob_secs =
+      Map.merge(socket.assigns.problem_seconds, decoded_prob_secs, fn _k, v1, v2 ->
+        max(v1, v2)
+      end)
+
     prob_elapsed =
       parse_non_neg_int(
         Map.get(params, "problem_elapsed_seconds"),
-        Map.get(socket.assigns.problem_seconds, socket.assigns.current_index, 0)
+        Map.get(merged_prob_secs, socket.assigns.current_index, 0)
       )
 
     prob_secs =
       Map.put(
-        socket.assigns.problem_seconds,
+        merged_prob_secs,
         socket.assigns.current_index,
         max(
           prob_elapsed,
-          Map.get(socket.assigns.problem_seconds, socket.assigns.current_index, 0)
+          Map.get(merged_prob_secs, socket.assigns.current_index, 0)
         )
       )
 
@@ -1198,6 +1241,12 @@ defmodule NetLabWeb.ExamLive do
                 value={@prob_secs}
                 data-exam-problem-seconds-input
               />
+              <input
+                type="hidden"
+                name="problem_seconds_json"
+                value="{}"
+                data-exam-problem-seconds-json-input
+              />
               <button
                 id="btn-confirm-finish"
                 type="submit"
@@ -1518,6 +1567,17 @@ defmodule NetLabWeb.ExamLive do
                 / {@graded.unanswered_count}
               </span>
             </dd>
+            <p
+              :if={@graded.self_check_pending_count > 0}
+              id="review-self-check-pending"
+              class="mt-1 text-xs font-medium text-indigo-700 dark:text-indigo-300"
+            >
+              {ngettext(
+                "%{count} pending self-check",
+                "%{count} pending self-checks",
+                @graded.self_check_pending_count
+              )}
+            </p>
           </div>
         </dl>
       </section>
