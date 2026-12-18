@@ -382,12 +382,13 @@ exercises:
         en: 'Savings in decreasing order: $s_{13}=45,\ s_{34}=34,\ s_{14}=31,\ s_{35}=30,\ s_{15}=28,\ s_{56}=23,\ s_{45}=20,\
           s_{36}=19,\ s_{16}=16,\ s_{46}=11,\ s_{24}=6,\ s_{23}=4,\ s_{12}=3,\ s_{25}=1,\ s_{26}=0$. Merge $(1,3)$; merge
           $(3,4)$ (route $1\text{-}3\text{-}4$); reject $(1,4)$ (same route) and $(3,5)$ (3 is not an endpoint); merge $(1,5)$
-          (route $4\text{-}3\text{-}1\text{-}5$, load 10). Every later pair fails: $(5,6),(3,6),(1,6),(4,6),(2,\cdot)$ by
-          capacity, $(4,5)$ same route.'
+          (route $4\text{-}3\text{-}1\text{-}5$, load 10). Every later pair with a positive saving fails: $(5,6),(3,6),(1,6),(4,6),(2,4),(2,3),(1,2),(2,5)$
+          by capacity, $(4,5)$ same route; $s_{26}=0$ is not positive.'
         es: 'Ahorros de mayor a menor: $s_{13}=45,\ s_{34}=34,\ s_{14}=31,\ s_{35}=30,\ s_{15}=28,\ s_{56}=23,\ s_{45}=20,\
           s_{36}=19,\ s_{16}=16,\ s_{46}=11,\ s_{24}=6,\ s_{23}=4,\ s_{12}=3,\ s_{25}=1,\ s_{26}=0$. Unir $(1,3)$; unir $(3,4)$
           (ruta $1\text{-}3\text{-}4$); rechazar $(1,4)$ (misma ruta) y $(3,5)$ (3 no es extremo); unir $(1,5)$ (ruta $4\text{-}3\text{-}1\text{-}5$,
-          carga 10). Todos los demás fallan: $(5,6),(3,6),(1,6),(4,6),(2,\cdot)$ por capacidad, $(4,5)$ misma ruta.'
+          carga 10). Todos los demás pares con ahorro positivo fallan: $(5,6),(3,6),(1,6),(4,6),(2,4),(2,3),(1,2),(2,5)$ por
+          capacidad, $(4,5)$ misma ruta; $s_{26}=0$ no es positivo.'
   - id: c
     prompt:
       en: Customer sets of the final routes.
@@ -502,9 +503,9 @@ exercises:
         en: '119'
         es: '119'
       full:
-        en: 'Order 5, {1,3}, 4, 2, 6. Loads: $3+2+2+3=10$, adding 2 would give 12, so clusters $\{5,1,3,4\}$ (79) and $\{2,6\}$
+        en: 'Order 5, $\{1,3\}$, 4, 2, 6. Loads: $3+2+2+3=10$, adding 2 would give 12, so clusters $\{5,1,3,4\}$ (79) and $\{2,6\}$
           (40): $119$.'
-        es: 'Orden 5, {1,3}, 4, 2, 6. Cargas: $3+2+2+3=10$; añadir 2 daría 12, así que los grupos son $\{5,1,3,4\}$ (79) y
+        es: 'Orden 5, $\{1,3\}$, 4, 2, 6. Cargas: $3+2+2+3=10$; añadir 2 daría 12, así que los grupos son $\{5,1,3,4\}$ (79) y
           $\{2,6\}$ (40): $119$.'
   - id: b
     prompt:
@@ -518,9 +519,9 @@ exercises:
         en: '123'
         es: '123'
       full:
-        en: 'Order 2, 6, 5, {1,3}, 4. Loads $2+4+3=9$; adding a shop of demand 2 gives 11. Clusters $\{2,6,5\}$ (50) and $\{1,3,4\}$
+        en: 'Order 2, 6, 5, $\{1,3\}$, 4. Loads $2+4+3=9$; adding a shop of demand 2 gives 11. Clusters $\{2,6,5\}$ (50) and $\{1,3,4\}$
           (73): $123$.'
-        es: 'Orden 2, 6, 5, {1,3}, 4. Cargas $2+4+3=9$; añadir una tienda de demanda 2 da 11. Grupos $\{2,6,5\}$ (50) y $\{1,3,4\}$
+        es: 'Orden 2, 6, 5, $\{1,3\}$, 4. Cargas $2+4+3=9$; añadir una tienda de demanda 2 da 11. Grupos $\{2,6,5\}$ (50) y $\{1,3,4\}$
           (73): $123$.'
   - id: c
     prompt:
