@@ -158,7 +158,7 @@ algorithms:
   - en: Order the customers by $(\alpha_i-\alpha_s)\bmod360$.
     es: Ordenar los clientes por $(\alpha_i-\alpha_s)\bmod360$.
   - en: Fill a vehicle in this order until the next customer would exceed $Q$; then open the next vehicle.
-    es: Llenar un vehículo en ese orden hasta que el siguiente cliente excedería $Q$; luego abrir el siguiente vehículo.
+    es: Llenar un vehículo en ese orden hasta que el siguiente cliente exceda $Q$; luego abrir el siguiente vehículo.
   - en: Find the shortest route through each cluster.
     es: Hallar la ruta más corta de cada grupo.
   stop:
