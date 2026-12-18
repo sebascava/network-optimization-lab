@@ -1,0 +1,45 @@
+id: knapsack-branch-and-bound
+topic: integer-optimization-vrp
+order: 2
+level: complete
+minutes: 30
+title:
+  en: Branch and bound for the 0-1 knapsack problem
+  es: Branch and bound para el problema de la mochila 0-1
+goal:
+  en: Bound each node with the fractional relaxation, prune what cannot beat the best solution, and count how many nodes the search visits.
+  es: Acotar cada nodo con la relajación fraccionaria, podar lo que no puede superar la mejor solución y contar cuántos nodos visita la búsqueda.
+packages: []
+worked_example:
+  explanation:
+    en: The upper bound of a node comes from the fractional knapsack. Sort the items by value per unit of weight in decreasing order, add whole items while they fit, and then add the fraction of the next item that fills the remaining capacity. Here the root bound is 30 + 14 + 16 * 1/4 = 48.
+    es: La cota superior de un nodo sale de la mochila fraccionaria. Ordena los ítems por valor por unidad de peso de mayor a menor, añade ítems enteros mientras quepan y luego añade la fracción del siguiente ítem que llena la capacidad restante. Aquí la cota de la raíz es 30 + 14 + 16 * 1/4 = 48.
+  code: |
+    values = [30, 14, 16, 9]
+    weights = [6, 3, 4, 3]
+    W = 10
+    order = sorted(range(4), key=lambda i: values[i] / weights[i], reverse=True)
+    cap, bound = W, 0.0
+    for i in order:
+        if weights[i] <= cap:
+            cap -= weights[i]
+            bound += values[i]
+        else:
+            bound += values[i] * cap / weights[i]
+            break
+    print(order, bound)
+  expected_output: "[0, 1, 2, 3] 48.0"
+task:
+  en: 'Write `knapsack_bb(values, weights, W)`. Items are numbered 0, 1, 2, ... in the order given. Sort the items by value/weight in decreasing order (ties by smaller index). Search depth first: a node is described by `k` (items 0..k-1 of the sorted list are decided), its profit and its weight. Every node you create counts as visited (the root counts). At a node: if its profit is strictly larger than the best so far, record it as the new best; if all items are decided, stop; otherwise compute the bound `profit + fractional bound of the remaining items with the remaining capacity`, and if the bound is at most the best value, prune the node. Otherwise create first the child that takes the next item (only if it fits) and then the child that leaves it. Return `(best_value, chosen, visited)`: the best value, the sorted list of chosen item numbers (original numbering) and the number of visited nodes.'
+  es: 'Escribe `knapsack_bb(values, weights, W)`. Los ítems se numeran 0, 1, 2, ... en el orden dado. Ordena los ítems por valor/peso de mayor a menor (empates por el índice menor). Busca en profundidad: un nodo se describe con `k` (los ítems 0..k-1 de la lista ordenada ya están decididos), su beneficio y su peso. Todo nodo que crees cuenta como visitado (la raíz cuenta). En un nodo: si su beneficio es estrictamente mayor que el mejor hasta ahora, regístralo como nuevo mejor; si todos los ítems están decididos, termina; si no, calcula la cota `beneficio + cota fraccionaria de los ítems restantes con la capacidad restante` y, si la cota es a lo sumo el mejor valor, poda el nodo. En otro caso crea primero el hijo que toma el siguiente ítem (solo si cabe) y luego el hijo que lo deja. Devuelve `(best_value, chosen, visited)`: el mejor valor, la lista ordenada de los ítems elegidos (numeración original) y el número de nodos visitados.'
+function:
+  name: knapsack_bb
+  signature: 'def knapsack_bb(values, weights, W) -> tuple'
+hints:
+- en: Write a helper `frac_bound(k, cap)` that adds whole items from position k of the sorted list while they fit and then a fraction of the first one that does not.
+  es: Escribe una función auxiliar `frac_bound(k, cap)` que sume ítems enteros desde la posición k de la lista ordenada mientras quepan y luego una fracción del primero que no quepa.
+- en: A recursive function `dfs(k, profit, weight, chosen)` is the simplest way to follow the depth-first order. Keep the best value, the best set and the counter in variables of the enclosing function (`nonlocal`).
+  es: Una función recursiva `dfs(k, profit, weight, chosen)` es la forma más simple de seguir el orden en profundidad. Guarda el mejor valor, el mejor conjunto y el contador en variables de la función exterior (`nonlocal`).
+explore:
+  en: Count the visited nodes without pruning (it is 2^(n+1) - 1 minus the nodes that do not fit) and compare it with your count for 12 items. Then try the best-first order and see how the count changes.
+  es: Cuenta los nodos visitados sin poda (son 2^(n+1) - 1 menos los nodos que no caben) y compáralo con tu cuenta para 12 ítems. Luego prueba el orden best-first y mira cómo cambia la cuenta.
