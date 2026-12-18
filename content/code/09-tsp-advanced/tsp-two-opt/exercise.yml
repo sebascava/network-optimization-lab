@@ -13,8 +13,8 @@ packages:
 - numpy
 worked_example:
   explanation:
-    en: A 2-opt move replaces the edges (a,b) and (c,d) by (a,c) and (b,d). In a list this means reversing the slice from b to c.
-    es: Un movimiento 2-opt reemplaza las aristas (a,b) y (c,d) por (a,c) y (b,d). En una lista equivale a invertir el tramo de b a c.
+    en: A 2-opt move replaces the edges $(a,b)$ and $(c,d)$ by $(a,c)$ and $(b,d)$. In a list this means reversing the slice from $b$ to $c$.
+    es: Un movimiento 2-opt reemplaza las aristas $(a,b)$ y $(c,d)$ por $(a,c)$ y $(b,d)$. En una lista equivale a invertir el tramo de $b$ a $c$.
   code: |
     tour = [0, 1, 2, 3, 4, 0]
     i, j = 1, 3
@@ -28,10 +28,10 @@ function:
   name: two_opt
   signature: 'def two_opt(D, tour: list) -> tuple'
 hints:
-- en: The edges are (tour[i], tour[i+1]) and (tour[j], tour[j+1]) with j >= i + 2.
-  es: Las aristas son (tour[i], tour[i+1]) y (tour[j], tour[j+1]) con j >= i + 2.
-- en: Skip the pair i = 0, j = n - 1, because those two edges share the start vertex.
-  es: Omite el par i = 0, j = n - 1, porque esas dos aristas comparten el vértice inicial.
+- en: The edges are `(tour[i], tour[i+1])` and `(tour[j], tour[j+1])` with $j \ge i + 2$.
+  es: Las aristas son `(tour[i], tour[i+1])` y `(tour[j], tour[j+1])` con $j \ge i + 2$.
+- en: Skip the pair $i = 0, j = n - 1$, because those two edges share the start vertex.
+  es: Omite el par $i = 0, j = n - 1$, porque esas dos aristas comparten el vértice inicial.
 explore:
   en: Start from different tours and compare the local optima.
   es: Parte de recorridos distintos y compara los óptimos locales.

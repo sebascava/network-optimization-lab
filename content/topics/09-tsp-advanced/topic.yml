@@ -501,7 +501,7 @@ exercises:
         es: $d_{35}+d_{21}-d_{32}-d_{51}=19+24-10-9=24$.
   - id: c
     prompt:
-      en: New tour (starting and ending at 1) and its length.
+      en: New tour (starting and ending at 1).
       es: Nuevo recorrido (empieza y termina en 1).
     answer:
       kind: sequence
