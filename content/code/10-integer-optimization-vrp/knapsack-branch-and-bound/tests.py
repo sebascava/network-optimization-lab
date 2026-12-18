@@ -1,4 +1,3 @@
-import itertools
 import random
 
 from submission import knapsack_bb
