@@ -13,6 +13,12 @@ defmodule NetLab.Content do
   def index, do: Loader.index()
 
   @doc """
+  Returns the precomputed `slug => %TopicEntry{}` map for O(1) lookup.
+  """
+  @spec index_by_slug() :: %{String.t() => TopicEntry.t()}
+  def index_by_slug, do: Loader.index_by_slug()
+
+  @doc """
   Returns all `ready` `%Topic{}` structs in course order.
   """
   @spec topics() :: [Topic.t()]
@@ -42,12 +48,7 @@ defmodule NetLab.Content do
   """
   @spec exercise(String.t(), String.t()) :: {:ok, Exercise.t()} | :error
   def exercise(topic_slug, exercise_id) when is_binary(topic_slug) and is_binary(exercise_id) do
-    with {:ok, t} <- topic(topic_slug),
-         %Exercise{} = ex <- Enum.find(t.exercises, &(&1.id == exercise_id)) do
-      {:ok, ex}
-    else
-      _ -> :error
-    end
+    Map.fetch(Loader.exercises_map(), {topic_slug, exercise_id})
   end
 
   @doc """
@@ -71,12 +72,7 @@ defmodule NetLab.Content do
   @spec generator(String.t(), String.t()) :: {:ok, GeneratorSpec.t()} | :error
   def generator(topic_slug, generator_id)
       when is_binary(topic_slug) and is_binary(generator_id) do
-    with {:ok, t} <- topic(topic_slug),
-         %GeneratorSpec{} = gen <- Enum.find(t.generators, &(&1.id == generator_id)) do
-      {:ok, gen}
-    else
-      _ -> :error
-    end
+    Map.fetch(Loader.generators_map(), {topic_slug, generator_id})
   end
 
   @doc """
@@ -106,7 +102,7 @@ defmodule NetLab.Content do
   """
   @spec code_exercises(String.t()) :: [CodeExercise.t()]
   def code_exercises(topic_slug) when is_binary(topic_slug) do
-    Enum.filter(Loader.code_exercises(), &(&1.topic == topic_slug))
+    Map.get(Loader.code_exercises_by_topic(), topic_slug, [])
   end
 
   @doc """
@@ -114,10 +110,7 @@ defmodule NetLab.Content do
   """
   @spec code_exercise(String.t(), String.t()) :: {:ok, CodeExercise.t()} | :error
   def code_exercise(topic_slug, id) when is_binary(topic_slug) and is_binary(id) do
-    case Enum.find(Loader.code_exercises(), &(&1.topic == topic_slug and &1.id == id)) do
-      %CodeExercise{} = ex -> {:ok, ex}
-      nil -> :error
-    end
+    Map.fetch(Loader.code_exercises_map(), {topic_slug, id})
   end
 
   @doc """
