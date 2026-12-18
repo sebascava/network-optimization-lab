@@ -38,4 +38,29 @@ defmodule NetLab.Solvers.VerifyContentTest do
 
     assert {:ok, ["c", "d"]} = Solvers.verify_exercise(nn_verify)
   end
+
+  test "supports explicit part-to-field mappings without prompt-text heuristics" do
+    ex_savings = Content.exercise!("integer-optimization-vrp", "ex-savings-bakery")
+
+    explicit = %{
+      ex_savings
+      | verify: %{
+          solver: "savings_routes",
+          args: %{
+            "demands" => [0, 2, 2, 2, 3, 3, 4],
+            "capacity" => 10,
+            "saving_pair" => ["3", "5"]
+          },
+          parts: %{
+            "a" => "saving",
+            "b" => "merged_pairs",
+            "c" => "clusters",
+            "d" => "length"
+          }
+        }
+    }
+
+    assert {:ok, checked} = Solvers.verify_exercise(explicit)
+    assert Enum.sort(checked) == ["a", "b", "c", "d"]
+  end
 end
