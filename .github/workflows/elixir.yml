@@ -53,3 +53,11 @@ jobs:
 
       - name: Run tests
         run: mix test
+
+      - name: Set up Node.js for JS hook tests
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Run JS hook unit tests
+        run: node --test assets/js/test/*.test.mjs

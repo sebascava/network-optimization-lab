@@ -42,9 +42,11 @@ Dependencies to add: `yaml_elixir` (content), `earmark` or `mdex` (Markdown to H
 
 ```
 lib/net_lab/
-  content.ex                 # public API: topics/0, topic!/1, exercise!/2, code_exercises/1 …
-  content/loader.ex          # reads content/ at compile time (@external_resource), validates
+  content.ex                 # public API: O(1) lookups via precomputed BEAM literal indexes
+  content/loader.ex          # reads content/ at compile time (@external_resource), builds indexes
+  content/parser.ex          # parses and validates YAML/Markdown into content structs
   content/{topic,exercise,part,answer,notation_item,flashcard,code_exercise,graph}.ex  # structs
+  solvers.ex                 # unified verify dispatcher with named outputs/3 + explicit field map support
   solvers/
     graph.ex                 # graph struct helpers (from content instance format)
     mst.ex                   # Kruskal, Prim (with trace)
@@ -54,19 +56,30 @@ lib/net_lab/
     max_flow.ex              # Ford-Fulkerson labelling with lower bounds (with trace), min cut
     euler.ex                 # degree check, Euler circuit procedure (with trace)
     postman.ex               # Chinese postman: odd vertices, matching by enumeration, tour
-    tsp.ex                   # nearest neighbour, 1-tree bound, (later) 2-opt, insertion
-    knapsack.ex              # branch and bound (later)
-    vrp.ex                   # savings (later)
-  generators/                # one module per generator id; generate(params, seed) -> instance
+    tsp.ex                   # nearest neighbour, 1-tree bound, 2-opt, brute-force oracle
+    vrp.ex                   # Clarke-Wright parallel savings algorithm
+  generators.ex              # deterministic seeded generator entry point with :telemetry.span
+  generators/
+    builder.ex               # @behaviour NetLab.Generators.Builder
+    impl.ex                  # declarative registry dispatching generator_id -> domain builder
+    helpers.ex               # shared PRNG, param validation, random graph/matrix & LaTeX helpers
+    shortest_path.ex         # dijkstra_trace
+    mst_and_set_cover.ex     # kruskal_trace, prim_trace, set_cover_reduction
+    flow_and_transport.ex    # transport_increasing, transport_vogel, ford_fulkerson_trace
+    tours_and_vrp.ex         # euler_trace, postman_trace, one_tree, nearest_neighbor, two_opt_gain, savings_routes
   checking.ex                # check(answer_spec, user_input) -> {:ok | :partial | :wrong, details}
+  checking/normalizer.ex     # lexical parsing & canonicalisation (tokens, pairs, clusters, numbers, grids)
 lib/net_lab_web/
   live/home_live.ex
-  live/topic_live.ex         # tabs: essentials, theory, notation, algorithms, examples, flashcards
+  live/topic_live.ex         # LiveView shell + events for /topics/:slug/:tab
+  live/topic_live/{study_tabs,interactive_tabs,practice_tabs}.ex  # extracted tab function components
   live/practice_live.ex      # one exercise (static or generated)
   live/practice_hub_live.ex
-  live/exam_live.ex
+  live/exam_live.ex          # LiveView shell + events for /exam
+  live/exam_live/{config_view,running_view,review_view,formatters}.ex  # phase view components
   live/flashcards_live.ex
   live/code_lab_live.ex
+  live/code_lab_hub_live.ex
   live/progress_live.ex
   components/                # function components: formula, graph_svg, data_table, answer inputs
 ```
@@ -148,7 +161,8 @@ statement, the starter code and the test file.
 
 ## 9. Testing and CI
 
-- ExUnit: solvers, generators (determinism by seed), checking, content loader, LiveView smoke tests.
+- ExUnit: solvers, generators (determinism by seed + telemetry latency budget), checking, content loader, LiveView smoke tests.
+- Node.js (`node --test assets/js/test/*.test.mjs`): unit tests for browser `Progress` persistence, v0→v1 migration, corrupt backup/reset, and delta merging.
 - Python: `scripts/validate_content.py`, `scripts/run_code_lab_tests.py`.
 - GitHub Actions: `.github/workflows/content.yml` (Python checks) exists from the start;
   F0 adds `elixir.yml` (format, compile with warnings as errors, tests).

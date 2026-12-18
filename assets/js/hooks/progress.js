@@ -21,6 +21,7 @@ const isPlainObject = (val) =>
   Boolean(val) && typeof val === "object" && !Array.isArray(val)
 
 const currentHtmlLang = () => {
+  if (typeof document === "undefined" || !document.documentElement) return "en"
   const attr = document.documentElement.getAttribute("lang")
   return attr === "es" ? "es" : "en"
 }
