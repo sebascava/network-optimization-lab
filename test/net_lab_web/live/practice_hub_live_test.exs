@@ -5,10 +5,14 @@ defmodule NetLabWeb.PracticeHubLiveTest do
 
   test "lists static exercises and generators in EN and ES and filters by topic, level, type, and status",
        %{conn: conn} do
+    total_static = NetLab.Content.topics() |> Enum.map(&length(&1.exercises)) |> Enum.sum()
+    total_gens = NetLab.Content.topics() |> Enum.map(&length(&1.generators)) |> Enum.sum()
+    summary_label = "#{total_static} static · #{total_gens} generators"
+
     {:ok, view, html} = live(conn, ~p"/practice?lang=en")
 
     assert html =~ "Practice hub"
-    assert html =~ "25 static · 12 generators"
+    assert html =~ summary_label
     assert has_element?(view, "#hub-item-shortest-paths-ex-courier-dijkstra")
     assert has_element?(view, "#hub-item-shortest-paths-gen-dijkstra-to-target")
 
@@ -43,7 +47,7 @@ defmodule NetLabWeb.PracticeHubLiveTest do
     # Reset filters
     view |> element("#reset-filters-btn") |> render_click()
     assert_patch(view, "/practice?lang=en")
-    assert render(view) =~ "25 static · 12 generators"
+    assert render(view) =~ summary_label
 
     # Spanish rendering
     {:ok, _view_es, html_es} = live(conn, ~p"/practice?topic=shortest-paths&lang=es")

@@ -15,7 +15,8 @@ defmodule NetLab.Generators.Impl do
     SetCover,
     ShortestPath,
     Transportation,
-    Tsp
+    Tsp,
+    Vrp
   }
 
   alias NetLab.Solvers.Graph, as: SGraph
@@ -764,6 +765,240 @@ defmodule NetLab.Generators.Impl do
            }
          }
        }, r3}
+    end)
+  end
+
+  # ---------- 11. 2-opt Gain ----------
+
+  def build("two_opt_gain", params, rng) do
+    {v_lo, v_hi} = parse_int_pair!(params, "vertices", {6, 7}, 4, 9)
+    metric = Map.get(params, "metric", "manhattan")
+    unique? = Map.get(params, "unique", true) == true
+
+    if metric not in ["manhattan", "euclidean"] do
+      raise ArgumentError, "invalid metric parameter: #{inspect(metric)}"
+    end
+
+    search_valid(rng, @max_attempts * 3, fn r0 ->
+      {n, r1} = rand_between(v_lo, v_hi, r0)
+      vertices = Enum.map(1..n, &Integer.to_string/1)
+      {coords, r2} = random_distinct_points(n, 0, 18, r1)
+      cells = build_metric_distance_matrix(coords, metric)
+
+      inst = %Instance{
+        kind: :matrix,
+        rows: vertices,
+        cols: vertices,
+        cells: cells,
+        caption: %{
+          en: "Symmetric distances $d_{ij}$",
+          es: "Distancias simétricas $d_{ij}$"
+        }
+      }
+
+      {perm, r3} = shuffle_s(tl(vertices), r2)
+      init_tour = [hd(vertices) | perm] ++ [hd(vertices)]
+      res = Tsp.two_opt(inst, init_tour)
+
+      if res.improved? and (not unique? or res.unique_best?) do
+        best = res.best_move
+        init_tour_tex = format_tour_tex(init_tour)
+        new_tour_tex = format_tour_tex(res.new_tour)
+        rev_seg_tex = Enum.join(best.reversed_segment, ", ")
+
+        {:ok,
+         %{
+           instance: inst,
+           placeholders: %{
+             "tour" => %{en: "$#{init_tour_tex}$", es: "$#{init_tour_tex}$"}
+           },
+           answers: %{
+             "gain" => %{value: res.gain},
+             "tour" => %{value: res.new_tour, accept_reversed: true}
+           },
+           solutions: %{
+             "gain" => %{
+               key: %{
+                 en:
+                   "Gain $= #{res.gain}$ by removing $(#{best.a},#{best.b})$ and $(#{best.c},#{best.d})$.",
+                 es:
+                   "Ganancia $= #{res.gain}$ al quitar $(#{best.a},#{best.b})$ y $(#{best.c},#{best.d})$."
+               },
+               full: %{
+                 en:
+                   "Remove $(#{best.a},#{best.b})$ ($#{best.dab}$) and $(#{best.c},#{best.d})$ ($#{best.dcd}$), add $(#{best.a},#{best.c})$ ($#{best.dac}$) and $(#{best.b},#{best.d})$ ($#{best.dbd}$): gain $= #{best.dab} + #{best.dcd} - #{best.dac} - #{best.dbd} = #{res.gain}$.",
+                 es:
+                   "Quitar $(#{best.a},#{best.b})$ ($#{best.dab}$) y $(#{best.c},#{best.d})$ ($#{best.dcd}$), añadir $(#{best.a},#{best.c})$ ($#{best.dac}$) y $(#{best.b},#{best.d})$ ($#{best.dbd}$): ganancia $= #{best.dab} + #{best.dcd} - #{best.dac} - #{best.dbd} = #{res.gain}$."
+               }
+             },
+             "tour" => %{
+               key: %{
+                 en: "$#{new_tour_tex}$ (length $#{res.new_length}$).",
+                 es: "$#{new_tour_tex}$ (longitud $#{res.new_length}$)."
+               },
+               full: %{
+                 en:
+                   "Reverse the path $#{rev_seg_tex}$ between the removed edges to obtain $#{new_tour_tex}$ with length $#{res.old_length} - #{res.gain} = #{res.new_length}$.",
+                 es:
+                   "Invertir el tramo $#{rev_seg_tex}$ entre las aristas quitadas para obtener $#{new_tour_tex}$ con longitud $#{res.old_length} - #{res.gain} = #{res.new_length}$."
+               }
+             }
+           },
+           default_why: %{
+             prompt: %{
+               en: "Why does a local optimum not prove optimality?",
+               es: "¿Por qué un óptimo local no prueba optimalidad?"
+             },
+             answer: %{
+               en:
+                 "Because only the tours reachable by one 2-opt move are compared; a shorter tour can require several simultaneous edge changes.",
+               es:
+                 "Porque solo se comparan los recorridos alcanzables con un movimiento 2-opt; un recorrido más corto puede requerir varios cambios de aristas a la vez."
+             }
+           }
+         }, r3}
+      else
+        {:retry, r3}
+      end
+    end)
+  end
+
+  # ---------- 12. Clarke-Wright Savings Routes ----------
+
+  def build("savings_routes", params, rng) do
+    {c_lo, c_hi} = parse_int_pair!(params, "customers", {5, 7}, 3, 8)
+    capacity = Map.get(params, "capacity", 10)
+    unique? = Map.get(params, "unique", true) == true
+
+    if not is_integer(capacity) or capacity < 2 or capacity > 100 do
+      raise ArgumentError, "invalid capacity parameter: #{inspect(capacity)}"
+    end
+
+    max_demand = max(2, min(capacity - 2, div(capacity, 2)))
+
+    search_valid(rng, @max_attempts * 4, fn r0 ->
+      {n, r1} = rand_between(c_lo, c_hi, r0)
+      customers = Enum.map(1..n, &Integer.to_string/1)
+      vertices = ["0" | customers]
+
+      {depot_x, r2} = rand_between(8, 14, r1)
+      {depot_y, r3} = rand_between(8, 14, r2)
+      {cust_coords, r4} = random_distinct_points_excluding(n, 0, 24, {depot_x, depot_y}, r3)
+      coords = [{depot_x, depot_y} | cust_coords]
+      cells = build_metric_distance_matrix(coords, "euclidean")
+
+      {demands_rev, r5} =
+        Enum.reduce(customers, {[], r4}, fn _c, {acc, rx} ->
+          {q, ry} = rand_between(2, max_demand, rx)
+          {[q | acc], ry}
+        end)
+
+      demands_list = Enum.reverse(demands_rev)
+      demands_map = Enum.zip(customers, demands_list) |> Map.new()
+
+      q_tex =
+        customers
+        |> Enum.zip(demands_list)
+        |> Enum.map(fn {c, q} -> "q_{#{c}} = #{q}" end)
+        |> Enum.join(", ")
+
+      inst = %Instance{
+        kind: :matrix,
+        rows: vertices,
+        cols: vertices,
+        cells: cells,
+        caption: %{
+          en: "Depot $0$, capacity $Q = #{capacity}$, demands $#{q_tex}$",
+          es: "Depósito $0$, capacidad $Q = #{capacity}$, demandas $#{q_tex}$"
+        }
+      }
+
+      res = Vrp.savings(inst, demands_map, capacity)
+
+      if (not unique? or res.unique_positive_savings?) and
+           length(res.merges) >= 2 and
+           length(res.routes) >= 2 do
+        clusters_tex =
+          res.route_details
+          |> Enum.map(fn rd -> "\\{" <> Enum.join(rd.cluster_members, ",") <> "\\}" end)
+          |> Enum.join(", ")
+
+        merges_str =
+          res.merges
+          |> Enum.map(fn m -> "$(#{elem(m.pair, 0)},#{elem(m.pair, 1)})$ ($s=#{m.saving}$)" end)
+          |> Enum.join(", ")
+
+        routes_en =
+          res.route_details
+          |> Enum.map(fn rd ->
+            "$#{format_tour_tex(rd.path)}$ (load $#{rd.load}$, distance $#{rd.length}$)"
+          end)
+          |> Enum.join("; ")
+
+        routes_es =
+          res.route_details
+          |> Enum.map(fn rd ->
+            "$#{format_tour_tex(rd.path)}$ (carga $#{rd.load}$, distancia $#{rd.length}$)"
+          end)
+          |> Enum.join("; ")
+
+        sum_terms =
+          res.route_details
+          |> Enum.map(&Integer.to_string(&1.length))
+          |> Enum.join(" + ")
+
+        {:ok,
+         %{
+           instance: inst,
+           statement_suffix: %{
+             en: "Depot $0$, capacity $Q = #{capacity}$. Demands: $#{q_tex}$.",
+             es: "Depósito $0$, capacidad $Q = #{capacity}$. Demandas: $#{q_tex}$."
+           },
+           placeholders: %{},
+           answers: %{
+             "clusters" => %{value: res.clusters},
+             "length" => %{value: res.length}
+           },
+           solutions: %{
+             "clusters" => %{
+               key: %{
+                 en: "$#{clusters_tex}$.",
+                 es: "$#{clusters_tex}$."
+               },
+               full: %{
+                 en:
+                   "Accepted merges in decreasing saving order: #{merges_str}. Final routes: #{routes_en}.",
+                 es:
+                   "Uniones aceptadas por ahorro decreciente: #{merges_str}. Rutas finales: #{routes_es}."
+               }
+             },
+             "length" => %{
+               key: %{
+                 en: "Total distance $= #{res.length}$.",
+                 es: "Distancia total $= #{res.length}$."
+               },
+               full: %{
+                 en: "Route distances: #{routes_en}. Total $= #{sum_terms} = #{res.length}$.",
+                 es: "Distancias por ruta: #{routes_es}. Total $= #{sum_terms} = #{res.length}$."
+               }
+             }
+           },
+           default_why: %{
+             prompt: %{
+               en: "Why is a merge never undone in the savings algorithm?",
+               es: "¿Por qué una unión nunca se deshace en el algoritmo de ahorros?"
+             },
+             answer: %{
+               en:
+                 "The savings heuristic builds routes greedily from the largest saving downwards and has no split or exchange step; improving the clustering requires a separate local search.",
+               es:
+                 "La heurística de ahorros construye rutas de forma voraz desde el mayor ahorro hacia abajo y no tiene un paso que las separe o intercambie; mejorar la agrupación exige una búsqueda local aparte."
+             }
+           }
+         }, r5}
+      else
+        {:retry, r5}
+      end
     end)
   end
 
@@ -1720,5 +1955,51 @@ defmodule NetLab.Generators.Impl do
 
     sorted = tagged |> Enum.sort_by(&elem(&1, 0)) |> Enum.map(&elem(&1, 1))
     {sorted, rng_out}
+  end
+
+  defp random_distinct_points(count, lo, hi, rng) do
+    do_random_points(count, lo, hi, MapSet.new(), [], rng)
+  end
+
+  defp random_distinct_points_excluding(count, lo, hi, excluded_pt, rng) do
+    do_random_points(count, lo, hi, MapSet.new([excluded_pt]), [], rng)
+  end
+
+  defp do_random_points(0, _lo, _hi, _seen, acc, rng), do: {Enum.reverse(acc), rng}
+
+  defp do_random_points(left, lo, hi, seen, acc, rng) do
+    {x, r1} = rand_between(lo, hi, rng)
+    {y, r2} = rand_between(lo, hi, r1)
+    pt = {x, y}
+
+    if MapSet.member?(seen, pt) do
+      do_random_points(left, lo, hi, seen, acc, r2)
+    else
+      do_random_points(left - 1, lo, hi, MapSet.put(seen, pt), [pt | acc], r2)
+    end
+  end
+
+  defp build_metric_distance_matrix(coords, metric) do
+    indexed = Enum.with_index(coords)
+
+    for {{x1, y1}, i} <- indexed do
+      for {{x2, y2}, j} <- indexed do
+        if i == j do
+          nil
+        else
+          dx = abs(x1 - x2)
+          dy = abs(y1 - y2)
+
+          case metric do
+            "manhattan" -> max(1, dx + dy)
+            "euclidean" -> max(1, round(:math.sqrt(dx * dx + dy * dy)))
+          end
+        end
+      end
+    end
+  end
+
+  defp format_tour_tex(vertices) do
+    Enum.join(vertices, "\\text{-}")
   end
 end

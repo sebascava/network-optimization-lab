@@ -17,6 +17,8 @@ defmodule NetLab.Solvers do
     * `"chinese_postman"`
     * `"one_tree"`
     * `"nearest_neighbor"`
+    * `"two_opt"` / `"two_opt_gain"`
+    * `"savings"` / `"savings_routes"`
   """
 
   alias NetLab.Checking
@@ -31,7 +33,8 @@ defmodule NetLab.Solvers do
     SetCover,
     ShortestPath,
     Transportation,
-    Tsp
+    Tsp,
+    Vrp
   }
 
   @doc """
@@ -381,6 +384,71 @@ defmodule NetLab.Solvers do
         case part.answer.kind do
           :sequence -> res.tour
           :number -> res.length
+        end
+
+      {part.id, val}
+    end)
+  end
+
+  defp compute_part_answers(solver_id, ex, args, parts)
+       when solver_id in ["two_opt", "two_opt_gain"] do
+    tour = Map.fetch!(args, "tour")
+    res = Tsp.two_opt(ex.instance, tour)
+    after_res = if res.improved?, do: Tsp.two_opt(ex.instance, res.new_tour), else: res
+
+    {pairs, _num_idx} =
+      Enum.map_reduce(parts, 0, fn part, num_idx ->
+        case part.answer.kind do
+          :set ->
+            {{part.id, res.removed_edges}, num_idx}
+
+          :sequence ->
+            {{part.id, res.new_tour}, num_idx}
+
+          :number ->
+            num_val =
+              case num_idx do
+                0 -> res.gain
+                1 -> res.new_length
+                _ -> after_res.best_raw_gain
+              end
+
+            {{part.id, num_val}, num_idx + 1}
+        end
+      end)
+
+    Map.new(pairs)
+  end
+
+  defp compute_part_answers(solver_id, ex, args, parts)
+       when solver_id in ["savings", "savings_routes"] do
+    demands = Map.fetch!(args, "demands")
+    capacity = Map.fetch!(args, "capacity")
+    depot = Map.get(args, "depot", "0")
+    res = Vrp.savings(ex.instance, demands, capacity, depot: depot)
+
+    saving_pair_token =
+      case Map.get(args, "saving_pair") do
+        [u, v] -> Graph.format_undirected_pair(to_string(u), to_string(v))
+        _ -> nil
+      end
+
+    Map.new(parts, fn part ->
+      val =
+        case part.answer.kind do
+          :set ->
+            if part.answer.undirected_pairs == true do
+              res.merged_pairs
+            else
+              res.clusters
+            end
+
+          :number ->
+            if saving_pair_token && String.contains?(part.prompt.en, "saving") do
+              Map.fetch!(res.savings_map, saving_pair_token)
+            else
+              res.length
+            end
         end
 
       {part.id, val}

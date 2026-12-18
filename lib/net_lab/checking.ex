@@ -185,8 +185,13 @@ defmodule NetLab.Checking do
        when is_list(expected_raw) do
     undir = undirected? == true
     accept_square_pairs? = Enum.any?(expected_raw, &looks_like_paren_pair?/1)
+    cluster_sets? = Enum.any?(expected_raw, &braced_set_token?/1)
 
-    norm_opts = [undirected: undir, square_to_paren_pair: accept_square_pairs?]
+    norm_opts = [
+      undirected: undir,
+      square_to_paren_pair: accept_square_pairs?,
+      cluster_sets: cluster_sets?
+    ]
 
     expected_map =
       Map.new(expected_raw, fn raw ->
@@ -567,6 +572,9 @@ defmodule NetLab.Checking do
       matching_set_token?(s) ->
         canonicalize_matching_token(s)
 
+      braced_set_token?(s) ->
+        canonicalize_braced_set_token(s)
+
       undirected? ->
         canonicalize_pair_token(s, true)
 
@@ -608,6 +616,25 @@ defmodule NetLab.Checking do
 
   defp matching_set_token?(s) do
     Regex.match?(~r/^\{(\([^()\[\],]+,[^()\[\],]+\))(,\([^()\[\],]+,[^()\[\],]+\))*\}$/, s)
+  end
+
+  defp braced_set_token?(raw) do
+    s = raw |> to_string() |> String.trim()
+    Regex.match?(~r/^\{[^{}()\[\]]+\}$/, s)
+  end
+
+  defp canonicalize_braced_set_token(s) do
+    inner = String.slice(s, 1, String.length(s) - 2)
+
+    elems =
+      inner
+      |> String.split(",", trim: true)
+      |> Enum.map(&String.trim/1)
+      |> Enum.reject(&(&1 == ""))
+      |> Enum.uniq()
+      |> Enum.sort(&natural_lte?/2)
+
+    "{" <> Enum.join(elems, ",") <> "}"
   end
 
   defp canonicalize_matching_token(s) do
@@ -781,9 +808,21 @@ defmodule NetLab.Checking do
         {:explicit_empty, []}
 
       true ->
+        cluster_sets? = Keyword.get(norm_opts, :cluster_sets, false)
+
+        strip_outer? =
+          if cluster_sets? do
+            # Only strip outer braces if they wrap nested `{...}` cluster tokens (e.g. `{{1,2},{3}}`),
+            # not when the whole input is a single cluster like `{1,2,3}`.
+            wrapped_in_single_outer_braces?(trimmed) and
+              String.contains?(String.slice(trimmed, 1, String.length(trimmed) - 2), "{")
+          else
+            true
+          end
+
         tokens =
           trimmed
-          |> split_tokens(strip_outer_braces: true, split_hyphens: false)
+          |> split_tokens(strip_outer_braces: strip_outer?, split_hyphens: false)
           |> Enum.map(&normalize_token(&1, norm_opts))
 
         {:tokens, tokens}

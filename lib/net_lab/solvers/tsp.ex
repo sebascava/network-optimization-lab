@@ -1,11 +1,13 @@
 defmodule NetLab.Solvers.Tsp do
   @moduledoc """
-  Travelling salesman problem lower bounds, greedy construction, and small-instance
-  exact enumeration:
+  Travelling salesman problem lower bounds, greedy construction, 2-opt local search,
+  and small-instance exact enumeration:
 
     * `one_tree/2` — minimum 1-tree for vertex `s` (MST on `V \\ {s}` + 2 cheapest edges at `s`)
     * `best_one_tree/1` — evaluates `one_tree/2` over every vertex and takes the maximum bound
     * `nearest_neighbor/2` — greedy nearest-neighbour tour from `start` (ties: smallest index)
+    * `two_opt/2` — evaluates all non-adjacent 2-opt moves on a tour and applies the best strictly positive gain
+    * `two_opt_search/2` — iterates `two_opt/2` until a 2-opt local optimum is reached
     * `optimal_tour/1` — brute-force Hamiltonian cycle oracle on small graphs (`n <= 8`)
   """
 
@@ -157,6 +159,164 @@ defmodule NetLab.Solvers.Tsp do
       Enum.min_by(candidates, fn {v, w} -> {w, Graph.natural_key(v)} end)
 
     do_nn(g, next_v, List.delete(unvisited, next_v), [next_v | tour_rev], len + best_w)
+  end
+
+  @doc """
+  Evaluates every non-adjacent 2-opt move on symmetric graph `graph_like` for `tour`
+  (closed or open vertex list) and applies the move with the largest strictly positive gain.
+
+  Ties in gain are broken by smallest edge index `i`, then smallest `j`.
+  If no move has a strictly positive gain, returns `gain: 0`, `new_tour: closed_tour`,
+  and `local_optimum?: true` while still reporting `best_raw_gain` (which may be `<= 0`).
+  """
+  @spec two_opt(Graph.t() | term(), [String.t() | integer()]) :: map()
+  def two_opt(graph_like, tour) when is_list(tour) and tour != [] do
+    g = Graph.from_content(graph_like)
+    closed = normalize_closed_tour!(g, tour)
+    n = length(closed) - 1
+    old_length = tour_cost(g, closed, 0)
+
+    if old_length == :inf do
+      raise ArgumentError, "tour contains missing edge: #{inspect(closed)}"
+    end
+
+    all_moves =
+      if n >= 4 do
+        for i <- 0..(n - 3),
+            j <- (i + 2)..(n - 1),
+            not (i == 0 and j == n - 1),
+            a = Enum.at(closed, i),
+            b = Enum.at(closed, i + 1),
+            c = Enum.at(closed, j),
+            d = Enum.at(closed, j + 1),
+            dab = Graph.edge_weight(g, a, b),
+            dcd = Graph.edge_weight(g, c, d),
+            dac = Graph.edge_weight(g, a, c),
+            dbd = Graph.edge_weight(g, b, d),
+            is_number(dab) and is_number(dcd) and is_number(dac) and is_number(dbd) do
+          gain = dab + dcd - dac - dbd
+
+          new_tour =
+            Enum.slice(closed, 0..i) ++
+              Enum.reverse(Enum.slice(closed, (i + 1)..j)) ++
+              Enum.slice(closed, (j + 1)..n)
+
+          %{
+            i: i,
+            j: j,
+            a: a,
+            b: b,
+            c: c,
+            d: d,
+            dab: dab,
+            dcd: dcd,
+            dac: dac,
+            dbd: dbd,
+            gain: gain,
+            removed_edges:
+              Enum.sort([Graph.format_undirected_pair(a, b), Graph.format_undirected_pair(c, d)]),
+            added_edges:
+              Enum.sort([Graph.format_undirected_pair(a, c), Graph.format_undirected_pair(b, d)]),
+            reversed_segment: Enum.slice(closed, (i + 1)..j),
+            new_tour: new_tour,
+            new_length: old_length - gain
+          }
+        end
+        |> Enum.sort_by(fn m -> {-m.gain, m.i, m.j} end)
+      else
+        []
+      end
+
+    best_raw_move = List.first(all_moves)
+    best_raw_gain = if best_raw_move, do: best_raw_move.gain, else: nil
+    pos_moves = Enum.filter(all_moves, &(&1.gain > 0))
+
+    case pos_moves do
+      [] ->
+        %{
+          tour: closed,
+          old_length: old_length,
+          gain: 0,
+          best_raw_gain: best_raw_gain,
+          new_tour: closed,
+          new_length: old_length,
+          removed_edges: [],
+          added_edges: [],
+          improved?: false,
+          local_optimum?: true,
+          unique_best?: true,
+          best_move: nil,
+          moves: all_moves
+        }
+
+      [best | _] ->
+        unique_best? = Enum.count(pos_moves, &(&1.gain == best.gain)) == 1
+
+        %{
+          tour: closed,
+          old_length: old_length,
+          gain: best.gain,
+          best_raw_gain: best_raw_gain,
+          new_tour: best.new_tour,
+          new_length: best.new_length,
+          removed_edges: best.removed_edges,
+          added_edges: best.added_edges,
+          improved?: true,
+          local_optimum?: false,
+          unique_best?: unique_best?,
+          best_move: best,
+          moves: all_moves
+        }
+    end
+  end
+
+  @doc """
+  Iterates `two_opt/2` from `tour` until no strictly positive 2-opt move remains.
+  """
+  @spec two_opt_search(Graph.t() | term(), [String.t() | integer()]) :: map()
+  def two_opt_search(graph_like, tour) do
+    g = Graph.from_content(graph_like)
+    do_two_opt_search(g, tour, [])
+  end
+
+  defp do_two_opt_search(g, tour, steps_rev) do
+    step = two_opt(g, tour)
+
+    if step.improved? do
+      do_two_opt_search(g, step.new_tour, [step | steps_rev])
+    else
+      %{
+        tour: step.tour,
+        length: step.old_length,
+        best_raw_gain: step.best_raw_gain,
+        steps: Enum.reverse(steps_rev)
+      }
+    end
+  end
+
+  defp normalize_closed_tour!(%Graph{} = g, tour) do
+    raw = Enum.map(tour, &to_string/1)
+
+    closed =
+      if length(raw) >= 2 and hd(raw) == List.last(raw) do
+        raw
+      else
+        raw ++ [hd(raw)]
+      end
+
+    inner = Enum.drop(closed, -1)
+
+    if length(inner) < 3 or length(Enum.uniq(inner)) != length(inner) do
+      raise ArgumentError, "invalid TSP tour: #{inspect(tour)}"
+    end
+
+    Enum.each(inner, fn v ->
+      if v not in g.vertices do
+        raise ArgumentError, "tour vertex #{inspect(v)} is not in graph"
+      end
+    end)
+
+    closed
   end
 
   @doc """

@@ -216,5 +216,66 @@ defmodule NetLabWeb.TopicLiveTest do
       assert html_es =~ "Tres versiones de la pregunta del camino más corto"
       assert html_es =~ "Haz clic en la tarjeta o pulsa F para mostrar la respuesta"
     end
+
+    test "topics 09 (tsp-advanced) and 10 (integer-optimization-vrp) render all tabs, exercises, generators, and Code Lab in EN and ES",
+         %{conn: conn} do
+      tabs = ~w(essentials theory algorithms notation examples practice flashcards code_lab)
+
+      for slug <- ["tsp-advanced", "integer-optimization-vrp"],
+          tab <- tabs,
+          lang <- ["en", "es"] do
+        {:ok, _view, html} = live(conn, ~p"/topics/#{slug}/#{tab}?lang=#{lang}")
+        refute html =~ "{{", "unreplaced placeholder on /topics/#{slug}/#{tab}?lang=#{lang}"
+      end
+
+      # Interactive check on Topic 09 static & generated 2-opt exercises
+      {:ok, v09, html09_es} =
+        live(conn, ~p"/topics/tsp-advanced/practice/ex-two-opt-pickup?lang=es")
+
+      assert html09_es =~ "Mejorar un recorrido de reparto con 2-opt"
+
+      res09 = v09 |> form("#part-form-b", %{"value" => "24"}) |> render_submit()
+      assert res09 =~ "Correcto"
+      assert has_element?(v09, "#solution-b")
+
+      {:ok, vg09, html_g09} =
+        live(conn, ~p"/topics/tsp-advanced/practice/gen/gen-two-opt-gain?seed=1&lang=en")
+
+      refute html_g09 =~ "{{tour}}"
+      assert has_element?(vg09, "#part-form-a")
+      assert has_element?(vg09, "#part-form-b")
+
+      # Interactive check on Topic 10 static & generated savings exercises (with reordered cluster input)
+      {:ok, v10, html10_en} =
+        live(conn, ~p"/topics/integer-optimization-vrp/practice/ex-savings-bakery?lang=en")
+
+      assert html10_en =~ "Savings algorithm for a bakery round"
+
+      res10 =
+        v10 |> form("#part-form-c", %{"value" => "{5, 3, 1, 4}, {6}, {2}"}) |> render_submit()
+
+      assert res10 =~ "Correct"
+      assert has_element?(v10, "#solution-c")
+
+      {:ok, vg10, html_g10} =
+        live(
+          conn,
+          ~p"/topics/integer-optimization-vrp/practice/gen/gen-savings-routes?seed=1&lang=es"
+        )
+
+      assert html_g10 =~ "Capacidad" or html_g10 =~ "capacidad"
+      assert has_element?(vg10, "#part-form-a")
+      assert has_element?(vg10, "#part-form-b")
+
+      # Code Lab workspaces for topics 09 and 10 in EN and ES
+      for {topic, id, fn_name} <- [
+            {"tsp-advanced", "tsp-two-opt", "def two_opt"},
+            {"integer-optimization-vrp", "savings-heuristic", "def savings"}
+          ],
+          lang <- ["en", "es"] do
+        {:ok, _vc, html_c} = live(conn, ~p"/code-lab/#{topic}/#{id}?lang=#{lang}")
+        assert html_c =~ fn_name
+      end
+    end
   end
 end

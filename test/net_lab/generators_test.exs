@@ -12,7 +12,7 @@ defmodule NetLab.GeneratorsTest do
         {topic.slug, gen}
       end
 
-    assert length(specs) >= 12
+    assert length(specs) >= 14
 
     Enum.each(specs, fn {topic_slug, spec} ->
       for seed <- 1..50 do

@@ -141,16 +141,38 @@ instances have a unique minimum 1-tree.
 Code Lab ✅: `tsp-nearest-neighbor` (use, NumPy), `one-tree-bound` (complete, NetworkX),
 `tsp-brute-force-vs-heuristic` (scale).
 
-## 9. Travelling salesman problem II ⏳
+## 9. Travelling salesman problem II: models and improvement ✅
 
-To be defined when the topic is available (expected: formulations with subtour elimination,
-improvement heuristics such as 2-opt, insertion heuristics).
+| Problem type | Answer kind | Generator / solver |
+|---|---|---|
+| Farthest (or nearest, cheapest) insertion: order of insertion, final tour, length | `sequence` + `number` | — / `Tsp.insertion/3` (needs implementation) |
+| Best 2-opt move on a given tour: removed edges, gain, new tour, local-optimum check | `set` + `number` + `sequence` | `two_opt_gain` / `Tsp.two_opt/2` |
+| Christofides: spanning tree, odd-degree vertices, minimum matching, shortcut tour, guarantee | `set` + `sequence` + `number` | — / `Tsp.christofides/1` (needs implementation) |
+| Why a local optimum or a heuristic tour does not prove optimality | why-question | — |
 
-## 10. Integer and combinatorial optimization, vehicle routing ⏳
+Answer conventions: tours start and end at the stated vertex and may be given in either
+direction (`accept_reversed`); ties in selection rules are excluded by construction; 2-opt
+considers only non-adjacent edge pairs and only strictly positive gains.
+Generator `two_opt_gain` (fields `gain`, `tour`) is implemented in `NetLab.Generators.Impl`.
 
-Expected: branch and bound (knapsack), VRP formulations, savings heuristic.
-Code Lab planned: `knapsack-branch-and-bound` (bound by LP relaxation, search tree),
-`savings-heuristic`.
+Code Lab ✅: `tsp-two-opt` (complete, pure Python).
+
+## 10. Integer optimization and vehicle routing ✅
+
+| Problem type | Answer kind | Generator / solver |
+|---|---|---|
+| Savings algorithm: savings values, merges, final routes, total distance | `number` + `set` | `savings_routes` / `Vrp.savings/3` |
+| Sweep algorithm from a given start: clusters, loads, total distance; swap or relocate move with capacity check | `number` | — / `Vrp.sweep/4` (needs implementation) |
+| Rounded capacity cut: demand of a set, vehicles needed, violation by an LP point | `number` | — |
+| Simulated annealing acceptance probabilities at two temperatures | `number` | — |
+| Why the savings result can use more vehicles than necessary; why cooling resembles local search | why-question | — |
+
+Answer conventions: customer sets of routes are written `{1,3,4}`; routes may be written in
+either direction; polar angles are given in the statement, and starts whose cluster membership
+depends on a tie of angles are avoided. Generator `savings_routes` (fields `clusters`, `length`)
+is implemented in `NetLab.Generators.Impl`. The topic does not cover knapsack branch and bound.
+
+Code Lab ✅: `savings-heuristic` (complete, pure Python).
 
 ## 11. Outlook ⏳
 
@@ -181,3 +203,7 @@ Static exercises reference these solver ids; each must exist in `NetLab.Solvers`
 | `ford_fulkerson` | `MaxFlow.ford_fulkerson/3` | `source`, `sink`, `order`, optional `start_flow` (use the `x` of the instance edges) |
 | `euler_circuit` | `Euler.circuit/2` | `start` |
 | `chinese_postman` | `Postman.solve/2` | — |
+| `one_tree` | `Tsp.one_tree/2` / `Tsp.best_one_tree/1` | optional `s` |
+| `nearest_neighbor` | `Tsp.nearest_neighbor/2` | `start` |
+| `two_opt_gain` | `Tsp.two_opt/2` | `tour` |
+| `savings_routes` | `Vrp.savings/3` | `demands`, `capacity`, optional `depot`, optional `saving_pair` |

@@ -3,7 +3,11 @@ defmodule NetLabWeb.ProgressLiveTest do
 
   import Phoenix.LiveViewTest
 
-  alias NetLab.Progress
+  alias NetLab.{Content, Progress}
+
+  defp total_static_exercises do
+    Content.topics() |> Enum.map(&length(&1.exercises)) |> Enum.sum()
+  end
 
   defp sample_progress_doc do
     today = ~D[2026-12-09]
@@ -85,7 +89,8 @@ defmodule NetLabWeb.ProgressLiveTest do
           "backup_key" => nil
         })
 
-      assert hydrated_html =~ "1 / 25"
+      total = total_static_exercises()
+      assert hydrated_html =~ "1 / #{total}"
       assert hydrated_html =~ "8.5 / 10"
       assert hydrated_html =~ "52m"
 
@@ -100,13 +105,13 @@ defmodule NetLabWeb.ProgressLiveTest do
       assert has_element?(view, "#reset-confirm-panel")
       view |> element("#btn-cancel-reset") |> render_click()
       refute has_element?(view, "#reset-confirm-panel")
-      assert render(view) =~ "1 / 25"
+      assert render(view) =~ "1 / #{total}"
 
       # Request reset and confirm
       view |> element("#btn-request-reset") |> render_click()
       reset_html = view |> element("#btn-confirm-reset") |> render_click()
       assert_push_event(view, "progress:replace", %{doc: %{"exercises" => %{}, "exams" => []}})
-      assert reset_html =~ "0 / 25"
+      assert reset_html =~ "0 / #{total}"
       assert reset_html =~ "No exam simulations recorded yet"
 
       # Reject invalid JSON without crashing
@@ -132,7 +137,7 @@ defmodule NetLabWeb.ProgressLiveTest do
 
       assert_push_event(view, "progress:replace", %{doc: restored_doc})
       assert restored_doc == doc
-      assert restored_html =~ "1 / 25"
+      assert restored_html =~ "1 / #{total}"
       assert restored_html =~ "8.5 / 10"
     end
 
@@ -172,7 +177,7 @@ defmodule NetLabWeb.ProgressLiveTest do
       })
 
       assert has_element?(view, "#progress-notice-banner")
-      assert migrated_html =~ "1 / 25"
+      assert migrated_html =~ "1 / #{total_static_exercises()}"
     end
   end
 
@@ -244,7 +249,7 @@ defmodule NetLabWeb.ProgressLiveTest do
       assert has_element?(view, "#home-continue-card")
       assert html =~ "Continue where you left off"
       assert html =~ NetLab.Content.exercise!("shortest-paths", "ex-courier-dijkstra").title.en
-      assert html =~ "1 of 25 exercises solved"
+      assert html =~ "1 of #{total_static_exercises()} exercises solved"
       assert has_element?(view, "#quick-action-weak-spots")
       assert has_element?(view, "#quick-action-due-cards")
     end

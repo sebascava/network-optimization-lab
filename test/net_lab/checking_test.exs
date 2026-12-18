@@ -253,4 +253,21 @@ defmodule NetLab.CheckingTest do
       assert score == 0.0
     end
   end
+
+  describe "cluster sets (VRP routes)" do
+    test "accepts unordered members inside cluster braces and optional outer braces" do
+      spec = %Answer{kind: :set, value: ["{1,3,4,5}", "{2}", "{6}"]}
+
+      assert {:ok, %{score: 1.0}} = Checking.check(spec, "{1,3,4,5}, {2}, {6}")
+      assert {:ok, %{score: 1.0}} = Checking.check(spec, "{5, 1, 4, 3} {6} {2}")
+      assert {:ok, %{score: 1.0}} = Checking.check(spec, "{{4,3,5,1}, {6}, {2}}")
+
+      assert {:partial, %{missing: ["{1,3,4,5}"], extra: ["{1,3,4}"]}} =
+               Checking.check(spec, "{1,3,4}, {2}, {6}")
+
+      single_spec = %Answer{kind: :set, value: ["{1,2,3}"]}
+      assert {:ok, %{score: 1.0}} = Checking.check(single_spec, "{3, 1, 2}")
+      assert {:ok, %{score: 1.0}} = Checking.check(single_spec, "{{2,3,1}}")
+    end
+  end
 end

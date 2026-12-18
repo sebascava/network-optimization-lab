@@ -12,7 +12,7 @@ defmodule NetLab.Solvers.VerifyContentTest do
         {topic.slug, ex}
       end
 
-    assert length(verified_exercises) >= 12
+    assert length(verified_exercises) >= 17
 
     Enum.each(verified_exercises, fn {topic_slug, ex} ->
       case Solvers.verify_exercise(ex) do
@@ -27,5 +27,15 @@ defmodule NetLab.Solvers.VerifyContentTest do
           )
       end
     end)
+
+    # Also verify ex-bounds-bakery parts c and d (nearest_neighbor) which share an exercise with one_tree
+    ex_bakery = Content.exercise!("tsp-bounds-heuristics", "ex-bounds-bakery")
+
+    nn_verify = %{
+      ex_bakery
+      | verify: %{solver: "nearest_neighbor", args: %{"start" => "1"}, parts: ["c", "d"]}
+    }
+
+    assert {:ok, ["c", "d"]} = Solvers.verify_exercise(nn_verify)
   end
 end

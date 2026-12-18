@@ -11,7 +11,8 @@ defmodule NetLab.Solvers.SolversPropertyTest do
     Postman,
     SetCover,
     Transportation,
-    Tsp
+    Tsp,
+    Vrp
   }
 
   describe "Mst vs brute-force all_spanning_trees" do
@@ -198,6 +199,136 @@ defmodule NetLab.Solvers.SolversPropertyTest do
         assert best_ot <= opt
         assert opt <= nn.length
         assert length(nn.tour) == n + 1
+      end
+    end
+  end
+
+  describe "TSP 2-opt vs brute-force 2-edge-swap enumeration" do
+    test "matches topic 09 static exercise and brute-force 2-opt neighborhood on 40 random graphs" do
+      ex = Content.exercise!("tsp-advanced", "ex-two-opt-pickup")
+      init_tour = ["1", "6", "4", "3", "5", "2", "1"]
+
+      step1 = Tsp.two_opt(ex.instance, init_tour)
+      assert step1.old_length == 116
+      assert step1.removed_edges == ["(1,2)", "(3,5)"]
+      assert step1.gain == 24
+      assert step1.new_tour == ["1", "6", "4", "3", "2", "5", "1"]
+      assert step1.new_length == 92
+      assert step1.unique_best?
+
+      step2 = Tsp.two_opt(ex.instance, step1.new_tour)
+      assert step2.gain == 0
+      assert step2.local_optimum?
+      assert step2.best_raw_gain == -8
+      assert Tsp.optimal_tour(ex.instance).length == 92
+
+      for seed <- 1..40 do
+        rng = :rand.seed_s(:exsss, {seed, 909, 61})
+        {n, rng} = rand_between(4, 7, rng)
+        vertices = Enum.map(1..n, &Integer.to_string/1)
+        {g, rng} = random_complete_graph(vertices, {2, 40}, rng)
+        {perm, _rng} = shuffle_s(tl(vertices), rng)
+        tour = [hd(vertices) | perm] ++ [hd(vertices)]
+
+        res = Tsp.two_opt(g, tour)
+        old_len = tour_length_direct(g, tour)
+        assert res.old_length == old_len
+
+        # Brute-force enumerate every Hamiltonian cycle differing from `tour` by exactly 2 undirected edges
+        orig_edge_set = tour_edge_set(tour)
+
+        two_opt_neighbors =
+          tl(vertices)
+          |> permutations()
+          |> Enum.map(fn p -> [hd(vertices) | p] ++ [hd(vertices)] end)
+          |> Enum.filter(fn cand ->
+            cand_edges = tour_edge_set(cand)
+            MapSet.size(MapSet.difference(orig_edge_set, cand_edges)) == 2
+          end)
+          |> Enum.uniq_by(&tour_edge_set/1)
+
+        assert two_opt_neighbors != []
+        min_nbr_len = two_opt_neighbors |> Enum.map(&tour_length_direct(g, &1)) |> Enum.min()
+
+        assert res.best_raw_gain == old_len - min_nbr_len
+        assert res.new_length == min(old_len, min_nbr_len)
+        assert res.gain == old_len - res.new_length
+        assert tour_length_direct(g, res.new_tour) == res.new_length
+
+        search = Tsp.two_opt_search(g, tour)
+        opt = Tsp.optimal_tour(g)
+        assert opt.length <= search.length
+        assert search.length <= old_len
+        assert Tsp.two_opt(g, search.tour).local_optimum?
+
+        if n == 4 do
+          assert search.length == opt.length
+        end
+      end
+    end
+  end
+
+  describe "VRP Clarke-Wright savings vs brute-force exact CVRP" do
+    test "matches topic 10 static exercise and worked example, and satisfies exact CVRP lower bound on 35 random instances" do
+      topic10 = Content.topic!("integer-optimization-vrp")
+      we = hd(topic10.worked_examples)
+      we_res = Vrp.savings(we.instance, [0, 3, 2, 2, 3], 6)
+      assert we_res.clusters == ["{1,2}", "{3,4}"]
+      assert we_res.length == 26
+
+      ex = Content.exercise!("integer-optimization-vrp", "ex-savings-bakery")
+      ex_res = Vrp.savings(ex.instance, [0, 2, 2, 2, 3, 3, 4], 10)
+      assert ex_res.savings_map["(3,5)"] == 30
+      assert ex_res.merged_pairs == ["(1,3)", "(3,4)", "(1,5)"]
+      assert ex_res.clusters == ["{1,3,4,5}", "{2}", "{6}"]
+      assert ex_res.length == 119
+      assert ex_res.unique_positive_savings?
+
+      # Exact brute-force CVRP optimum on ex-savings-bakery matches statement (118)
+      assert brute_force_cvrp_opt(
+               Graph.from_content(ex.instance),
+               "0",
+               %{"1" => 2, "2" => 2, "3" => 2, "4" => 3, "5" => 3, "6" => 4},
+               10
+             ) == 118
+
+      for seed <- 1..35 do
+        rng = :rand.seed_s(:exsss, {seed, 1010, 79})
+        {n, rng} = rand_between(4, 5, rng)
+        customers = Enum.map(1..n, &Integer.to_string/1)
+        vertices = ["0" | customers]
+        {g, rng} = random_metric_graph(vertices, rng)
+        capacity = 10
+
+        {demands_list, _rng} =
+          Enum.reduce(customers, {[], rng}, fn _c, {acc, r0} ->
+            {q, r1} = rand_between(1, 6, r0)
+            {[q | acc], r1}
+          end)
+
+        demands_map = Enum.zip(customers, Enum.reverse(demands_list)) |> Map.new()
+        res = Vrp.savings(g, demands_map, capacity)
+
+        # Every customer visited exactly once and every route respects capacity
+        visited = Enum.flat_map(res.routes, & &1) |> Enum.sort_by(&Graph.natural_key/1)
+        assert visited == customers
+
+        Enum.each(res.route_details, fn rd ->
+          load = Enum.reduce(rd.customers, 0, &(Map.fetch!(demands_map, &1) + &2))
+          assert load == rd.load
+          assert load <= capacity
+          assert tour_length_direct(g, rd.path) == rd.length
+        end)
+
+        # Exact algebraic invariant: length = sum of round-trips - sum of merged savings
+        round_trips = Enum.reduce(customers, 0, &(2 * Graph.edge_weight(g, "0", &1) + &2))
+        saved = Enum.reduce(res.merges, 0, &(&1.saving + &2))
+        assert res.length == round_trips - saved
+
+        # Brute-force exact CVRP optimum <= savings heuristic <= unmerged round-trips
+        exact_opt = brute_force_cvrp_opt(g, "0", demands_map, capacity)
+        assert exact_opt <= res.length
+        assert res.length <= round_trips
       end
     end
   end
@@ -391,5 +522,85 @@ defmodule NetLab.Solvers.SolversPropertyTest do
 
     sorted = tagged |> Enum.sort_by(&elem(&1, 0)) |> Enum.map(&elem(&1, 1))
     {sorted, rng_out}
+  end
+
+  defp tour_length_direct(_g, [_last]), do: 0
+
+  defp tour_length_direct(g, [u, v | rest]) do
+    Graph.edge_weight(g, u, v) + tour_length_direct(g, [v | rest])
+  end
+
+  defp tour_edge_set(tour) do
+    tour
+    |> Enum.chunk_every(2, 1, :discard)
+    |> MapSet.new(fn [u, v] -> Graph.format_undirected_pair(u, v) end)
+  end
+
+  defp permutations([]), do: [[]]
+
+  defp permutations(list) do
+    for x <- list, rest <- permutations(List.delete(list, x)), do: [x | rest]
+  end
+
+  defp random_metric_graph(vertices, rng) do
+    {coords_rev, rng} =
+      Enum.reduce(vertices, {[], rng}, fn v, {acc, r0} ->
+        {x, r1} = rand_between(0, 20, r0)
+        {y, r2} = rand_between(0, 20, r1)
+        {[{v, x, y} | acc], r2}
+      end)
+
+    coords = Enum.reverse(coords_rev)
+
+    edges =
+      for {{u, ux, uy}, i} <- Enum.with_index(coords),
+          {{v, vx, vy}, j} <- Enum.with_index(coords),
+          i < j do
+        w = max(1, abs(ux - vx) + abs(uy - vy))
+        {u, v, w}
+      end
+
+    {Graph.build(false, vertices, edges), rng}
+  end
+
+  defp brute_force_cvrp_opt(%Graph{} = g, depot, demands_map, capacity) do
+    customers = Enum.reject(g.vertices, &(&1 == depot))
+
+    # Precompute exact shortest TSP route cost through depot + subset for every feasible subset
+    sub_costs =
+      for k <- 1..length(customers),
+          sub <- combinations(customers, k),
+          Enum.reduce(sub, 0, &(Map.fetch!(demands_map, &1) + &2)) <= capacity,
+          into: %{} do
+        cost =
+          sub
+          |> permutations()
+          |> Enum.map(fn perm -> tour_length_direct(g, [depot | perm] ++ [depot]) end)
+          |> Enum.min()
+
+        {sub, cost}
+      end
+
+    customers
+    |> set_partitions()
+    |> Enum.flat_map(fn partition ->
+      if Enum.all?(partition, &Map.has_key?(sub_costs, &1)) do
+        [Enum.reduce(partition, 0, &(Map.fetch!(sub_costs, &1) + &2))]
+      else
+        []
+      end
+    end)
+    |> Enum.min()
+  end
+
+  defp set_partitions([]), do: [[]]
+
+  defp set_partitions([x | rest]) do
+    for part <- set_partitions(rest),
+        result <-
+          [[[x] | part]] ++
+            for(idx <- 0..(length(part) - 1)//1, do: List.update_at(part, idx, &[x | &1])) do
+      result
+    end
   end
 end
