@@ -53,7 +53,7 @@ browser (`localStorage`) and can be exported or imported as JSON at any time.
   16 days) for flashcards and notation items, *"Continue where you left off"* on Home, *"Weak spots
   first"* ordering in the Practice hub, per-topic time-versus-expected analytics, and JSON
   export / import / reset.
-- **Optional Code Lab (Pyodide in a Web Worker)**: 17 Python exercises (`NetworkX`, `NumPy`,
+- **Optional Code Lab (Pyodide in a Web Worker)**: 20 Python exercises (`NetworkX`, `NumPy`,
   `SciPy`, `Matplotlib`) running entirely in the browser inside an isolated Web Worker with a
   20-second timeout, CodeMirror 6 editors, runnable worked examples, automated `tests.py` feedback,
   and downloadable bilingual Jupyter notebooks (`.ipynb`).

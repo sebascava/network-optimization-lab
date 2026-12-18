@@ -170,9 +170,11 @@ Code Lab ✅: `tsp-two-opt` (complete, pure Python).
 Answer conventions: customer sets of routes are written `{1,3,4}`; routes may be written in
 either direction; polar angles are given in the statement, and starts whose cluster membership
 depends on a tie of angles are avoided. Generator `savings_routes` (fields `clusters`, `length`)
-is implemented in `NetLab.Generators.Impl`. The topic does not cover knapsack branch and bound.
+is implemented in `NetLab.Generators.Impl`.
 
-Code Lab ✅: `savings-heuristic` (complete, pure Python).
+Code Lab ✅: `savings-heuristic` and `knapsack-branch-and-bound` (complete, pure Python). The knapsack
+exercise belongs here as a classic integer-optimization model for branch and bound; its depth-first
+search with a fractional bound defines the count of visited nodes exactly (see its task text).
 
 ## 11. Outlook ⏳
 
