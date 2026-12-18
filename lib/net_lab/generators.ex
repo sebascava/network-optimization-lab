@@ -45,7 +45,17 @@ defmodule NetLab.Generators do
   @spec generate(GeneratorSpec.t(), pos_integer()) :: Exercise.t()
   def generate(%GeneratorSpec{} = spec, seed) when is_integer(seed) and seed >= 0 do
     rng = seed_rng(spec.generator, spec.id, spec.params, seed)
-    payload = Impl.build(spec.generator, spec.params || %{}, rng)
+
+    payload =
+      :telemetry.span(
+        [:net_lab, :generator, :build],
+        %{generator: spec.generator, id: spec.id, seed: seed},
+        fn ->
+          built = Impl.build(spec.generator, spec.params || %{}, rng)
+          {built, %{generator: spec.generator, id: spec.id}}
+        end
+      )
+
     placeholders = Map.get(payload, :placeholders, %{})
 
     base_statement = interpolate_localized(spec.statement, placeholders)

@@ -105,4 +105,34 @@ defmodule NetLab.GeneratorsTest do
       Impl.build("prim_trace", %{"density" => 1.5}, rng)
     end
   end
+
+  test "emits :telemetry span events and stays within latency budget across all generators" do
+    test_pid = self()
+    handler_id = "generators-telemetry-test-#{System.unique_integer([:positive])}"
+
+    :telemetry.attach(
+      handler_id,
+      [:net_lab, :generator, :build, :stop],
+      fn _event, measurements, metadata, _cfg ->
+        send(test_pid, {:gen_span, metadata.generator, measurements.duration})
+      end,
+      nil
+    )
+
+    on_exit(fn -> :telemetry.detach(handler_id) end)
+
+    specs =
+      for topic <- Content.topics(),
+          gen <- topic.generators do
+        gen
+      end
+
+    Enum.each(specs, fn spec ->
+      _ex = Generators.generate(spec, 7)
+      gen_name = spec.generator
+      assert_receive {:gen_span, ^gen_name, duration_native}
+      duration_ms = System.convert_time_unit(duration_native, :native, :millisecond)
+      assert duration_ms < 250, "#{gen_name} took #{duration_ms}ms (exceeded 250ms budget)"
+    end)
+  end
 end
