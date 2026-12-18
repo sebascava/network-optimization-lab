@@ -584,7 +584,7 @@ exercises:
     solution:
       key:
         en: 49, so $41 \le z^* \le 49$
-        es: 49, so $41 \le z^* \le 49$
+        es: 49, así que $41 \le z^* \le 49$
       full:
         en: $7 + 3 + 11 + 12 + 16 = 49$.
         es: $7 + 3 + 11 + 12 + 16 = 49$.
@@ -643,7 +643,7 @@ exercises:
     solution:
       key:
         en: '$14 \le 12$: impossible'
-        es: '$14 \le 12$: impossible'
+        es: '$14 \le 12$: imposible'
       full:
         en: 'The $u$ cancel: $7 + 7 = 14$, the right-hand side is $6 + 6 = 12$.'
         es: 'Las $u$ se cancelan: $7 + 7 = 14$, el lado derecho es $6 + 6 = 12$.'
@@ -674,7 +674,7 @@ exercises:
     solution:
       key:
         en: 52, so $52 \le z^* \le 55$
-        es: 52, so $52 \le z^* \le 55$
+        es: 52, así que $52 \le z^* \le 55$
       full:
         en: Only A is open.
         es: Solo A sigue abierto.
