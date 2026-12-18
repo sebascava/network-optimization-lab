@@ -1,0 +1,36 @@
+id: savings-heuristic
+topic: integer-optimization-vrp
+order: 1
+level: complete
+minutes: 25
+title:
+  en: The savings algorithm for vehicle routing
+  es: El algoritmo de ahorros para ruteo de vehículos
+goal:
+  en: Build routes by merging single-customer routes in order of decreasing saving.
+  es: Construir rutas uniendo rutas de un solo cliente en orden de ahorro decreciente.
+packages: []
+worked_example:
+  explanation:
+    en: The saving of joining i and j is c0i + c0j - cij. Sorting the pairs by saving in decreasing order uses the `key` argument of `sorted` with `reverse=True`.
+    es: El ahorro de unir i y j es c0i + c0j - cij. Ordenar los pares por ahorro decreciente usa el argumento `key` de `sorted` con `reverse=True`.
+  code: |
+    D = [[0, 4, 5], [4, 0, 3], [5, 3, 0]]
+    pairs = [(i, j) for i in range(1, 3) for j in range(i + 1, 3)]
+    savings = {(i, j): D[0][i] + D[0][j] - D[i][j] for i, j in pairs}
+    print(sorted(pairs, key=lambda p: savings[p], reverse=True), savings)
+  expected_output: "[(1, 2)] {(1, 2): 6}"
+task:
+  en: 'Write `savings(D, q, Q)`. Vertex 0 is the depot, `q[0] = 0`. Start with one route per customer. Go through all pairs by decreasing saving (only positive savings) and merge the routes of i and j if they are different, i and j are endpoints of their routes and the joint load is at most Q. Return `(routes, length)`: each route is a list of customers oriented so that its first customer is smaller than its last one; the list of routes is sorted by the first customer. `length` is the total distance including the depot legs.'
+  es: 'Escribe `savings(D, q, Q)`. El vértice 0 es el depósito, `q[0] = 0`. Empieza con una ruta por cliente. Recorre todos los pares por ahorro decreciente (solo ahorros positivos) y une las rutas de i y j si son distintas, i y j son extremos de sus rutas y la carga conjunta es a lo sumo Q. Devuelve `(routes, length)`: cada ruta es una lista de clientes orientada de modo que su primer cliente sea menor que el último; la lista de rutas está ordenada por el primer cliente. `length` es la distancia total incluidos los tramos del depósito.'
+function:
+  name: savings
+  signature: 'def savings(D, q, Q) -> tuple'
+hints:
+- en: Keep a dictionary that maps each customer to its route (a list), and update it after a merge.
+  es: Mantén un diccionario que asigne a cada cliente su ruta (una lista) y actualízalo tras una unión.
+- en: If i is the first customer of its route and j the last of the other, reverse routes so that i ends the first one and j starts the second.
+  es: Si i es el primer cliente de su ruta y j el último de la otra, invierte las rutas para que i termine la primera y j empiece la segunda.
+explore:
+  en: Add a local search (relocate or swap) after the construction and compare the lengths.
+  es: Añade una búsqueda local (reubicación o intercambio) tras la construcción y compara las longitudes.

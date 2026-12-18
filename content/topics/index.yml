@@ -33,11 +33,11 @@ topics:
     title: { en: "Travelling salesman problem: bounds and construction heuristics", es: "Problema del viajante: cotas y heurísticas de construcción" }
   - slug: tsp-advanced
     order: 9
-    status: coming_soon
+    status: ready
     title: { en: "Travelling salesman problem: models and improvement", es: "Problema del viajante: modelos y mejora" }
   - slug: integer-optimization-vrp
     order: 10
-    status: coming_soon
+    status: ready
     title: { en: Integer optimization and vehicle routing, es: Optimización entera y ruteo de vehículos }
   - slug: outlook
     order: 11

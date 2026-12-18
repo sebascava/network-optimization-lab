@@ -1,0 +1,37 @@
+id: tsp-two-opt
+topic: tsp-advanced
+order: 1
+level: complete
+minutes: 20
+title:
+  en: 2-opt local search for a tour
+  es: Búsqueda local 2-opt para un recorrido
+goal:
+  en: Improve a given tour by 2-opt moves until no move has a positive gain.
+  es: Mejorar un recorrido dado con movimientos 2-opt hasta que ninguno tenga ganancia positiva.
+packages:
+- numpy
+worked_example:
+  explanation:
+    en: A 2-opt move replaces the edges (a,b) and (c,d) by (a,c) and (b,d). In a list this means reversing the slice from b to c.
+    es: Un movimiento 2-opt reemplaza las aristas (a,b) y (c,d) por (a,c) y (b,d). En una lista equivale a invertir el tramo de b a c.
+  code: |
+    tour = [0, 1, 2, 3, 4, 0]
+    i, j = 1, 3
+    new = tour[:i + 1] + tour[i + 1:j + 1][::-1] + tour[j + 1:]
+    print(new)
+  expected_output: '[0, 1, 3, 2, 4, 0]'
+task:
+  en: 'Write `two_opt(D, tour)` for a symmetric matrix `D` and a closed tour (a list that starts and ends at the same vertex). Repeat: among all pairs of non-adjacent edges choose the move with the largest gain (ties: smallest i, then smallest j); stop when no gain is positive. Return `(tour, length)`.'
+  es: 'Escribe `two_opt(D, tour)` para una matriz simétrica `D` y un recorrido cerrado (lista que empieza y termina en el mismo vértice). Repite: entre todos los pares de aristas no adyacentes elige el movimiento de mayor ganancia (empates: menor i, luego menor j); termina cuando ninguna ganancia sea positiva. Devuelve `(tour, length)`.'
+function:
+  name: two_opt
+  signature: 'def two_opt(D, tour: list) -> tuple'
+hints:
+- en: The edges are (tour[i], tour[i+1]) and (tour[j], tour[j+1]) with j >= i + 2.
+  es: Las aristas son (tour[i], tour[i+1]) y (tour[j], tour[j+1]) con j >= i + 2.
+- en: Skip the pair i = 0, j = n - 1, because those two edges share the start vertex.
+  es: Omite el par i = 0, j = n - 1, porque esas dos aristas comparten el vértice inicial.
+explore:
+  en: Start from different tours and compare the local optima.
+  es: Parte de recorridos distintos y compara los óptimos locales.

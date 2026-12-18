@@ -1,0 +1,799 @@
+slug: integer-optimization-vrp
+order: 10
+status: ready
+title:
+  en: Integer optimization and vehicle routing
+  es: Optimización entera y ruteo de vehículos
+summary:
+  en: 'The capacitated vehicle routing problem: depot, customers with demand and vehicles with capacity. The two-index model
+    with load variables, rounded capacity cuts, the savings and sweep algorithms, neighbourhoods between routes, and the metaheuristics
+    simulated annealing and tabu search.'
+  es: 'El problema de ruteo de vehículos con capacidad: depósito, clientes con demanda y vehículos con capacidad. El modelo
+    de dos índices con variables de carga, cortes de capacidad redondeados, los algoritmos de ahorros y de barrido, vecindades
+    entre rutas y las metaheurísticas de recocido simulado y búsqueda tabú.'
+prerequisites:
+- tsp-bounds-heuristics
+- tsp-advanced
+essentials:
+- en: '**CVRP**: a depot $0$, customers $C=\{1,\dots,n\}$ with demand $q_i$, identical vehicles with capacity $Q$. Every route
+    starts and ends at the depot, every customer is on exactly one route, the load of a route is at most $Q$; minimise the
+    total distance. The TSP is the case of one vehicle with $Q\ge\sum_i q_i$.'
+  es: '**CVRP**: un depósito $0$, clientes $C=\{1,\dots,n\}$ con demanda $q_i$ y vehículos idénticos de capacidad $Q$. Toda
+    ruta empieza y termina en el depósito, cada cliente está en exactamente una ruta, la carga de una ruta es a lo sumo $Q$;
+    minimizar la distancia total. El TSP es el caso de un vehículo con $Q\ge\sum_i q_i$.'
+- en: '**Load variables**: $u_i$ is the load after serving $i$, and for customers $i\ne j$ $$u_j\ge u_i+q_j-Q\,(1-x_{ij}),\qquad
+    q_i\le u_i\le Q.$$ For $x_{ij}=0$ the constraint is switched off; for $x_{ij}=1$ it propagates the load and forbids subtours
+    without the depot.'
+  es: '**Variables de carga**: $u_i$ es la carga tras atender a $i$, y para clientes $i\ne j$ $$u_j\ge u_i+q_j-Q\,(1-x_{ij}),\qquad
+    q_i\le u_i\le Q.$$ Para $x_{ij}=0$ la restricción se desactiva; para $x_{ij}=1$ propaga la carga y prohíbe subtours sin
+    el depósito.'
+- en: '**Rounded capacity cut**: for $S\subseteq C$ with $q(S)=\sum_{i\in S}q_i$ $$\sum_{i\notin S}\sum_{j\in S}x_{ij}\ge\Big\lceil\frac{q(S)}{Q}\Big\rceil,$$
+    where $i$ runs over $V\setminus S$ including the depot. There are exponentially many; they are added only when an LP solution
+    violates one (Branch & Cut).'
+  es: '**Corte de capacidad redondeado**: para $S\subseteq C$ con $q(S)=\sum_{i\in S}q_i$ $$\sum_{i\notin S}\sum_{j\in S}x_{ij}\ge\Big\lceil\frac{q(S)}{Q}\Big\rceil,$$
+    donde $i$ recorre $V\setminus S$ incluido el depósito. Hay exponencialmente muchos; se añaden solo cuando una solución
+    del LP viola alguno (Branch & Cut).'
+- en: '**Savings algorithm**: $s_{ij}=c_{0i}+c_{0j}-c_{ij}$. Sort the savings in decreasing order and merge the routes of
+    $i$ and $j$ if they are different, $i$ and $j$ are endpoints of their routes, and the joint load is at most $Q$. Stop
+    when no saving is positive.'
+  es: '**Algoritmo de ahorros**: $s_{ij}=c_{0i}+c_{0j}-c_{ij}$. Ordenar los ahorros de mayor a menor y unir las rutas de $i$
+    y $j$ si son distintas, $i$ y $j$ son extremos de sus rutas y la carga conjunta es a lo sumo $Q$. Parar cuando ningún
+    ahorro sea positivo.'
+- en: '**Sweep algorithm**: sort the customers by polar angle around the depot starting at a chosen customer, fill one vehicle
+    after the other until the next customer does not fit, then find the shortest route of every cluster. The result depends
+    on the start.'
+  es: '**Algoritmo de barrido**: ordenar los clientes por ángulo polar alrededor del depósito desde un cliente elegido, llenar
+    un vehículo tras otro hasta que el siguiente cliente no quepa y hallar la ruta más corta de cada grupo. El resultado depende
+    del inicio.'
+- en: '**Metaheuristics** give no proof of optimality. Simulated annealing accepts a worse neighbour (by $\Delta>0$) with
+    probability $e^{-\Delta/T}$ and lowers $T$ over time. Tabu search moves to the best admissible neighbour even if worse
+    and forbids recent moves for a number of iterations; an aspiration rule can override a tabu move that gives a new best
+    solution.'
+  es: Las **metaheurísticas** no dan prueba de optimalidad. El recocido simulado acepta un vecino peor (en $\Delta>0$) con
+    probabilidad $e^{-\Delta/T}$ y reduce $T$ con el tiempo. La búsqueda tabú pasa al mejor vecino admisible aunque sea peor
+    y prohíbe los movimientos recientes durante varias iteraciones; una regla de aspiración puede anular un movimiento tabú
+    que da una nueva mejor solución.
+notation:
+- id: saving
+  symbol: s_{ij}=c_{0i}+c_{0j}-c_{ij}
+  read:
+    en: saving of i and j
+    es: ahorro de i y j
+  meaning:
+    en: Distance saved when customers $i$ and $j$ share a route instead of two separate round trips.
+    es: Distancia que se ahorra cuando los clientes $i$ y $j$ comparten ruta en lugar de dos viajes de ida y vuelta.
+  distractors:
+  - s_{ij}=c_{ij}-c_{0i}-c_{0j}
+  - s_{ij}=c_{0i}+c_{0j}+c_{ij}
+- id: demand-set
+  symbol: q(S)=\sum_{i\in S}q_i
+  read:
+    en: q of S
+    es: q de S
+  meaning:
+    en: Total demand of the customer set $S$.
+    es: Demanda total del conjunto de clientes $S$.
+  distractors:
+  - q(S)=\max_{i\in S}q_i
+  - q(S)=|S|
+- id: rounded-cut
+  symbol: \sum_{i\notin S}\sum_{j\in S}x_{ij}\ge\lceil q(S)/Q\rceil
+  read:
+    en: flow into S at least the demand over capacity, rounded up
+    es: flujo hacia S al menos la demanda sobre la capacidad, redondeada hacia arriba
+  meaning:
+    en: At least $\lceil q(S)/Q\rceil$ vehicles must enter $S$.
+    es: Al menos $\lceil q(S)/Q\rceil$ vehículos deben entrar en $S$.
+  distractors:
+  - \sum_{i\notin S}\sum_{j\in S}x_{ij}\ge q(S)/Q
+  - \sum_{i\in S}\sum_{j\in S}x_{ij}\ge\lceil q(S)/Q\rceil
+- id: load-var
+  symbol: u_j\ge u_i+q_j-Q(1-x_{ij})
+  read:
+    en: u j at least u i plus q j minus Q times one minus x i j
+    es: u j al menos u i más q j menos Q por uno menos x i j
+  meaning:
+    en: Load propagation along a used arc, switched off if the arc is not used.
+    es: Propagación de la carga a lo largo de un arco usado, desactivada si el arco no se usa.
+  distractors:
+  - u_j\le u_i+q_j-Q(1-x_{ij})
+  - u_j\ge u_i+q_j+Q(1-x_{ij})
+- id: sa-prob
+  symbol: e^{-\Delta/T}
+  read:
+    en: e to the minus delta over T
+    es: e elevado a menos delta sobre T
+  meaning:
+    en: Probability that simulated annealing accepts a neighbour that is worse by $\Delta>0$ at temperature $T$.
+    es: Probabilidad de que el recocido simulado acepte un vecino peor en $\Delta>0$ a la temperatura $T$.
+  distractors:
+  - e^{\Delta/T}
+  - e^{-T/\Delta}
+- id: route
+  symbol: r=(0,i_1,\dots,i_m,0)
+  read:
+    en: route r
+    es: ruta r
+  meaning:
+    en: A cycle through the depot; feasible if $\sum_k q_{i_k}\le Q$.
+    es: Un ciclo por el depósito; factible si $\sum_k q_{i_k}\le Q$.
+  distractors:
+  - r=(i_1,\dots,i_m)
+  - r=(0,i_1,\dots,i_m)
+algorithms:
+- id: savings
+  name:
+    en: Savings algorithm (parallel)
+    es: Algoritmo de ahorros (paralelo)
+  input:
+    en: Cost matrix with the depot, demands, capacity $Q$.
+    es: Matriz de costos con el depósito, demandas y capacidad $Q$.
+  steps:
+  - en: Start with one route $0\to i\to0$ per customer.
+    es: Empezar con una ruta $0\to i\to0$ por cliente.
+  - en: Compute $s_{ij}=c_{0i}+c_{0j}-c_{ij}$ for all pairs and sort in decreasing order.
+    es: Calcular $s_{ij}=c_{0i}+c_{0j}-c_{ij}$ para todos los pares y ordenar de mayor a menor.
+  - en: 'Go through the list: merge the two routes if $i,j$ are in different routes, both are endpoints, and the load stays
+      at most $Q$.'
+    es: 'Recorrer la lista: unir las dos rutas si $i,j$ están en rutas distintas, ambos son extremos y la carga no supera
+      $Q$.'
+  - en: Stop when no positive saving remains.
+    es: Parar cuando no quede ahorro positivo.
+  stop:
+    en: No feasible merge with a positive saving.
+    es: Ninguna unión factible con ahorro positivo.
+  pitfalls:
+  - en: Merging a customer that is inside a route (not an endpoint).
+    es: Unir un cliente que está dentro de una ruta (no es extremo).
+  - en: Forgetting the capacity check of the merged route.
+    es: Olvidar la verificación de capacidad de la ruta unida.
+- id: sweep
+  name:
+    en: Sweep algorithm
+    es: Algoritmo de barrido
+  input:
+    en: Customer angles around the depot, demands, capacity $Q$, a start customer.
+    es: Ángulos de los clientes alrededor del depósito, demandas, capacidad $Q$ y un cliente inicial.
+  steps:
+  - en: Order the customers by $(\alpha_i-\alpha_s)\bmod360$.
+    es: Ordenar los clientes por $(\alpha_i-\alpha_s)\bmod360$.
+  - en: Fill a vehicle in this order until the next customer would exceed $Q$; then open the next vehicle.
+    es: Llenar un vehículo en ese orden hasta que el siguiente cliente excedería $Q$; luego abrir el siguiente vehículo.
+  - en: Find the shortest route through each cluster.
+    es: Hallar la ruta más corta de cada grupo.
+  stop:
+    en: All customers are in a cluster.
+    es: Todos los clientes están en un grupo.
+  pitfalls:
+  - en: Not wrapping around after $360^\circ$.
+    es: No dar la vuelta después de $360^\circ$.
+  - en: 'Using one start only: the result changes with the start.'
+    es: 'Usar un solo inicio: el resultado cambia con el inicio.'
+- id: annealing
+  name:
+    en: Simulated annealing step
+    es: Paso de recocido simulado
+  input:
+    en: Current solution, a random neighbour, temperature $T$.
+    es: Solución actual, un vecino aleatorio y la temperatura $T$.
+  steps:
+  - en: Compute $\Delta=\text{cost(neighbour)}-\text{cost(current)}$.
+    es: Calcular $\Delta=\text{costo(vecino)}-\text{costo(actual)}$.
+  - en: If $\Delta\le0$, accept.
+    es: Si $\Delta\le0$, aceptar.
+  - en: Else accept with probability $e^{-\Delta/T}$ (draw a number in $[0,1)$ and accept if it is smaller).
+    es: Si no, aceptar con probabilidad $e^{-\Delta/T}$ (sortear un número en $[0,1)$ y aceptar si es menor).
+  - en: Lower $T$.
+    es: Reducir $T$.
+  stop:
+    en: The temperature is low enough or the iterations are used up.
+    es: La temperatura es suficientemente baja o se agotan las iteraciones.
+  pitfalls:
+  - en: Writing $e^{+\Delta/T}$ (a probability above 1).
+    es: Escribir $e^{+\Delta/T}$ (una probabilidad mayor que 1).
+worked_examples:
+- id: we-savings-four
+  title:
+    en: Savings with four customers
+    es: Ahorros con cuatro clientes
+  intro:
+    en: 'Depot 0, $Q=6$, demands $q_1=3,\ q_2=2,\ q_3=2,\ q_4=3$. Distances: $c_{01}=4,\ c_{02}=5,\ c_{03}=6,\ c_{04}=5,\
+      c_{12}=3,\ c_{13}=7,\ c_{14}=8,\ c_{23}=4,\ c_{24}=9,\ c_{34}=3$.'
+    es: 'Depósito 0, $Q=6$, demandas $q_1=3,\ q_2=2,\ q_3=2,\ q_4=3$. Distancias: $c_{01}=4,\ c_{02}=5,\ c_{03}=6,\ c_{04}=5,\
+      c_{12}=3,\ c_{13}=7,\ c_{14}=8,\ c_{23}=4,\ c_{24}=9,\ c_{34}=3$.'
+  instance:
+    kind: matrix
+    rows: &id001
+    - '0'
+    - '1'
+    - '2'
+    - '3'
+    - '4'
+    cols: *id001
+    cells:
+    - - null
+      - 4
+      - 5
+      - 6
+      - 5
+    - - 4
+      - null
+      - 3
+      - 7
+      - 8
+    - - 5
+      - 3
+      - null
+      - 4
+      - 9
+    - - 6
+      - 7
+      - 4
+      - null
+      - 3
+    - - 5
+      - 8
+      - 9
+      - 3
+      - null
+  steps:
+  - title:
+      en: Savings
+      es: Ahorros
+    text:
+      en: $s_{34}=6+5-3=8$, $s_{23}=5+6-4=7$, $s_{12}=4+5-3=6$, $s_{13}=4+6-7=3$, $s_{14}=1$, $s_{24}=1$.
+      es: $s_{34}=6+5-3=8$, $s_{23}=5+6-4=7$, $s_{12}=4+5-3=6$, $s_{13}=4+6-7=3$, $s_{14}=1$, $s_{24}=1$.
+  - title:
+      en: Merge (3,4)
+      es: Unir (3,4)
+    text:
+      en: Route $0\text{-}3\text{-}4\text{-}0$, load 5.
+      es: Ruta $0\text{-}3\text{-}4\text{-}0$, carga 5.
+  - title:
+      en: Reject (2,3)
+      es: Rechazar (2,3)
+    text:
+      en: Load $5+2=7>6$.
+      es: Carga $5+2=7>6$.
+  - title:
+      en: Merge (1,2)
+      es: Unir (1,2)
+    text:
+      en: Route $0\text{-}1\text{-}2\text{-}0$, load 5. All remaining merges exceed $Q$.
+      es: Ruta $0\text{-}1\text{-}2\text{-}0$, carga 5. Las uniones restantes exceden $Q$.
+  result:
+    en: 'Routes $0\text{-}3\text{-}4\text{-}0$ (14) and $0\text{-}1\text{-}2\text{-}0$ (12): total 26, which is optimal here.'
+    es: 'Rutas $0\text{-}3\text{-}4\text{-}0$ (14) y $0\text{-}1\text{-}2\text{-}0$ (12): total 26, que aquí es óptimo.'
+exercises:
+- id: ex-savings-bakery
+  type: trace
+  level: 1
+  minutes: 10
+  title:
+    en: Savings algorithm for a bakery round
+    es: Algoritmo de ahorros para una ronda de panadería
+  statement:
+    en: 'A bakery (depot 0) supplies six shops with vans of capacity $Q=10$ crates. Demands: $q_1=2,\ q_2=2,\ q_3=2,\ q_4=3,\
+      q_5=3,\ q_6=4$. Distances (symmetric): $c_{01}=22$; $c_{02}=5$; $c_{03}=36$; $c_{04}=18$; $c_{05}=17$; $c_{06}=15$;
+      $c_{12}=24$; $c_{13}=13$; $c_{14}=9$; $c_{15}=11$; $c_{16}=21$; $c_{23}=37$; $c_{24}=17$; $c_{25}=21$; $c_{26}=20$;
+      $c_{34}=20$; $c_{35}=23$; $c_{36}=32$; $c_{45}=15$; $c_{46}=22$; $c_{56}=9$. A solver reports that the shortest total
+      distance is 118.'
+    es: 'Una panadería (depósito 0) abastece a seis tiendas con furgonetas de capacidad $Q=10$ cajas. Demandas: $q_1=2,\ q_2=2,\
+      q_3=2,\ q_4=3,\ q_5=3,\ q_6=4$. Distancias (simétricas): $c_{01}=22$; $c_{02}=5$; $c_{03}=36$; $c_{04}=18$; $c_{05}=17$;
+      $c_{06}=15$; $c_{12}=24$; $c_{13}=13$; $c_{14}=9$; $c_{15}=11$; $c_{16}=21$; $c_{23}=37$; $c_{24}=17$; $c_{25}=21$;
+      $c_{26}=20$; $c_{34}=20$; $c_{35}=23$; $c_{36}=32$; $c_{45}=15$; $c_{46}=22$; $c_{56}=9$. Un solver informa que la distancia
+      total mínima es 118.'
+  instance:
+    kind: matrix
+    rows: &id002
+    - '0'
+    - '1'
+    - '2'
+    - '3'
+    - '4'
+    - '5'
+    - '6'
+    cols: *id002
+    cells:
+    - - null
+      - 22
+      - 5
+      - 36
+      - 18
+      - 17
+      - 15
+    - - 22
+      - null
+      - 24
+      - 13
+      - 9
+      - 11
+      - 21
+    - - 5
+      - 24
+      - null
+      - 37
+      - 17
+      - 21
+      - 20
+    - - 36
+      - 13
+      - 37
+      - null
+      - 20
+      - 23
+      - 32
+    - - 18
+      - 9
+      - 17
+      - 20
+      - null
+      - 15
+      - 22
+    - - 17
+      - 11
+      - 21
+      - 23
+      - 15
+      - null
+      - 9
+    - - 15
+      - 21
+      - 20
+      - 32
+      - 22
+      - 9
+      - null
+  rules:
+    en: No two positive savings are equal. Merge only at route endpoints; a route may be written in either direction.
+    es: No hay dos ahorros positivos iguales. Unir solo en los extremos de las rutas; una ruta puede escribirse en cualquier
+      sentido.
+  parts:
+  - id: a
+    prompt:
+      en: The saving $s_{35}$.
+      es: El ahorro $s_{35}$.
+    answer:
+      kind: number
+      value: 30
+    solution:
+      key:
+        en: '30'
+        es: '30'
+      full:
+        en: $s_{35}=c_{03}+c_{05}-c_{35}=36+17-23=30$.
+        es: $s_{35}=c_{03}+c_{05}-c_{35}=36+17-23=30$.
+  - id: b
+    prompt:
+      en: Pairs that are merged, in the order of the list (pairs).
+      es: Pares que se unen, en el orden de la lista (pares).
+    answer:
+      kind: set
+      undirected_pairs: true
+      value:
+      - (1,3)
+      - (3,4)
+      - (1,5)
+    solution:
+      key:
+        en: $(1,3),(3,4),(1,5)$
+        es: $(1,3),(3,4),(1,5)$
+      full:
+        en: 'Savings in decreasing order: $s_{13}=45,\ s_{34}=34,\ s_{14}=31,\ s_{35}=30,\ s_{15}=28,\ s_{56}=23,\ s_{45}=20,\
+          s_{36}=19,\ s_{16}=16,\ s_{46}=11,\ s_{24}=6,\ s_{23}=4,\ s_{12}=3,\ s_{25}=1,\ s_{26}=0$. Merge $(1,3)$; merge
+          $(3,4)$ (route $1\text{-}3\text{-}4$); reject $(1,4)$ (same route) and $(3,5)$ (3 is not an endpoint); merge $(1,5)$
+          (route $4\text{-}3\text{-}1\text{-}5$, load 10). Every later pair fails: $(5,6),(3,6),(1,6),(4,6),(2,\cdot)$ by
+          capacity, $(4,5)$ same route.'
+        es: 'Ahorros de mayor a menor: $s_{13}=45,\ s_{34}=34,\ s_{14}=31,\ s_{35}=30,\ s_{15}=28,\ s_{56}=23,\ s_{45}=20,\
+          s_{36}=19,\ s_{16}=16,\ s_{46}=11,\ s_{24}=6,\ s_{23}=4,\ s_{12}=3,\ s_{25}=1,\ s_{26}=0$. Unir $(1,3)$; unir $(3,4)$
+          (ruta $1\text{-}3\text{-}4$); rechazar $(1,4)$ (misma ruta) y $(3,5)$ (3 no es extremo); unir $(1,5)$ (ruta $4\text{-}3\text{-}1\text{-}5$,
+          carga 10). Todos los demás fallan: $(5,6),(3,6),(1,6),(4,6),(2,\cdot)$ por capacidad, $(4,5)$ misma ruta.'
+  - id: c
+    prompt:
+      en: Customer sets of the final routes.
+      es: Conjuntos de clientes de las rutas finales.
+    answer:
+      kind: set
+      value:
+      - '{1,3,4,5}'
+      - '{2}'
+      - '{6}'
+    solution:
+      key:
+        en: $\{1,3,4,5\},\{2\},\{6\}$
+        es: $\{1,3,4,5\},\{2\},\{6\}$
+      full:
+        en: Route $0\text{-}4\text{-}3\text{-}1\text{-}5\text{-}0$ (load 10), $0\text{-}2\text{-}0$ and $0\text{-}6\text{-}0$.
+        es: Ruta $0\text{-}4\text{-}3\text{-}1\text{-}5\text{-}0$ (carga 10), $0\text{-}2\text{-}0$ y $0\text{-}6\text{-}0$.
+  - id: d
+    prompt:
+      en: Total distance.
+      es: Distancia total.
+    answer:
+      kind: number
+      value: 119
+    solution:
+      key:
+        en: '119'
+        es: '119'
+      full:
+        en: 'Long route: $c_{04}+c_{43}+c_{31}+c_{15}+c_{50}=18+20+13+11+17=79$; the single routes cost $2\cdot5=10$ and $2\cdot15=30$.
+          Total $79+10+30=119$.'
+        es: 'Ruta larga: $c_{04}+c_{43}+c_{31}+c_{15}+c_{50}=18+20+13+11+17=79$; las rutas individuales cuestan $2\cdot5=10$
+          y $2\cdot15=30$. Total $79+10+30=119$.'
+  - id: e
+    prompt:
+      en: By how much does the result exceed the optimum 118?
+      es: ¿Cuánto excede el resultado al óptimo 118?
+    answer:
+      kind: number
+      value: 1
+    solution:
+      key:
+        en: '1'
+        es: '1'
+      full:
+        en: '$119-118=1$. The optimum uses two vans: $\{1,2,3,4\}$ and $\{5,6\}$.'
+        es: '$119-118=1$. El óptimo usa dos furgonetas: $\{1,2,3,4\}$ y $\{5,6\}$.'
+  why:
+    prompt:
+      en: The result uses three vans although two are enough. Why could the algorithm not avoid this, and what would repair
+        it?
+      es: El resultado usa tres furgonetas aunque bastan dos. ¿Por qué no pudo evitarlo el algoritmo y qué lo repararía?
+    answer:
+      en: 'Merges are made greedily by the largest saving: the route $4\text{-}3\text{-}1\text{-}5$ became full (load 10),
+        so customer 2 and customer 6 could not join any route, and a merge is never undone. A local search with relocate or
+        swap moves afterwards can change the clustering (here swapping 5 and 2 gives 118).'
+      es: 'Las uniones se hacen de forma voraz por el mayor ahorro: la ruta $4\text{-}3\text{-}1\text{-}5$ quedó llena (carga
+        10), así que los clientes 2 y 6 no pudieron unirse a ninguna ruta, y una unión nunca se deshace. Una búsqueda local
+        con movimientos de reubicación o intercambio puede cambiar la agrupación (aquí intercambiar 5 y 2 da 118).'
+  verify:
+    solver: savings_routes
+    args:
+      demands:
+      - 0
+      - 2
+      - 2
+      - 2
+      - 3
+      - 3
+      - 4
+      capacity: 10
+      saving_pair:
+      - '3'
+      - '5'
+    parts:
+    - a
+    - b
+    - c
+    - d
+- id: ex-sweep-swap
+  type: compute
+  level: 2
+  minutes: 9
+  title:
+    en: Sweep from two start customers, then a swap
+    es: Barrido desde dos clientes iniciales y luego un intercambio
+  statement:
+    en: 'Same bakery, shops, demands ($q_1=2,\ q_2=2,\ q_3=2,\ q_4=3,\ q_5=3,\ q_6=4$) and capacity $Q=10$ as before. Seen
+      from the depot the shops lie at the polar angles (degrees, counter-clockwise) $\alpha_1=206.6,\ \alpha_2=306.9,\ \alpha_3=206.6,\
+      \alpha_4=227.3,\ \alpha_5=176.6,\ \alpha_6=143.1$. The shortest route through a set of shops is: $\{1,2,3,4\}$: 77;
+      $\{5,6\}$: 41; $\{5,1,3,4\}$: 79; $\{2,6\}$: 40; $\{2,5,6\}$: 50; $\{1,3,4\}$: 73. The shortest total distance is 118.'
+    es: 'La misma panadería, tiendas, demandas ($q_1=2,\ q_2=2,\ q_3=2,\ q_4=3,\ q_5=3,\ q_6=4$) y capacidad $Q=10$ de antes.
+      Vistas desde el depósito, las tiendas están en los ángulos polares (grados, sentido antihorario) $\alpha_1=206.6,\ \alpha_2=306.9,\
+      \alpha_3=206.6,\ \alpha_4=227.3,\ \alpha_5=176.6,\ \alpha_6=143.1$. La ruta más corta por un conjunto de tiendas es:
+      $\{1,2,3,4\}$: 77; $\{5,6\}$: 41; $\{5,1,3,4\}$: 79; $\{2,6\}$: 40; $\{2,5,6\}$: 50; $\{1,3,4\}$: 73. La distancia total
+      mínima es 118.'
+  rules:
+    en: Sweep counter-clockwise and cyclically; start a new van as soon as the next shop does not fit. Shops 1 and 3 lie in
+      the same direction; their order does not change any cluster here.
+    es: Barrido antihorario y cíclico; abrir una furgoneta nueva en cuanto la siguiente tienda no quepa. Las tiendas 1 y 3
+      están en la misma dirección; su orden no cambia ningún grupo aquí.
+  parts:
+  - id: a
+    prompt:
+      en: Total distance of the sweep with start shop 5.
+      es: Distancia total del barrido con la tienda inicial 5.
+    answer:
+      kind: number
+      value: 119
+    solution:
+      key:
+        en: '119'
+        es: '119'
+      full:
+        en: 'Order 5, {1,3}, 4, 2, 6. Loads: $3+2+2+3=10$, adding 2 would give 12, so clusters $\{5,1,3,4\}$ (79) and $\{2,6\}$
+          (40): $119$.'
+        es: 'Orden 5, {1,3}, 4, 2, 6. Cargas: $3+2+2+3=10$; añadir 2 daría 12, así que los grupos son $\{5,1,3,4\}$ (79) y
+          $\{2,6\}$ (40): $119$.'
+  - id: b
+    prompt:
+      en: Total distance of the sweep with start shop 2.
+      es: Distancia total del barrido con la tienda inicial 2.
+    answer:
+      kind: number
+      value: 123
+    solution:
+      key:
+        en: '123'
+        es: '123'
+      full:
+        en: 'Order 2, 6, 5, {1,3}, 4. Loads $2+4+3=9$; adding a shop of demand 2 gives 11. Clusters $\{2,6,5\}$ (50) and $\{1,3,4\}$
+          (73): $123$.'
+        es: 'Orden 2, 6, 5, {1,3}, 4. Cargas $2+4+3=9$; añadir una tienda de demanda 2 da 11. Grupos $\{2,6,5\}$ (50) y $\{1,3,4\}$
+          (73): $123$.'
+  - id: c
+    prompt:
+      en: Which of the two starts is better (shop number)?
+      es: ¿Cuál de los dos inicios es mejor (número de tienda)?
+    answer:
+      kind: number
+      value: 5
+    solution:
+      key:
+        en: '5'
+        es: '5'
+      full:
+        en: $119<123$.
+        es: $119<123$.
+  - id: d
+    prompt:
+      en: From the solution of start 5, swap shops 5 and 2 between the routes. Total distance after the swap (0 if infeasible).
+      es: Desde la solución del inicio 5, intercambia las tiendas 5 y 2 entre las rutas. Distancia total tras el intercambio
+        (0 si es infactible).
+    answer:
+      kind: number
+      value: 118
+    solution:
+      key:
+        en: '118'
+        es: '118'
+      full:
+        en: 'New clusters $\{2,1,3,4\}$ (load $2+2+2+3=9$) and $\{5,6\}$ (load $3+4=7$), both feasible: $77+41=118$.'
+        es: 'Nuevos grupos $\{2,1,3,4\}$ (carga $2+2+2+3=9$) y $\{5,6\}$ (carga $3+4=7$), ambos factibles: $77+41=118$.'
+  why:
+    prompt:
+      en: Why do different start shops give different sweep results, and why can a swap repair the clustering?
+      es: ¿Por qué distintas tiendas iniciales dan resultados distintos en el barrido y por qué un intercambio puede reparar
+        la agrupación?
+    answer:
+      en: The sweep cuts the same circular order at different places, so the capacity limit falls at different shops and the
+        clusters change; it ignores distances to the depot. A swap exchanges two shops between routes, changing exactly the
+        shops whose placement differs from a better clustering, as long as both loads stay at most $Q$.
+      es: El barrido corta el mismo orden circular en lugares distintos, de modo que el límite de capacidad cae en tiendas
+        distintas y los grupos cambian; ignora las distancias al depósito. Un intercambio permuta dos tiendas entre rutas
+        y cambia justo las tiendas cuya ubicación difiere de una agrupación mejor, siempre que ambas cargas sigan siendo a
+        lo sumo $Q$.
+- id: ex-cut-annealing
+  type: compute
+  level: 3
+  minutes: 10
+  title:
+    en: A capacity cut and annealing acceptance
+    es: Un corte de capacidad y la aceptación en el recocido
+  statement:
+    en: Same bakery, shops, demands ($q_1=2,\ q_2=2,\ q_3=2,\ q_4=3,\ q_5=3,\ q_6=4$) and capacity $Q=10$. (1) Let $S=\{1,3,4,5,6\}$.
+      In an LP solution the arcs entering $S$ are $x_{01}=0.5$, $x_{05}=0.4$ and $x_{23}=0.4$; all other arcs entering $S$
+      have value 0. (2) The current solution has total distance 119. Simulated annealing proposes move A (total 124 after
+      the move) and move B (total 140).
+    es: La misma panadería, tiendas, demandas ($q_1=2,\ q_2=2,\ q_3=2,\ q_4=3,\ q_5=3,\ q_6=4$) y capacidad $Q=10$. (1) Sea
+      $S=\{1,3,4,5,6\}$. En una solución del LP los arcos que entran en $S$ son $x_{01}=0.5$, $x_{05}=0.4$ y $x_{23}=0.4$;
+      los demás arcos que entran en $S$ valen 0. (2) La solución actual tiene distancia total 119. El recocido simulado propone
+      el movimiento A (total 124 tras el movimiento) y el movimiento B (total 140).
+  rules:
+    en: The cut sums over arcs from $V\setminus S$ (depot and shop 2) into $S$. Round probabilities to four decimals.
+    es: El corte suma los arcos de $V\setminus S$ (depósito y tienda 2) hacia $S$. Redondea las probabilidades a cuatro decimales.
+  parts:
+  - id: a
+    prompt:
+      en: Total demand $q(S)$.
+      es: Demanda total $q(S)$.
+    answer:
+      kind: number
+      value: 14
+    solution:
+      key:
+        en: '14'
+        es: '14'
+      full:
+        en: $2+2+3+3+4=14$.
+        es: $2+2+3+3+4=14$.
+  - id: b
+    prompt:
+      en: 'Number of vehicles needed for $S$: $\lceil q(S)/Q\rceil$.'
+      es: 'Número de vehículos necesarios para $S$: $\lceil q(S)/Q\rceil$.'
+    answer:
+      kind: number
+      value: 2
+    solution:
+      key:
+        en: '2'
+        es: '2'
+      full:
+        en: $\lceil14/10\rceil=2$.
+        es: $\lceil14/10\rceil=2$.
+  - id: c
+    prompt:
+      en: By how much does the LP solution violate the cut?
+      es: ¿En cuánto viola la solución del LP el corte?
+    answer:
+      kind: number
+      value: 0.7
+      tolerance: 0.001
+    solution:
+      key:
+        en: '0.7'
+        es: '0.7'
+      full:
+        en: 'Flow into $S$: $0.5+0.4+0.4=1.3<2$; violation $2-1.3=0.7$.'
+        es: 'Flujo hacia $S$: $0.5+0.4+0.4=1.3<2$; violación $2-1.3=0.7$.'
+  - id: d
+    prompt:
+      en: Acceptance probability of move A at $T=10$.
+      es: Probabilidad de aceptar el movimiento A con $T=10$.
+    answer:
+      kind: number
+      value: 0.6065
+      tolerance: 0.0005
+    solution:
+      key:
+        en: '0.6065'
+        es: '0.6065'
+      full:
+        en: '$\Delta=5$: $e^{-0.5}=0.6065$.'
+        es: '$\Delta=5$: $e^{-0.5}=0.6065$.'
+  - id: e
+    prompt:
+      en: Acceptance probability of move B at $T=10$.
+      es: Probabilidad de aceptar el movimiento B con $T=10$.
+    answer:
+      kind: number
+      value: 0.1225
+      tolerance: 0.0005
+    solution:
+      key:
+        en: '0.1225'
+        es: '0.1225'
+      full:
+        en: '$\Delta=21$: $e^{-2.1}=0.1225$.'
+        es: '$\Delta=21$: $e^{-2.1}=0.1225$.'
+  - id: f
+    prompt:
+      en: Acceptance probability of move A at $T=5$.
+      es: Probabilidad de aceptar el movimiento A con $T=5$.
+    answer:
+      kind: number
+      value: 0.3679
+      tolerance: 0.0005
+    solution:
+      key:
+        en: '0.3679'
+        es: '0.3679'
+      full:
+        en: $e^{-1}=0.3679$.
+        es: $e^{-1}=0.3679$.
+  - id: g
+    prompt:
+      en: Acceptance probability of move B at $T=5$.
+      es: Probabilidad de aceptar el movimiento B con $T=5$.
+    answer:
+      kind: number
+      value: 0.015
+      tolerance: 0.0005
+    solution:
+      key:
+        en: '0.0150'
+        es: '0.0150'
+      full:
+        en: $e^{-4.2}=0.0150$.
+        es: $e^{-4.2}=0.0150$.
+  why:
+    prompt:
+      en: Why does the cut remove the LP solution, and why does cooling make annealing behave like local search?
+      es: ¿Por qué el corte elimina la solución del LP y por qué el enfriamiento hace que el recocido se comporte como búsqueda
+        local?
+    answer:
+      en: The 14 crates of $S$ cannot be carried by one vehicle, so at least two routes must enter $S$; the LP sends only
+        1.3 units in. Adding the cut is a separation step of Branch & Cut. As $T$ falls the exponent $-\Delta/T$ becomes very
+        negative, so worse moves are almost never accepted (move B drops from 0.1225 to 0.0150), and the method accepts practically
+        only improvements, which is local search.
+      es: Las 14 cajas de $S$ no caben en un vehículo, así que al menos dos rutas deben entrar en $S$; el LP solo envía 1.3
+        unidades. Añadir el corte es un paso de separación de Branch & Cut. Al bajar $T$ el exponente $-\Delta/T$ se vuelve
+        muy negativo, por lo que casi nunca se aceptan movimientos peores (el B baja de 0.1225 a 0.0150) y el método acepta
+        prácticamente solo mejoras, es decir, búsqueda local.
+generators:
+- id: gen-savings-routes
+  generator: savings_routes
+  type: trace
+  level: 2
+  minutes: 10
+  params:
+    customers:
+    - 5
+    - 7
+    capacity: 10
+    unique: true
+  title:
+    en: Savings algorithm on a random instance
+    es: Algoritmo de ahorros en una instancia aleatoria
+  statement:
+    en: Run the savings algorithm for the depot, demands and capacity shown.
+    es: Ejecuta el algoritmo de ahorros para el depósito, las demandas y la capacidad mostrados.
+  rules:
+    en: Merge only at endpoints; no two positive savings are equal.
+    es: Unir solo en los extremos; no hay dos ahorros positivos iguales.
+  parts:
+  - id: a
+    prompt:
+      en: Customer sets of the final routes.
+      es: Conjuntos de clientes de las rutas finales.
+    answer_from: clusters
+    kind: set
+  - id: b
+    prompt:
+      en: Total distance.
+      es: Distancia total.
+    answer_from: length
+    kind: number
+  why:
+    prompt:
+      en: Why is a merge never undone in the savings algorithm?
+      es: ¿Por qué una unión nunca se deshace en el algoritmo de ahorros?
+    answer:
+      en: The algorithm only joins routes and has no step that splits them; improvement needs a separate local search.
+      es: El algoritmo solo une rutas y no tiene un paso que las separe; mejorar exige una búsqueda local aparte.
+flashcards:
+- id: fc-vrp-1
+  front:
+    en: Saving of customers $i$ and $j$
+    es: Ahorro de los clientes $i$ y $j$
+  back:
+    en: $s_{ij}=c_{0i}+c_{0j}-c_{ij}$.
+    es: $s_{ij}=c_{0i}+c_{0j}-c_{ij}$.
+- id: fc-vrp-2
+  front:
+    en: Three conditions for a merge in the savings algorithm
+    es: Tres condiciones para unir en el algoritmo de ahorros
+  back:
+    en: Different routes; both customers are endpoints; joint load at most $Q$.
+    es: Rutas distintas; ambos clientes son extremos; carga conjunta a lo sumo $Q$.
+- id: fc-vrp-3
+  front:
+    en: Rounded capacity cut
+    es: Corte de capacidad redondeado
+  back:
+    en: $\sum_{i\notin S}\sum_{j\in S}x_{ij}\ge\lceil q(S)/Q\rceil$.
+    es: $\sum_{i\notin S}\sum_{j\in S}x_{ij}\ge\lceil q(S)/Q\rceil$.
+- id: fc-vrp-4
+  front:
+    en: Why does the sweep algorithm depend on the start?
+    es: ¿Por qué el algoritmo de barrido depende del inicio?
+  back:
+    en: The cut points of the circular order, and so the clusters, move with the start.
+    es: Los puntos de corte del orden circular, y con ellos los grupos, cambian con el inicio.
+- id: fc-vrp-5
+  front:
+    en: Acceptance rule of simulated annealing
+    es: Regla de aceptación del recocido simulado
+  back:
+    en: A worse neighbour ($\Delta>0$) is accepted with probability $e^{-\Delta/T}$.
+    es: Un vecino peor ($\Delta>0$) se acepta con probabilidad $e^{-\Delta/T}$.
+- id: fc-vrp-6
+  front:
+    en: Tabu list and aspiration
+    es: Lista tabú y aspiración
+  back:
+    en: The list forbids recent moves to avoid cycling; aspiration allows a tabu move that gives a new best solution.
+    es: La lista prohíbe movimientos recientes para evitar ciclos; la aspiración permite un movimiento tabú que da una nueva
+      mejor solución.
+mistakes:
+- en: Merging a customer that is not an endpoint of its route.
+  es: Unir un cliente que no es extremo de su ruta.
+- en: Using the saving formula with $c_{ij}$ added instead of subtracted.
+  es: Usar la fórmula de ahorro sumando $c_{ij}$ en lugar de restarlo.
+- en: Not rounding up $q(S)/Q$ in the capacity cut.
+  es: No redondear hacia arriba $q(S)/Q$ en el corte de capacidad.
+- en: Applying a relocate or swap without checking the capacity of the receiving route.
+  es: Aplicar una reubicación o un intercambio sin verificar la capacidad de la ruta receptora.
+- en: Writing $e^{+\Delta/T}$ for the annealing probability.
+  es: Escribir $e^{+\Delta/T}$ como probabilidad del recocido.

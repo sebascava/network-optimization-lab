@@ -1,0 +1,868 @@
+slug: tsp-advanced
+order: 9
+status: ready
+title:
+  en: 'Travelling salesman problem: models and improvement'
+  es: 'Problema del viajante: modelos y mejora'
+summary:
+  en: 'Heuristics that build and improve tours: insertion rules, the convex hull idea, Christofides'' algorithm with its guarantee,
+    and local search with 2-opt. A heuristic tour is an upper bound; it never proves optimality.'
+  es: 'Heurísticas que construyen y mejoran recorridos: reglas de inserción, la idea de la envolvente convexa, el algoritmo
+    de Christofides con su garantía y la búsqueda local con 2-opt. Un recorrido heurístico es una cota superior; nunca prueba
+    optimalidad.'
+prerequisites:
+- tsp-bounds-heuristics
+- networks-and-trees
+- eulerian-circuits
+essentials:
+- en: '**Insertion**: start with a small subtour $T$. For a vertex $k\notin T$ the detour of inserting it between $i$ and
+    $j$ is $\Delta_{ij}(k)=d_{ik}+d_{kj}-d_{ij}$. Rules to choose $k$: random, cheapest, nearest, **farthest** (largest $d(k,T)=\min_{x\in
+    T}d_{kx}$). Insert at the position with the smallest detour.'
+  es: '**Inserción**: empezar con un subtour pequeño $T$. Para un vértice $k\notin T$ el desvío de insertarlo entre $i$ y
+    $j$ es $\Delta_{ij}(k)=d_{ik}+d_{kj}-d_{ij}$. Reglas para elegir $k$: aleatoria, más barata, más cercana, **más lejana**
+    (mayor $d(k,T)=\min_{x\in T}d_{kx}$). Insertar en la posición de menor desvío.'
+- en: '**Convex hull** (points in the plane): the hull vertices in hull order form an optimal subtour of the hull points,
+    so no optimal tour has crossing edges. Insert the inner vertices afterwards.'
+  es: '**Envolvente convexa** (puntos en el plano): los vértices de la envolvente en su orden forman un subtour óptimo entre
+    ellos, por lo que ningún recorrido óptimo tiene aristas que se cruzan. Después se insertan los vértices interiores.'
+- en: '**Christofides** (symmetric costs, triangle inequality): (1) minimum spanning tree, (2) minimum-cost perfect matching
+    of the odd-degree vertices, (3) Euler circuit in tree plus matching, (4) shortcut repeated vertices. Guarantee: $L(T)\le\frac32\,L(\mathrm{OPT})$.'
+  es: '**Christofides** (costos simétricos, desigualdad triangular): (1) árbol de expansión mínimo, (2) emparejamiento perfecto
+    de costo mínimo de los vértices de grado impar, (3) circuito euleriano en árbol más emparejamiento, (4) atajo de los vértices
+    repetidos. Garantía: $L(T)\le\frac32\,L(\mathrm{OPT})$.'
+- en: '**2-opt** (symmetric costs): remove edges $(a,b)$ and $(c,d)$ of the tour and reconnect as $(a,c)$ and $(b,d)$, reversing
+    the path between. Gain $=d_{ab}+d_{cd}-d_{ac}-d_{bd}$; apply a move only if the gain is positive.'
+  es: '**2-opt** (costos simétricos): quitar las aristas $(a,b)$ y $(c,d)$ del recorrido y reconectar como $(a,c)$ y $(b,d)$,
+    invirtiendo el tramo intermedio. Ganancia $=d_{ab}+d_{cd}-d_{ac}-d_{bd}$; aplicar un movimiento solo si la ganancia es
+    positiva.'
+- en: '**Local optimum**: a tour in which no 2-opt move has a positive gain. It need not be optimal, and a heuristic gives
+    no lower bound: only $\mathrm{LB}\le z^*\le L(T)$ with an independent $\mathrm{LB}$ shows how good $T$ is.'
+  es: '**Óptimo local**: un recorrido en el que ningún movimiento 2-opt tiene ganancia positiva. No tiene que ser óptimo,
+    y una heurística no da cota inferior: solo $\mathrm{LB}\le z^*\le L(T)$ con una $\mathrm{LB}$ independiente muestra cuán
+    bueno es $T$.'
+notation:
+- id: detour
+  symbol: \Delta_{ij}(k)=d_{ik}+d_{kj}-d_{ij}
+  read:
+    en: delta i j of k
+    es: delta i j de k
+  meaning:
+    en: Extra length caused by inserting $k$ between $i$ and $j$.
+    es: Longitud adicional por insertar $k$ entre $i$ y $j$.
+  example:
+    en: $d_{ik}=7,\ d_{kj}=6,\ d_{ij}=9$ gives $\Delta=4$.
+    es: $d_{ik}=7,\ d_{kj}=6,\ d_{ij}=9$ da $\Delta=4$.
+  distractors:
+  - d_{ik}+d_{kj}+d_{ij}
+  - d_{ij}-d_{ik}-d_{kj}
+- id: dist-to-tour
+  symbol: d(k,T)=\min_{x\in T}d_{kx}
+  read:
+    en: distance of k to the subtour T
+    es: distancia de k al subtour T
+  meaning:
+    en: Distance from $k$ to the closest vertex of the subtour; nearest insertion takes the smallest value, farthest insertion
+      the largest.
+    es: Distancia de $k$ al vértice más cercano del subtour; la inserción más cercana toma el menor valor, la más lejana el
+      mayor.
+  distractors:
+  - d(k,T)=\max_{x\in T}d_{kx}
+  - d(k,T)=\sum_{x\in T}d_{kx}
+- id: two-opt-gain
+  symbol: d_{ab}+d_{cd}-d_{ac}-d_{bd}
+  read:
+    en: gain of the 2-opt move
+    es: ganancia del movimiento 2-opt
+  meaning:
+    en: Length removed minus length added; positive means a shorter tour.
+    es: Longitud quitada menos longitud añadida; positivo significa un recorrido más corto.
+  distractors:
+  - d_{ac}+d_{bd}-d_{ab}-d_{cd}
+  - d_{ab}+d_{cd}+d_{ac}+d_{bd}
+- id: guarantee
+  symbol: L(T)\le\tfrac32\,L(\mathrm{OPT})
+  read:
+    en: the tour is at most three halves of the optimum
+    es: el recorrido mide a lo sumo tres medios del óptimo
+  meaning:
+    en: Performance guarantee of Christofides' algorithm.
+    es: Garantía de desempeño del algoritmo de Christofides.
+  distractors:
+  - L(T)\le 2\,L(\mathrm{OPT})
+  - L(T)\ge\tfrac32\,L(\mathrm{OPT})
+- id: matching
+  symbol: M
+  read:
+    en: matching M
+    es: emparejamiento M
+  meaning:
+    en: Set of edges without a common vertex; perfect on the odd-degree vertices of the tree.
+    es: Conjunto de aristas sin vértices comunes; perfecto sobre los vértices de grado impar del árbol.
+  distractors:
+  - M=V
+  - M=\emptyset\ \text{always}
+- id: neighbourhood
+  symbol: N(x)
+  read:
+    en: neighbourhood of x
+    es: vecindad de x
+  meaning:
+    en: 'All solutions reachable from $x$ by one small move (here: one 2-opt move). $x$ is a local optimum if none is better.'
+    es: 'Todas las soluciones alcanzables desde $x$ con un movimiento pequeño (aquí: un movimiento 2-opt). $x$ es óptimo local
+      si ninguna es mejor.'
+  distractors:
+  - N=(V,E)
+  - N(i)=\{j:(i,j)\in E\}
+algorithms:
+- id: farthest-insertion
+  name:
+    en: Farthest insertion
+    es: Inserción más lejana
+  input:
+    en: Distance matrix and a starting subtour of two vertices.
+    es: Matriz de distancias y un subtour inicial de dos vértices.
+  steps:
+  - en: For every vertex $k$ outside $T$ compute $d(k,T)$.
+    es: Para cada vértice $k$ fuera de $T$ calcular $d(k,T)$.
+  - en: Choose the $k$ with the largest $d(k,T)$.
+    es: Elegir el $k$ con mayor $d(k,T)$.
+  - en: Insert $k$ where $\Delta_{ij}(k)$ is smallest.
+    es: Insertar $k$ donde $\Delta_{ij}(k)$ sea menor.
+  - en: Repeat until every vertex is in the tour.
+    es: Repetir hasta que todos los vértices estén en el recorrido.
+  stop:
+    en: A closed tour through all vertices.
+    es: Un recorrido cerrado por todos los vértices.
+  pitfalls:
+  - en: Taking the largest $\Delta$ instead of the smallest.
+    es: Tomar el mayor $\Delta$ en lugar del menor.
+  - en: Using the sum instead of the minimum for $d(k,T)$.
+    es: Usar la suma en lugar del mínimo para $d(k,T)$.
+- id: christofides
+  name:
+    en: Christofides' algorithm
+    es: Algoritmo de Christofides
+  input:
+    en: Symmetric cost matrix with the triangle inequality.
+    es: Matriz de costos simétrica con desigualdad triangular.
+  steps:
+  - en: Compute a minimum spanning tree.
+    es: Calcular un árbol de expansión mínimo.
+  - en: Find the odd-degree vertices (their number is even) and a minimum-cost perfect matching among them.
+    es: Hallar los vértices de grado impar (su número es par) y un emparejamiento perfecto de costo mínimo entre ellos.
+  - en: 'Join tree and matching: every degree is now even; find an Euler circuit.'
+    es: 'Unir árbol y emparejamiento: todos los grados son pares; hallar un circuito euleriano.'
+  - en: Walk the circuit and skip every vertex already visited.
+    es: Recorrer el circuito y saltar cada vértice ya visitado.
+  stop:
+    en: A tour with $L(T)\le\frac32 L(\mathrm{OPT})$.
+    es: Un recorrido con $L(T)\le\frac32 L(\mathrm{OPT})$.
+  pitfalls:
+  - en: Matching vertices of even degree.
+    es: Emparejar vértices de grado par.
+  - en: Comparing $L(T)$ with the tree length instead of the optimum.
+    es: Comparar $L(T)$ con la longitud del árbol en lugar del óptimo.
+- id: two-opt
+  name:
+    en: 2-opt local search
+    es: Búsqueda local 2-opt
+  input:
+    en: A tour and symmetric costs.
+    es: Un recorrido y costos simétricos.
+  steps:
+  - en: For every pair of non-adjacent tour edges $(a,b),(c,d)$ compute the gain $d_{ab}+d_{cd}-d_{ac}-d_{bd}$.
+    es: Para cada par de aristas no adyacentes $(a,b),(c,d)$ calcular la ganancia $d_{ab}+d_{cd}-d_{ac}-d_{bd}$.
+  - en: If some gain is positive, apply the best move (reverse the path from $b$ to $c$).
+    es: Si alguna ganancia es positiva, aplicar la mejor (invertir el tramo de $b$ a $c$).
+  - en: Repeat with the new tour.
+    es: Repetir con el nuevo recorrido.
+  stop:
+    en: 'No pair has a positive gain: local optimum.'
+    es: 'Ningún par tiene ganancia positiva: óptimo local.'
+  pitfalls:
+  - en: Forgetting to reverse the path between the two edges.
+    es: Olvidar invertir el tramo entre las dos aristas.
+  - en: Using 2-opt with asymmetric costs without recomputing the reversed path.
+    es: Usar 2-opt con costos asimétricos sin recalcular el tramo invertido.
+worked_examples:
+- id: we-farthest-four
+  title:
+    en: Farthest insertion with four vertices
+    es: Inserción más lejana con cuatro vértices
+  intro:
+    en: 'Distances: $d_{12}=6,\ d_{13}=8,\ d_{14}=5,\ d_{23}=7,\ d_{24}=9,\ d_{34}=4$. Start with the subtour $1\text{-}2\text{-}1$.'
+    es: 'Distancias: $d_{12}=6,\ d_{13}=8,\ d_{14}=5,\ d_{23}=7,\ d_{24}=9,\ d_{34}=4$. Empezar con el subtour $1\text{-}2\text{-}1$.'
+  instance:
+    kind: matrix
+    rows: &id001
+    - '1'
+    - '2'
+    - '3'
+    - '4'
+    cols: *id001
+    cells:
+    - - null
+      - 6
+      - 8
+      - 5
+    - - 6
+      - null
+      - 7
+      - 9
+    - - 8
+      - 7
+      - null
+      - 4
+    - - 5
+      - 9
+      - 4
+      - null
+  steps:
+  - title:
+      en: Choose the farthest vertex
+      es: Elegir el vértice más lejano
+    text:
+      en: $d(3,T)=\min(8,7)=7$, $d(4,T)=\min(5,9)=5$. Vertex 3 is farthest.
+      es: $d(3,T)=\min(8,7)=7$, $d(4,T)=\min(5,9)=5$. El vértice 3 es el más lejano.
+  - title:
+      en: Insert it
+      es: Insertarlo
+    text:
+      en: In a two-vertex subtour both positions give $\Delta=8+7-6=9$. Take $1\text{-}3\text{-}2\text{-}1$.
+      es: En un subtour de dos vértices ambas posiciones dan $\Delta=8+7-6=9$. Tomar $1\text{-}3\text{-}2\text{-}1$.
+  - title:
+      en: Insert the last vertex
+      es: Insertar el último vértice
+    text:
+      en: 'Vertex 4: between 1 and 3: $5+4-8=1$; between 3 and 2: $4+9-7=6$; between 2 and 1: $9+5-6=8$. Insert between 1
+        and 3: $1\text{-}4\text{-}3\text{-}2\text{-}1$.'
+      es: 'Vértice 4: entre 1 y 3: $5+4-8=1$; entre 3 y 2: $4+9-7=6$; entre 2 y 1: $9+5-6=8$. Insertar entre 1 y 3: $1\text{-}4\text{-}3\text{-}2\text{-}1$.'
+  result:
+    en: Tour $1\text{-}4\text{-}3\text{-}2\text{-}1$ with length $5+4+7+6=22$ (the optimum for these data).
+    es: Recorrido $1\text{-}4\text{-}3\text{-}2\text{-}1$ con longitud $5+4+7+6=22$ (el óptimo para estos datos).
+exercises:
+- id: ex-farthest-masts
+  type: trace
+  level: 1
+  minutes: 8
+  title:
+    en: Farthest insertion for a survey drone
+    es: Inserción más lejana para un dron de inspección
+  statement:
+    en: 'A drone must inspect six masts (vertices 1 to 6) and return to its start. Rounded flight distances (symmetric): $(1,2)$
+      36; $(1,3)$ 14; $(1,4)$ 41; $(1,5)$ 25; $(1,6)$ 9; $(2,3)$ 26; $(2,4)$ 18; $(2,5)$ 13; $(2,6)$ 37; $(3,4)$ 36; $(3,5)$
+      17; $(3,6)$ 21; $(4,5)$ 18; $(4,6)$ 37; $(5,6)$ 24. Apply the **farthest insertion** heuristic starting with the subtour
+      $1\text{-}2\text{-}1$. A solver reports that the shortest tour has length 108.'
+    es: 'Un dron debe inspeccionar seis mástiles (vértices 1 a 6) y volver a su punto de partida. Distancias de vuelo redondeadas
+      (simétricas): $(1,2)$ 36; $(1,3)$ 14; $(1,4)$ 41; $(1,5)$ 25; $(1,6)$ 9; $(2,3)$ 26; $(2,4)$ 18; $(2,5)$ 13; $(2,6)$
+      37; $(3,4)$ 36; $(3,5)$ 17; $(3,6)$ 21; $(4,5)$ 18; $(4,6)$ 37; $(5,6)$ 24. Aplica la heurística de **inserción más
+      lejana** empezando con el subtour $1\text{-}2\text{-}1$. Un solver informa que el recorrido más corto mide 108.'
+  instance:
+    kind: matrix
+    rows: &id002
+    - '1'
+    - '2'
+    - '3'
+    - '4'
+    - '5'
+    - '6'
+    cols: *id002
+    cells:
+    - - null
+      - 36
+      - 14
+      - 41
+      - 25
+      - 9
+    - - 36
+      - null
+      - 26
+      - 18
+      - 13
+      - 37
+    - - 14
+      - 26
+      - null
+      - 36
+      - 17
+      - 21
+    - - 41
+      - 18
+      - 36
+      - null
+      - 18
+      - 37
+    - - 25
+      - 13
+      - 17
+      - 18
+      - null
+      - 24
+    - - 9
+      - 37
+      - 21
+      - 37
+      - 24
+      - null
+  rules:
+    en: In the first iteration both positions in a two-vertex subtour are equivalent. No other ties occur. Write the tour
+      starting and ending at vertex 1.
+    es: En la primera iteración las dos posiciones de un subtour de dos vértices son equivalentes. No hay otros empates. Escribe
+      el recorrido empezando y terminando en el vértice 1.
+  parts:
+  - id: a
+    prompt:
+      en: Order in which the vertices 3 to 6 are inserted (list of four vertices).
+      es: Orden en que se insertan los vértices 3 a 6 (lista de cuatro vértices).
+    answer:
+      kind: sequence
+      value:
+      - '4'
+      - '3'
+      - '5'
+      - '6'
+    solution:
+      key:
+        en: 4, 3, 5, 6
+        es: 4, 3, 5, 6
+      full:
+        en: '$d(k,T)$ for $T=\{1,2\}$: vertex 3: 14, vertex 4: 18, vertex 5: 13, vertex 6: 9, so 4 is first. Then 3 (14),
+          then 5 (13), then 6 (9).'
+        es: '$d(k,T)$ para $T=\{1,2\}$: vértice 3: 14, vértice 4: 18, vértice 5: 13, vértice 6: 9; primero el 4. Luego el
+          3 (14), el 5 (13) y el 6 (9).'
+  - id: b
+    prompt:
+      en: Final tour (starting and ending at 1).
+      es: Recorrido final (empieza y termina en 1).
+    answer:
+      kind: sequence
+      value:
+      - '1'
+      - '6'
+      - '5'
+      - '4'
+      - '2'
+      - '3'
+      - '1'
+      accept_reversed: true
+    solution:
+      key:
+        en: $1\text{-}6\text{-}5\text{-}4\text{-}2\text{-}3\text{-}1$
+        es: $1\text{-}6\text{-}5\text{-}4\text{-}2\text{-}3\text{-}1$
+      full:
+        en: 'Insert 4: $\Delta=41+18-36=23$, tour $1\text{-}4\text{-}2\text{-}1$. Insert 3 between 2 and 1: $\Delta=26+14-36=4$.
+          Insert 5 between 1 and 4: $\Delta=25+18-41=2$. Insert 6 between 1 and 5: $\Delta=9+24-25=8$. Tour $1\text{-}6\text{-}5\text{-}4\text{-}2\text{-}3\text{-}1$.'
+        es: 'Insertar 4: $\Delta=41+18-36=23$, recorrido $1\text{-}4\text{-}2\text{-}1$. Insertar 3 entre 2 y 1: $\Delta=26+14-36=4$.
+          Insertar 5 entre 1 y 4: $\Delta=25+18-41=2$. Insertar 6 entre 1 y 5: $\Delta=9+24-25=8$. Recorrido $1\text{-}6\text{-}5\text{-}4\text{-}2\text{-}3\text{-}1$.'
+  - id: c
+    prompt:
+      en: Length of the tour.
+      es: Longitud del recorrido.
+    answer:
+      kind: number
+      value: 109
+    solution:
+      key:
+        en: '109'
+        es: '109'
+      full:
+        en: 'Initial subtour $2\cdot36=72$, plus the detours $23+4+2+8=37$: $109$.'
+        es: 'Subtour inicial $2\cdot36=72$, más los desvíos $23+4+2+8=37$: $109$.'
+  - id: d
+    prompt:
+      en: By how much is the tour longer than the optimum 108?
+      es: ¿Cuánto más largo es el recorrido que el óptimo 108?
+    answer:
+      kind: number
+      value: 1
+    solution:
+      key:
+        en: '1'
+        es: '1'
+      full:
+        en: $109-108=1$.
+        es: $109-108=1$.
+  why:
+    prompt:
+      en: Why does farthest insertion choose the vertex with the largest $d(k,T)$, but then insert it at the smallest detour?
+        Why can it still miss the optimum?
+      es: ¿Por qué la inserción más lejana elige el vértice con mayor $d(k,T)$ pero lo inserta con el menor desvío? ¿Por qué
+        aun así puede no hallar el óptimo?
+    answer:
+      en: Far vertices fix the outline of the tour early, when there is still room to place them well; leaving them for last
+        forces expensive detours. Once a vertex is placed the decision is never revised, so an early placement that looked
+        cheapest can make later insertions more expensive. The result (109) is therefore an upper bound that was not proven
+        optimal.
+      es: Los vértices lejanos fijan pronto el contorno del recorrido, cuando aún hay espacio para ubicarlos bien; dejarlos
+        para el final obliga a desvíos caros. Una vez ubicado un vértice, la decisión no se revisa, de modo que una ubicación
+        temprana que parecía la más barata puede encarecer inserciones posteriores. El resultado (109) es por tanto una cota
+        superior sin prueba de optimalidad.
+- id: ex-two-opt-pickup
+  type: compute
+  level: 2
+  minutes: 8
+  title:
+    en: Improving a delivery tour with 2-opt
+    es: Mejorar un recorrido de reparto con 2-opt
+  statement:
+    en: 'A courier visits six stops (vertices 1 to 6). Walking distances in blocks (symmetric): $(1,2)$ 24; $(1,3)$ 20; $(1,4)$
+      39; $(1,5)$ 9; $(1,6)$ 15; $(2,3)$ 10; $(2,4)$ 25; $(2,5)$ 15; $(2,6)$ 29; $(3,4)$ 19; $(3,5)$ 19; $(3,6)$ 19; $(4,5)$
+      38; $(4,6)$ 24; $(5,6)$ 14. The current tour is $1\text{-}6\text{-}4\text{-}3\text{-}5\text{-}2\text{-}1$ with length
+      116. A solver reports that the shortest tour has length 92.'
+    es: 'Un mensajero visita seis paradas (vértices 1 a 6). Distancias a pie en cuadras (simétricas): $(1,2)$ 24; $(1,3)$
+      20; $(1,4)$ 39; $(1,5)$ 9; $(1,6)$ 15; $(2,3)$ 10; $(2,4)$ 25; $(2,5)$ 15; $(2,6)$ 29; $(3,4)$ 19; $(3,5)$ 19; $(3,6)$
+      19; $(4,5)$ 38; $(4,6)$ 24; $(5,6)$ 14. El recorrido actual es $1\text{-}6\text{-}4\text{-}3\text{-}5\text{-}2\text{-}1$
+      con longitud 116. Un solver informa que el recorrido más corto mide 92.'
+  instance:
+    kind: matrix
+    rows: &id003
+    - '1'
+    - '2'
+    - '3'
+    - '4'
+    - '5'
+    - '6'
+    cols: *id003
+    cells:
+    - - null
+      - 24
+      - 20
+      - 39
+      - 9
+      - 15
+    - - 24
+      - null
+      - 10
+      - 25
+      - 15
+      - 29
+    - - 20
+      - 10
+      - null
+      - 19
+      - 19
+      - 19
+    - - 39
+      - 25
+      - 19
+      - null
+      - 38
+      - 24
+    - - 9
+      - 15
+      - 19
+      - 38
+      - null
+      - 14
+    - - 15
+      - 29
+      - 19
+      - 24
+      - 14
+      - null
+  rules:
+    en: Only moves with a strictly positive gain are applied; exactly one 2-opt move improves the current tour. Pairs of adjacent
+      edges are not considered.
+    es: Solo se aplican movimientos con ganancia estrictamente positiva; exactamente un movimiento 2-opt mejora el recorrido
+      actual. No se consideran pares de aristas adyacentes.
+  parts:
+  - id: a
+    prompt:
+      en: Edges removed by the improving 2-opt move (as pairs).
+      es: Aristas que quita el movimiento 2-opt que mejora (como pares).
+    answer:
+      kind: set
+      undirected_pairs: true
+      value:
+      - (3,5)
+      - (1,2)
+    solution:
+      key:
+        en: $(3,5)$ and $(1,2)$
+        es: $(3,5)$ y $(1,2)$
+      full:
+        en: Removing $(3,5)$ and $(2,1)$ and adding $(3,2)$ and $(5,1)$ gives the gain $19+24-10-9=24$; all other non-adjacent
+          pairs have gain at most 0.
+        es: Quitar $(3,5)$ y $(2,1)$ y añadir $(3,2)$ y $(5,1)$ da la ganancia $19+24-10-9=24$; los demás pares no adyacentes
+          tienen ganancia como máximo 0.
+  - id: b
+    prompt:
+      en: Gain of this move.
+      es: Ganancia de este movimiento.
+    answer:
+      kind: number
+      value: 24
+    solution:
+      key:
+        en: '24'
+        es: '24'
+      full:
+        en: $d_{35}+d_{21}-d_{32}-d_{51}=19+24-10-9=24$.
+        es: $d_{35}+d_{21}-d_{32}-d_{51}=19+24-10-9=24$.
+  - id: c
+    prompt:
+      en: New tour (starting and ending at 1) and its length.
+      es: Nuevo recorrido (empieza y termina en 1).
+    answer:
+      kind: sequence
+      value:
+      - '1'
+      - '6'
+      - '4'
+      - '3'
+      - '2'
+      - '5'
+      - '1'
+      accept_reversed: true
+    solution:
+      key:
+        en: $1\text{-}6\text{-}4\text{-}3\text{-}2\text{-}5\text{-}1$
+        es: $1\text{-}6\text{-}4\text{-}3\text{-}2\text{-}5\text{-}1$
+      full:
+        en: 'Reverse the path $5,2$ between the removed edges: $1\text{-}6\text{-}4\text{-}3\text{-}2\text{-}5\text{-}1$.'
+        es: 'Invertir el tramo $5,2$ entre las aristas quitadas: $1\text{-}6\text{-}4\text{-}3\text{-}2\text{-}5\text{-}1$.'
+  - id: d
+    prompt:
+      en: Length of the new tour.
+      es: Longitud del nuevo recorrido.
+    answer:
+      kind: number
+      value: 92
+    solution:
+      key:
+        en: '92'
+        es: '92'
+      full:
+        en: $116-24=92$.
+        es: $116-24=92$.
+  - id: e
+    prompt:
+      en: Largest gain among all non-adjacent edge pairs of the new tour (a negative number means no improvement).
+      es: Mayor ganancia entre todos los pares de aristas no adyacentes del nuevo recorrido (un número negativo significa
+        que no mejora).
+    answer:
+      kind: number
+      value: -8
+    solution:
+      key:
+        en: $-8$
+        es: $-8$
+      full:
+        en: 'The largest value is $-8$, so no move improves: the tour is a 2-opt local optimum.'
+        es: 'El mayor valor es $-8$, así que ningún movimiento mejora: el recorrido es un óptimo local 2-opt.'
+  why:
+    prompt:
+      en: The new tour has length 92, equal to the reported optimum. Does the local optimum property prove this? What would
+        you need?
+      es: El nuevo recorrido mide 92, igual al óptimo informado. ¿Lo prueba la propiedad de óptimo local? ¿Qué se necesitaría?
+    answer:
+      en: No. A local optimum only says that no single 2-opt move helps; other tours that are far away in the neighbourhood
+        sense can be shorter. Here 92 happens to be optimal, but a proof needs a lower bound that equals 92 (for example a
+        1-tree bound inside Branch & Bound) or an exact solver.
+      es: No. Un óptimo local solo dice que ningún movimiento 2-opt individual mejora; otros recorridos lejanos en el sentido
+        de la vecindad pueden ser más cortos. Aquí 92 resulta ser óptimo, pero una prueba exige una cota inferior igual a
+        92 (por ejemplo una cota de 1-árbol dentro de Branch & Bound) o un solver exacto.
+  verify:
+    solver: two_opt_gain
+    args:
+      tour:
+      - '1'
+      - '6'
+      - '4'
+      - '3'
+      - '5'
+      - '2'
+      - '1'
+    parts:
+    - a
+    - b
+    - c
+    - d
+    - e
+- id: ex-christofides-sensors
+  type: compute
+  level: 3
+  minutes: 10
+  title:
+    en: Christofides' algorithm for six sensors
+    es: Algoritmo de Christofides para seis sensores
+  statement:
+    en: 'Six sensors (vertices 1 to 6) must be visited on one round. Rounded distances (symmetric): $(1,2)$ 14; $(1,3)$ 21;
+      $(1,4)$ 9; $(1,5)$ 36; $(1,6)$ 18; $(2,3)$ 12; $(2,4)$ 16; $(2,5)$ 25; $(2,6)$ 4; $(3,4)$ 17; $(3,5)$ 15; $(3,6)$ 13;
+      $(4,5)$ 31; $(4,6)$ 20; $(5,6)$ 24. Apply Christofides'' algorithm. A solver reports that the shortest tour has length
+      83.'
+    es: 'Seis sensores (vértices 1 a 6) deben visitarse en una ronda. Distancias redondeadas (simétricas): $(1,2)$ 14; $(1,3)$
+      21; $(1,4)$ 9; $(1,5)$ 36; $(1,6)$ 18; $(2,3)$ 12; $(2,4)$ 16; $(2,5)$ 25; $(2,6)$ 4; $(3,4)$ 17; $(3,5)$ 15; $(3,6)$
+      13; $(4,5)$ 31; $(4,6)$ 20; $(5,6)$ 24. Aplica el algoritmo de Christofides. Un solver informa que el recorrido más
+      corto mide 83.'
+  instance:
+    kind: matrix
+    rows: &id004
+    - '1'
+    - '2'
+    - '3'
+    - '4'
+    - '5'
+    - '6'
+    cols: *id004
+    cells:
+    - - null
+      - 14
+      - 21
+      - 9
+      - 36
+      - 18
+    - - 14
+      - null
+      - 12
+      - 16
+      - 25
+      - 4
+    - - 21
+      - 12
+      - null
+      - 17
+      - 15
+      - 13
+    - - 9
+      - 16
+      - 17
+      - null
+      - 31
+      - 20
+    - - 36
+      - 25
+      - 15
+      - 31
+      - null
+      - 24
+    - - 18
+      - 4
+      - 13
+      - 20
+      - 24
+      - null
+  rules:
+    en: All edge weights are different, so the minimum spanning tree and the minimum matching are unique. After step 3 the
+      Euler circuit is given as $2\text{-}6\text{-}2\text{-}3\text{-}5\text{-}4\text{-}1\text{-}2$; shortcut by skipping every
+      vertex that was already visited.
+    es: Todos los pesos son distintos, así que el árbol de expansión mínimo y el emparejamiento mínimo son únicos. Tras el
+      paso 3 el circuito euleriano se da como $2\text{-}6\text{-}2\text{-}3\text{-}5\text{-}4\text{-}1\text{-}2$; el atajo
+      salta cada vértice ya visitado.
+  parts:
+  - id: a
+    prompt:
+      en: Edges of the minimum spanning tree (as pairs).
+      es: Aristas del árbol de expansión mínimo (como pares).
+    answer:
+      kind: set
+      undirected_pairs: true
+      value:
+      - (2,6)
+      - (1,2)
+      - (1,4)
+      - (2,3)
+      - (3,5)
+    solution:
+      key:
+        en: $(2,6),(1,4),(2,3),(1,2),(3,5)$
+        es: $(2,6),(1,4),(2,3),(1,2),(3,5)$
+      full:
+        en: 'Kruskal: $(2,6)$ 4, $(1,4)$ 9, $(2,3)$ 12, $(1,2)$ 14, $(3,5)$ 15; the edges $(3,6)$ 13 and $(1,6)$ 18 would
+          close a cycle.'
+        es: 'Kruskal: $(2,6)$ 4, $(1,4)$ 9, $(2,3)$ 12, $(1,2)$ 14, $(3,5)$ 15; las aristas $(3,6)$ 13 y $(1,6)$ 18 cerrarían
+          un ciclo.'
+  - id: b
+    prompt:
+      en: Vertices of odd degree in the tree.
+      es: Vértices de grado impar en el árbol.
+    answer:
+      kind: set
+      value:
+      - '2'
+      - '4'
+      - '5'
+      - '6'
+    solution:
+      key:
+        en: $\{2,4,5,6\}$
+        es: $\{2,4,5,6\}$
+      full:
+        en: 'Degrees: 1: 2, 2: 3, 3: 2, 4: 1, 5: 1, 6: 1.'
+        es: 'Grados: 1: 2, 2: 3, 3: 2, 4: 1, 5: 1, 6: 1.'
+  - id: c
+    prompt:
+      en: Edges of the minimum-cost perfect matching of these vertices.
+      es: Aristas del emparejamiento perfecto de costo mínimo de estos vértices.
+    answer:
+      kind: set
+      undirected_pairs: true
+      value:
+      - (2,6)
+      - (4,5)
+    solution:
+      key:
+        en: $(2,6),(4,5)$ with cost 35
+        es: $(2,6),(4,5)$ con costo 35
+      full:
+        en: 'Three matchings: $\{(2,4),(5,6)\}$: $16+24=40$; $\{(2,5),(4,6)\}$: $25+20=45$; $\{(2,6),(4,5)\}$: $4+31=35$.'
+        es: 'Tres emparejamientos: $\{(2,4),(5,6)\}$: $16+24=40$; $\{(2,5),(4,6)\}$: $25+20=45$; $\{(2,6),(4,5)\}$: $4+31=35$.'
+  - id: d
+    prompt:
+      en: Tour after shortcutting the given Euler circuit.
+      es: Recorrido tras el atajo del circuito euleriano dado.
+    answer:
+      kind: sequence
+      value:
+      - '2'
+      - '6'
+      - '3'
+      - '5'
+      - '4'
+      - '1'
+      - '2'
+      accept_reversed: true
+    solution:
+      key:
+        en: $2\text{-}6\text{-}3\text{-}5\text{-}4\text{-}1\text{-}2$
+        es: $2\text{-}6\text{-}3\text{-}5\text{-}4\text{-}1\text{-}2$
+      full:
+        en: 'Skip the second visit of 2 after 6, going directly from 6 to 3: $2\text{-}6\text{-}3\text{-}5\text{-}4\text{-}1\text{-}2$.'
+        es: 'Saltar la segunda visita de 2 después de 6, yendo de 6 directamente a 3: $2\text{-}6\text{-}3\text{-}5\text{-}4\text{-}1\text{-}2$.'
+  - id: e
+    prompt:
+      en: Length of this tour.
+      es: Longitud de este recorrido.
+    answer:
+      kind: number
+      value: 86
+    solution:
+      key:
+        en: '86'
+        es: '86'
+      full:
+        en: $4+13+15+31+9+14=86$. The Euler circuit itself has length $54+35=89$.
+        es: $4+13+15+31+9+14=86$. El circuito euleriano mide $54+35=89$.
+  - id: f
+    prompt:
+      en: Upper limit that the Christofides guarantee gives for the tour length.
+      es: Límite superior que da la garantía de Christofides para la longitud del recorrido.
+    answer:
+      kind: number
+      value: 124.5
+      tolerance: 0.01
+    solution:
+      key:
+        en: '124.5'
+        es: '124.5'
+      full:
+        en: $\frac32\cdot 83=124.5$; the tour (86) is far below this.
+        es: $\frac32\cdot 83=124.5$; el recorrido (86) está muy por debajo.
+  why:
+    prompt:
+      en: Why does adding the matching make an Euler circuit possible, and why is the shortcut not longer than the circuit?
+      es: ¿Por qué añadir el emparejamiento hace posible un circuito euleriano y por qué el atajo no es más largo que el circuito?
+    answer:
+      en: The tree has an even number of odd-degree vertices; the perfect matching adds one edge at each of them, so every
+        degree becomes even and a connected graph with only even degrees has an Euler circuit. Skipping a visited vertex replaces
+        the path $u\to v\to w$ by the edge $u\to w$, which is not longer when the triangle inequality holds. Here the shortcut
+        saves $89-86=3$.
+      es: El árbol tiene un número par de vértices de grado impar; el emparejamiento perfecto añade una arista en cada uno,
+        así que todos los grados pasan a ser pares y un grafo conexo con todos los grados pares tiene un circuito euleriano.
+        Saltar un vértice ya visitado sustituye el camino $u\to v\to w$ por la arista $u\to w$, que no es más larga si se
+        cumple la desigualdad triangular. Aquí el atajo ahorra $89-86=3$.
+generators:
+- id: gen-two-opt-gain
+  generator: two_opt_gain
+  type: compute
+  level: 2
+  minutes: 6
+  params:
+    vertices:
+    - 6
+    - 7
+    metric: manhattan
+    unique: true
+  title:
+    en: Best 2-opt move on a random tour
+    es: Mejor movimiento 2-opt en un recorrido aleatorio
+  statement:
+    en: The tour {{tour}} is given for the distances shown. Find the 2-opt move with the largest gain.
+    es: El recorrido {{tour}} se da para las distancias mostradas. Halla el movimiento 2-opt con mayor ganancia.
+  rules:
+    en: Only strictly positive gains count; adjacent edge pairs are ignored.
+    es: Solo cuentan ganancias estrictamente positivas; se ignoran los pares de aristas adyacentes.
+  parts:
+  - id: a
+    prompt:
+      en: Gain of the best move (0 if none).
+      es: Ganancia del mejor movimiento (0 si no hay).
+    answer_from: gain
+    kind: number
+  - id: b
+    prompt:
+      en: Tour after the move.
+      es: Recorrido tras el movimiento.
+    answer_from: tour
+    kind: sequence
+  why:
+    prompt:
+      en: Why does a local optimum not prove optimality?
+      es: ¿Por qué un óptimo local no prueba optimalidad?
+    answer:
+      en: Because only the tours reachable by one move are compared; a better tour can lie beyond.
+      es: Porque solo se comparan los recorridos alcanzables con un movimiento; un recorrido mejor puede estar más lejos.
+flashcards:
+- id: fc-tsp2-1
+  front:
+    en: Detour of inserting $k$ between $i$ and $j$
+    es: Desvío de insertar $k$ entre $i$ y $j$
+  back:
+    en: $\Delta_{ij}(k)=d_{ik}+d_{kj}-d_{ij}$.
+    es: $\Delta_{ij}(k)=d_{ik}+d_{kj}-d_{ij}$.
+- id: fc-tsp2-2
+  front:
+    en: Which vertex does farthest insertion choose next?
+    es: ¿Qué vértice elige a continuación la inserción más lejana?
+  back:
+    en: The one with the largest $d(k,T)=\min_{x\in T}d_{kx}$; it goes where $\Delta$ is smallest.
+    es: El de mayor $d(k,T)=\min_{x\in T}d_{kx}$; se coloca donde $\Delta$ es menor.
+- id: fc-tsp2-3
+  front:
+    en: Four steps of Christofides' algorithm
+    es: Cuatro pasos del algoritmo de Christofides
+  back:
+    en: Spanning tree; matching of the odd-degree vertices; Euler circuit; shortcut.
+    es: Árbol de expansión; emparejamiento de los vértices de grado impar; circuito euleriano; atajo.
+- id: fc-tsp2-4
+  front:
+    en: Guarantee of Christofides
+    es: Garantía de Christofides
+  back:
+    en: $L(T)\le\frac32 L(\mathrm{OPT})$ for symmetric costs with the triangle inequality.
+    es: $L(T)\le\frac32 L(\mathrm{OPT})$ para costos simétricos con desigualdad triangular.
+- id: fc-tsp2-5
+  front:
+    en: Gain of a 2-opt move on $(a,b),(c,d)$
+    es: Ganancia de un movimiento 2-opt en $(a,b),(c,d)$
+  back:
+    en: $d_{ab}+d_{cd}-d_{ac}-d_{bd}$; apply only if positive.
+    es: $d_{ab}+d_{cd}-d_{ac}-d_{bd}$; aplicar solo si es positiva.
+- id: fc-tsp2-6
+  front:
+    en: Does a local optimum prove optimality?
+    es: ¿Un óptimo local prueba optimalidad?
+  back:
+    en: 'No: it only means no neighbour is better.'
+    es: 'No: solo significa que ningún vecino es mejor.'
+mistakes:
+- en: Taking the largest detour instead of the smallest when inserting.
+  es: Tomar el mayor desvío en lugar del menor al insertar.
+- en: Using the sum instead of the minimum for $d(k,T)$.
+  es: Usar la suma en lugar del mínimo para $d(k,T)$.
+- en: Matching all vertices instead of only the odd-degree ones in Christofides.
+  es: Emparejar todos los vértices en lugar de solo los de grado impar en Christofides.
+- en: Forgetting to reverse the path between the removed edges in 2-opt.
+  es: Olvidar invertir el tramo entre las aristas quitadas en 2-opt.
+- en: Believing that a local optimum or a heuristic tour is optimal.
+  es: Creer que un óptimo local o un recorrido heurístico es óptimo.

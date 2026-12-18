@@ -434,6 +434,13 @@ exercises:
       es: Todo recorrido consta de dos aristas en $s$ y un camino por los demás vértices, que es un árbol de expansión
         de ellos; cada parte cuesta al menos la opción más barata. Un 1-árbol contiene un árbol de expansión de
         todos los vértices (el árbol del resto más una arista en $s$) y una arista más de costo no negativo.
+  verify:
+    solver: one_tree
+    args:
+      s: '1'
+    parts:
+    - b
+    - c
 - id: ex-bounds-bakery
   type: compute
   level: 2
@@ -590,6 +597,12 @@ exercises:
         feasible tour built greedily; the gap between 41 and 49 leaves room for a shorter tour.
       es: Cada valor está por debajo de todo recorrido, así que el mayor también. 49 es solo la longitud de un recorrido
         factible construido de forma voraz; la brecha entre 41 y 49 deja espacio para uno más corto.
+  verify:
+    solver: one_tree
+    args: {}
+    parts:
+    - a
+    - b
 - id: ex-subtours-search
   type: compute
   level: 3
