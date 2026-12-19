@@ -121,28 +121,21 @@ defmodule NetLab.Solvers.MaxFlow do
 
           {next_labels, next_q} =
             Enum.reduce_while(order, {labels, rest_q}, fn j, {lbl_acc, q_acc} ->
-              if Map.has_key?(lbl_acc, j) do
-                {:cont, {lbl_acc, q_acc}}
-              else
-                case try_label_neighbor(arcs, flow, i, j, eps_i) do
-                  nil ->
-                    {:cont, {lbl_acc, q_acc}}
-
-                  lbl ->
-                    updated_lbls = Map.put(lbl_acc, j, lbl)
-                    updated_q = :queue.in(j, q_acc)
-
-                    if j == sink do
-                      {:halt, {updated_lbls, updated_q}}
-                    else
-                      {:cont, {updated_lbls, updated_q}}
-                    end
-                end
-              end
+              expand_neighbor(arcs, flow, i, j, eps_i, sink, lbl_acc, q_acc)
             end)
 
           scan_queue(next_q, next_labels, arcs, flow, sink, order)
       end
+    end
+  end
+
+  defp expand_neighbor(arcs, flow, i, j, eps_i, sink, lbl_acc, q_acc) do
+    with false <- Map.has_key?(lbl_acc, j),
+         %{} = lbl <- try_label_neighbor(arcs, flow, i, j, eps_i) do
+      updated = {Map.put(lbl_acc, j, lbl), :queue.in(j, q_acc)}
+      if j == sink, do: {:halt, updated}, else: {:cont, updated}
+    else
+      _ -> {:cont, {lbl_acc, q_acc}}
     end
   end
 

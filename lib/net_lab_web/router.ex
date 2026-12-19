@@ -1,4 +1,7 @@
 defmodule NetLabWeb.Router do
+  @moduledoc """
+  Phoenix router defining the LiveView routes, locale pipeline, and Content-Security-Policy headers.
+  """
   use NetLabWeb, :router
 
   @csp Enum.join(

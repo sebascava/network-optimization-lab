@@ -513,16 +513,7 @@ defmodule NetLab.Solvers.SolversPropertyTest do
     for(rest <- combinations(t, k - 1), do: [h | rest]) ++ combinations(t, k)
   end
 
-  defp shuffle_s(list, rng) do
-    {tagged, rng_out} =
-      Enum.reduce(list, {[], rng}, fn item, {acc, r0} ->
-        {x, r1} = :rand.uniform_s(r0)
-        {[{x, item} | acc], r1}
-      end)
-
-    sorted = tagged |> Enum.sort_by(&elem(&1, 0)) |> Enum.map(&elem(&1, 1))
-    {sorted, rng_out}
-  end
+  defp shuffle_s(list, rng), do: NetLab.Generators.Helpers.shuffle_s(list, rng)
 
   defp tour_length_direct(_g, [_last]), do: 0
 

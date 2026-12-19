@@ -24,38 +24,27 @@ defmodule NetLabWeb.ExamLiveTest do
         %{"value" => Enum.join(part.answer.value, " ")}
 
       :table ->
-        grid =
-          part.answer.value
-          |> Enum.with_index()
-          |> Map.new(fn {row, r_idx} ->
-            row_map =
-              row
-              |> Enum.with_index()
-              |> Map.new(fn {cell, c_idx} -> {Integer.to_string(c_idx), to_string(cell)} end)
-
-            {Integer.to_string(r_idx), row_map}
-          end)
-
-        %{"table" => grid}
+        %{"table" => rows_to_grid_map(part.answer.value)}
 
       :matrix ->
-        grid =
-          part.answer.value
-          |> Enum.with_index()
-          |> Map.new(fn {row, r_idx} ->
-            row_map =
-              row
-              |> Enum.with_index()
-              |> Map.new(fn {cell, c_idx} -> {Integer.to_string(c_idx), to_string(cell)} end)
-
-            {Integer.to_string(r_idx), row_map}
-          end)
-
-        %{"matrix" => grid}
+        %{"matrix" => rows_to_grid_map(part.answer.value)}
 
       :self_check ->
         %{"notes" => "Sets, variables, objective, and constraints written on paper."}
     end
+  end
+
+  defp rows_to_grid_map(rows) do
+    rows
+    |> Enum.with_index()
+    |> Map.new(fn {row, r_idx} ->
+      row_map =
+        row
+        |> Enum.with_index()
+        |> Map.new(fn {cell, c_idx} -> {Integer.to_string(c_idx), to_string(cell)} end)
+
+      {Integer.to_string(r_idx), row_map}
+    end)
   end
 
   defp submit_correct_answer_for_problem(view, exam, prob_idx) do

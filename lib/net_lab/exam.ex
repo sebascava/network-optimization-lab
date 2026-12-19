@@ -479,103 +479,87 @@ defmodule NetLab.Exam do
   """
   @spec apply_part_params(Part.t(), map(), map()) :: map()
   def apply_part_params(%Part{answer: %{kind: kind}} = part, state, params) do
-    case kind do
-      k when k in [:number, :sequence, :set] ->
-        val =
-          case Map.get(params, "value") do
-            v when is_binary(v) -> v
-            _ -> state.value
-          end
+    apply_part_params_by_kind(kind, part, state, params)
+  end
 
-        %{state | value: val}
+  defp apply_part_params_by_kind(kind, _part, state, params)
+       when kind in [:number, :sequence, :set, :choice] do
+    %{state | value: binary_param(params, "value", state.value)}
+  end
 
-      :choice ->
-        val =
-          case Map.get(params, "value") do
-            v when is_binary(v) -> v
-            nil -> state.value
-            _ -> state.value
-          end
+  defp apply_part_params_by_kind(:multi_choice, _part, state, params) do
+    if Map.has_key?(params, "multi_present") do
+      raw_map = map_param(params, "values")
 
-        %{state | value: val}
+      selected =
+        Enum.reduce(raw_map, MapSet.new(), fn {k, v}, acc ->
+          if is_binary(k) and truthy_checkbox?(v), do: MapSet.put(acc, k), else: acc
+        end)
 
-      :multi_choice ->
-        if Map.has_key?(params, "multi_present") do
-          raw_map =
-            case Map.get(params, "values") do
-              m when is_map(m) -> m
-              _ -> %{}
-            end
-
-          selected =
-            Enum.reduce(raw_map, MapSet.new(), fn {k, v}, acc ->
-              if is_binary(k) and v in ["true", true, "on", "1"],
-                do: MapSet.put(acc, k),
-                else: acc
-            end)
-
-          %{state | value: selected}
-        else
-          state
-        end
-
-      :table ->
-        col_count = length(part.answer.columns || [])
-        row_count = length(state.rows)
-
-        case Map.get(params, "table") do
-          grid when is_map(grid) ->
-            rows = extract_grid_rows(grid, row_count, col_count, state.rows)
-            %{state | rows: rows}
-
-          _ ->
-            state
-        end
-
-      :matrix ->
-        expected = part.answer.value || []
-        row_count = length(expected)
-        col_count = expected |> List.first([]) |> length()
-
-        case Map.get(params, "matrix") do
-          grid when is_map(grid) ->
-            rows = extract_grid_rows(grid, row_count, col_count, state.rows)
-            %{state | rows: rows}
-
-          _ ->
-            state
-        end
-
-      :self_check ->
-        notes =
-          case Map.get(params, "notes") do
-            v when is_binary(v) -> v
-            _ -> state.notes
-          end
-
-        checked =
-          if Map.has_key?(params, "rubric_present") do
-            raw_rub =
-              case Map.get(params, "rubric") do
-                m when is_map(m) -> m
-                _ -> %{}
-              end
-
-            Enum.reduce(raw_rub, MapSet.new(), fn {k, v}, acc ->
-              with true <- is_binary(k) and v in ["true", true, "on", "1"],
-                   {idx, ""} <- Integer.parse(k) do
-                MapSet.put(acc, idx)
-              else
-                _ -> acc
-              end
-            end)
-          else
-            state.rubric_checked
-          end
-
-        %{state | notes: notes, rubric_checked: checked}
+      %{state | value: selected}
+    else
+      state
     end
   end
+
+  defp apply_part_params_by_kind(:table, part, state, params) do
+    col_count = length(part.answer.columns || [])
+    apply_grid_param(params, "table", length(state.rows), col_count, state)
+  end
+
+  defp apply_part_params_by_kind(:matrix, part, state, params) do
+    expected = part.answer.value || []
+    col_count = expected |> List.first([]) |> length()
+    apply_grid_param(params, "matrix", length(expected), col_count, state)
+  end
+
+  defp apply_part_params_by_kind(:self_check, _part, state, params) do
+    notes = binary_param(params, "notes", state.notes)
+
+    checked =
+      if Map.has_key?(params, "rubric_present") do
+        params
+        |> map_param("rubric")
+        |> Enum.reduce(MapSet.new(), fn {k, v}, acc ->
+          with true <- is_binary(k) and truthy_checkbox?(v),
+               {idx, ""} <- Integer.parse(k) do
+            MapSet.put(acc, idx)
+          else
+            _ -> acc
+          end
+        end)
+      else
+        state.rubric_checked
+      end
+
+    %{state | notes: notes, rubric_checked: checked}
+  end
+
+  defp apply_grid_param(params, key, row_count, col_count, state) do
+    case Map.get(params, key) do
+      grid when is_map(grid) ->
+        %{state | rows: extract_grid_rows(grid, row_count, col_count, state.rows)}
+
+      _ ->
+        state
+    end
+  end
+
+  defp binary_param(params, key, fallback) do
+    case Map.get(params, key) do
+      v when is_binary(v) -> v
+      _ -> fallback
+    end
+  end
+
+  defp map_param(params, key) do
+    case Map.get(params, key) do
+      m when is_map(m) -> m
+      _ -> %{}
+    end
+  end
+
+  defp truthy_checkbox?(v), do: v in ["true", true, "on", "1"]
 
   defp extract_grid_rows(grid_map, row_count, col_count, fallback_rows) do
     if row_count == 0 or col_count == 0 do

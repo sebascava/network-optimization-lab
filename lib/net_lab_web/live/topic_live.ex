@@ -221,9 +221,7 @@ defmodule NetLabWeb.TopicLive do
   end
 
   def handle_event("drill_select", %{"index" => idx_str}, socket) do
-    if not is_nil(socket.assigns.drill_selected) do
-      {:noreply, socket}
-    else
+    if is_nil(socket.assigns.drill_selected) do
       drill = socket.assigns.drill
       max_idx = max(length(drill.options) - 1, 0)
       idx = parse_bounded_int(idx_str, 0, max_idx, -1)
@@ -262,6 +260,8 @@ defmodule NetLabWeb.TopicLive do
       else
         {:noreply, socket}
       end
+    else
+      {:noreply, socket}
     end
   end
 

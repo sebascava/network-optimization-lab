@@ -52,37 +52,35 @@ defmodule NetLabWeb.ProgressHook do
     {raw_doc, client_status, backup_key, client_from_ver} = unwrap_loaded_payload(payload)
 
     {doc, notice, should_replace?} =
-      cond do
-        client_status == "corrupt_reset" ->
-          clean =
-            case Progress.validate_and_migrate(raw_doc, locale) do
-              {:ok, valid, _} -> valid
-              {:error, _} -> Progress.new(locale)
-            end
-
-          {clean, %{kind: :corrupt_reset, backup_key: backup_key, from_version: nil}, false}
-
-        true ->
+      if client_status == "corrupt_reset" do
+        clean =
           case Progress.validate_and_migrate(raw_doc, locale) do
-            {:ok, valid, %{migrated?: true, from_version: from_ver}} ->
-              {valid,
-               %{kind: :migrated, backup_key: nil, from_version: client_from_ver || from_ver},
-               client_status != "migrated"}
-
-            {:ok, valid, %{migrated?: false}} ->
-              notice =
-                if client_status == "migrated" do
-                  %{kind: :migrated, backup_key: nil, from_version: client_from_ver || 0}
-                else
-                  socket.assigns.progress_notice
-                end
-
-              {valid, notice, false}
-
-            {:error, _reason} ->
-              fresh = Progress.new(locale)
-              {fresh, %{kind: :corrupt_reset, backup_key: backup_key, from_version: nil}, true}
+            {:ok, valid, _} -> valid
+            {:error, _} -> Progress.new(locale)
           end
+
+        {clean, %{kind: :corrupt_reset, backup_key: backup_key, from_version: nil}, false}
+      else
+        case Progress.validate_and_migrate(raw_doc, locale) do
+          {:ok, valid, %{migrated?: true, from_version: from_ver}} ->
+            {valid,
+             %{kind: :migrated, backup_key: nil, from_version: client_from_ver || from_ver},
+             client_status != "migrated"}
+
+          {:ok, valid, %{migrated?: false}} ->
+            notice =
+              if client_status == "migrated" do
+                %{kind: :migrated, backup_key: nil, from_version: client_from_ver || 0}
+              else
+                socket.assigns.progress_notice
+              end
+
+            {valid, notice, false}
+
+          {:error, _reason} ->
+            fresh = Progress.new(locale)
+            {fresh, %{kind: :corrupt_reset, backup_key: backup_key, from_version: nil}, true}
+        end
       end
 
     socket =

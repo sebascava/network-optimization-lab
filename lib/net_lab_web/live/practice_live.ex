@@ -14,7 +14,7 @@ defmodule NetLabWeb.PracticeLive do
   """
   use NetLabWeb, :live_view
 
-  alias NetLab.{Checking, Content, Generators, Progress}
+  alias NetLab.{Checking, Content, Exam, Generators, Progress}
   alias NetLab.Content.{Exercise, GeneratorSpec, Part, Topic}
 
   @default_seed 1
@@ -129,44 +129,7 @@ defmodule NetLabWeb.PracticeLive do
     end
   end
 
-  defp initial_part_state(%Part{answer: answer}) do
-    base = %{
-      result: nil,
-      solution_unlocked?: false,
-      hints_revealed: 0,
-      attempts: 0
-    }
-
-    case answer.kind do
-      kind when kind in [:number, :sequence, :set] ->
-        Map.put(base, :value, "")
-
-      :choice ->
-        Map.put(base, :value, nil)
-
-      :multi_choice ->
-        Map.put(base, :value, MapSet.new())
-
-      :table ->
-        col_count = length(answer.columns || [])
-        initial_rows = List.duplicate(List.duplicate("", col_count), 3)
-        Map.put(base, :rows, initial_rows)
-
-      :matrix ->
-        expected = answer.value || []
-        m = length(expected)
-        n = expected |> List.first([]) |> length()
-        initial_rows = List.duplicate(List.duplicate("", n), m)
-        Map.put(base, :rows, initial_rows)
-
-      :self_check ->
-        Map.merge(base, %{
-          notes: "",
-          rubric_checked: MapSet.new(),
-          revealed?: false
-        })
-    end
-  end
+  defp initial_part_state(%Part{} = part), do: Exam.initial_part_state(part)
 
   # ==========================================================================
   # Interactive Events
@@ -219,17 +182,7 @@ defmodule NetLabWeb.PracticeLive do
         checked_state =
           case part.answer.kind do
             :self_check ->
-              if not updated.revealed? do
-                res = Checking.check(part.answer, nil)
-
-                %{
-                  updated
-                  | revealed?: true,
-                    result: res,
-                    solution_unlocked?: true,
-                    attempts: updated.attempts + 1
-                }
-              else
+              if updated.revealed? do
                 res =
                   Checking.check(part.answer, %{
                     checked: MapSet.to_list(updated.rubric_checked)
@@ -238,6 +191,16 @@ defmodule NetLabWeb.PracticeLive do
                 %{
                   updated
                   | result: res,
+                    solution_unlocked?: true,
+                    attempts: updated.attempts + 1
+                }
+              else
+                res = Checking.check(part.answer, nil)
+
+                %{
+                  updated
+                  | revealed?: true,
+                    result: res,
                     solution_unlocked?: true,
                     attempts: updated.attempts + 1
                 }
@@ -409,92 +372,8 @@ defmodule NetLabWeb.PracticeLive do
     end
   end
 
-  defp apply_part_params(%Part{answer: %{kind: kind}} = part, state, params) do
-    case kind do
-      k when k in [:number, :sequence, :set] ->
-        %{state | value: Map.get(params, "value", state.value)}
-
-      :choice ->
-        %{state | value: Map.get(params, "value", state.value)}
-
-      :multi_choice ->
-        if Map.has_key?(params, "multi_present") do
-          raw_map = Map.get(params, "values", %{})
-
-          selected =
-            Enum.reduce(raw_map, MapSet.new(), fn {k, v}, acc ->
-              if v in ["true", true, "on", "1"], do: MapSet.put(acc, k), else: acc
-            end)
-
-          %{state | value: selected}
-        else
-          state
-        end
-
-      :table ->
-        col_count = length(part.answer.columns || [])
-        row_count = length(state.rows)
-
-        case Map.get(params, "table") do
-          grid when is_map(grid) ->
-            rows = extract_grid_rows(grid, row_count, col_count, state.rows)
-            %{state | rows: rows}
-
-          _ ->
-            state
-        end
-
-      :matrix ->
-        expected = part.answer.value || []
-        row_count = length(expected)
-        col_count = expected |> List.first([]) |> length()
-
-        case Map.get(params, "matrix") do
-          grid when is_map(grid) ->
-            rows = extract_grid_rows(grid, row_count, col_count, state.rows)
-            %{state | rows: rows}
-
-          _ ->
-            state
-        end
-
-      :self_check ->
-        notes = Map.get(params, "notes", state.notes)
-
-        checked =
-          if Map.has_key?(params, "rubric_present") do
-            raw_rub = Map.get(params, "rubric", %{})
-
-            Enum.reduce(raw_rub, MapSet.new(), fn {k, v}, acc ->
-              with true <- v in ["true", true, "on", "1"],
-                   {idx, ""} <- Integer.parse(k) do
-                MapSet.put(acc, idx)
-              else
-                _ -> acc
-              end
-            end)
-          else
-            state.rubric_checked
-          end
-
-        %{state | notes: notes, rubric_checked: checked}
-    end
-  end
-
-  defp extract_grid_rows(grid_map, row_count, col_count, fallback_rows) do
-    if row_count == 0 or col_count == 0 do
-      []
-    else
-      for r <- 0..(row_count - 1) do
-        r_map = Map.get(grid_map, Integer.to_string(r), %{})
-        fb_row = Enum.at(fallback_rows, r, [])
-
-        for c <- 0..(col_count - 1) do
-          Map.get(r_map, Integer.to_string(c), Enum.at(fb_row, c, ""))
-        end
-      end
-    end
-  end
+  defp apply_part_params(%Part{} = part, state, params),
+    do: Exam.apply_part_params(part, state, params)
 
   defp sync_elapsed_seconds(socket, params) do
     case Map.get(params, "elapsed_seconds") do

@@ -426,60 +426,56 @@ defmodule NetLab.Drills do
   end
 
   defp parse_single_aligned_row(line, idx) do
-    cond do
-      Regex.match?(~r/\A\\(?:max|min)\b/, line) ->
-        expr =
-          line
-          |> String.replace(~r/\A(\\(?:max|min))\\?\s*&\s*/, "\\1 ")
-          |> String.replace("&&", " \\quad ")
-          |> String.trim()
+    if Regex.match?(~r/\A\\(?:max|min)\b/, line) do
+      expr =
+        line
+        |> String.replace(~r/\A(\\(?:max|min))\\?\s*&\s*/, "\\1 ")
+        |> String.replace("&&", " \\quad ")
+        |> String.trim()
 
-        {:ok,
-         %{
-           idx: idx,
-           role: :objective,
-           blank_prefix: "& ",
-           full_row: line,
-           expr: expr
-         }}
+      {:ok,
+       %{
+         idx: idx,
+         role: :objective,
+         blank_prefix: "& ",
+         full_row: line,
+         expr: expr
+       }}
+    else
+      case String.split(line, "&", parts: 2) do
+        [lead, rest] ->
+          trimmed_lead = String.trim(lead)
+          clean_rest = rest |> String.replace("&&", " \\quad ") |> String.trim()
 
-      true ->
-        case String.split(line, "&", parts: 2) do
-          [lead, rest] ->
-            trimmed_lead = String.trim(lead)
-            clean_rest = rest |> String.replace("&&", " \\quad ") |> String.trim()
-
-            if clean_rest == "" do
-              :skip
-            else
-              role = classify_row_role(clean_rest)
-              prefix = if trimmed_lead == "", do: "& ", else: "#{trimmed_lead} & "
-
-              {:ok,
-               %{
-                 idx: idx,
-                 role: role,
-                 blank_prefix: prefix,
-                 full_row: line,
-                 expr: clean_rest
-               }}
-            end
-
-          _ ->
+          if clean_rest == "" do
             :skip
-        end
+          else
+            role = classify_row_role(clean_rest)
+            prefix = if trimmed_lead == "", do: "& ", else: "#{trimmed_lead} & "
+
+            {:ok,
+             %{
+               idx: idx,
+               role: role,
+               blank_prefix: prefix,
+               full_row: line,
+               expr: clean_rest
+             }}
+          end
+
+        _ ->
+          :skip
+      end
     end
   end
 
   defp classify_row_role(expr) do
-    cond do
-      String.contains?(expr, "\\in \\mathbb{") or
-        String.contains?(expr, "\\in \\{0") or
-          Regex.match?(~r/\A[a-zA-Z_0-9,\s\\]+\s*(?:\\ge|\\le)\s*0(\s|\\|\z)/, expr) ->
-        :domain
-
-      true ->
-        :constraint
+    if String.contains?(expr, "\\in \\mathbb{") or
+         String.contains?(expr, "\\in \\{0") or
+         Regex.match?(~r/\A[a-zA-Z_0-9,\s\\]+\s*(?:\\ge|\\le)\s*0(\s|\\|\z)/, expr) do
+      :domain
+    else
+      :constraint
     end
   end
 

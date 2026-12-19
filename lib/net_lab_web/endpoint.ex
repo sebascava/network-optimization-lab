@@ -1,4 +1,7 @@
 defmodule NetLabWeb.Endpoint do
+  @moduledoc """
+  Phoenix HTTP/LiveView endpoint serving static assets, notebooks, and LiveView sockets.
+  """
   use Phoenix.Endpoint, otp_app: :network_optimization_lab
 
   # The session will be stored in the cookie and signed,
