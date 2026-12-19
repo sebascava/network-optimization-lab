@@ -32,7 +32,7 @@ const safeRemoveItem = (key) => {
   }
 }
 
-const sanitizeProblemSeconds = (raw) => {
+export const sanitizeProblemSeconds = (raw) => {
   if (!isPlainObject(raw)) return {}
   const clean = {}
   for (const [k, v] of Object.entries(raw)) {
@@ -68,7 +68,7 @@ export const readActiveExamState = () => {
   }
 }
 
-const formatClock = (totalSeconds) => {
+export const formatClock = (totalSeconds) => {
   const safe = Math.max(0, Math.floor(totalSeconds || 0))
   const hrs = Math.floor(safe / 3600)
   const mins = Math.floor((safe % 3600) / 60)

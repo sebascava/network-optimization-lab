@@ -44,7 +44,8 @@ Dependencies to add: `yaml_elixir` (content), `earmark` or `mdex` (Markdown to H
 lib/net_lab/
   content.ex                 # public API: O(1) lookups via precomputed BEAM literal indexes
   content/loader.ex          # reads content/ at compile time (@external_resource), builds indexes
-  content/parser.ex          # parses and validates YAML/Markdown into content structs
+  content/parser.ex          # orchestrates YAML/Markdown parsing into content structs
+  content/parser/{primitives,instances,exercises,code_exercises}.ex  # domain parser submodules
   content/{topic,exercise,part,answer,notation_item,flashcard,code_exercise,graph}.ex  # structs
   solvers.ex                 # unified verify dispatcher with named outputs/3 + explicit field map support
   solvers/
@@ -161,8 +162,8 @@ statement, the starter code and the test file.
 
 ## 9. Testing and CI
 
-- ExUnit: solvers, generators (determinism by seed + telemetry latency budget), checking, content loader, LiveView smoke tests.
-- Node.js (`node --test assets/js/test/*.test.mjs`): unit tests for browser `Progress` persistence, v0→v1 migration, corrupt backup/reset, and delta merging.
+- ExUnit + Credo (`mix credo --strict`): solvers, generators (determinism by seed + telemetry latency budget), checking, content loader, LiveView smoke tests, and static complexity/duplication checks.
+- Node.js (`node --test assets/js/test/*.test.mjs`): unit tests for browser `Progress` persistence (`v0 -> v1` migration, corrupt backup/reset, delta merging) and `ExamSession` storage/clock helpers.
 - Python: `scripts/validate_content.py`, `scripts/run_code_lab_tests.py`.
 - GitHub Actions: `.github/workflows/content.yml` (Python checks) exists from the start;
   F0 adds `elixir.yml` (format, compile with warnings as errors, tests).
